@@ -1,0 +1,575 @@
+# Dar-e-Ilm Credit Education System Portal API
+
+## School
+
+Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City, Depalpur, District Okara, Punjab, Pakistan. A project of Saadat School System and Colleges, Faisalabad. Phone/WhatsApp 0346-7969310. Email dareilmcrediteducationsystem@gmail.com. Principal Ahmad Hassan. Admin Jameela Sadaf. Timings 8:00-1:30, Friday 8:00-12:00. Classes Playgroup, Nursery, Prep, Class 1 to Class 5. Motto: Nurturing Faith, Building Future.
+
+## Base, auth, and conventions
+
+- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`.
+- Base URL (after deploy): the Worker URL, for example `https://dar-e-ilm-portal-api.<subdomain>.workers.dev`. The frontend is on a different Cloudflare Pages origin, so CORS allows all origins, allows `Authorization` and `Content-Type` headers, and answers `OPTIONS` preflight with status 204.
+- Auth: `Authorization: Bearer <token>`. A session token is created on login, stored server side, and expires after 30 days.
+- Roles: `admin`, `teacher`, `parent`. Every endpoint checks the caller role server side. Never trust a role sent by the client.
+- All responses are JSON, except the CSV backup endpoints, which return `text/csv`.
+- Success responses use 200, or 201 for a created record. Error responses use this shape and a proper HTTP status:
+  ```json
+  { "error": "short message" }
+  ```
+- Error statuses: 400 bad input (missing field, invalid date, marks above the total), 401 not logged in (missing, expired or unknown token, or wrong current password), 403 wrong role or not allowed (including pending, rejected or inactive login), 404 not found, 409 conflict (phone already used, setup already done, request already decided, class already exists, class cannot be deleted because it has students or records).
+- Dates are `YYYY-MM-DD`. Months are `YYYY-MM`. Times are `HH:MM` in 24 hour format. Weekdays are full names: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. Attendance status is one of `Present`, `Absent`, `Late`, `Leave`.
+- Every attendance mark, student and staff, records `marked_at` (UTC `YYYY-MM-DD HH:MM:SS`) at the moment it is marked, and re-marking updates it to the latest marking time. Every attendance GET returns `markedAt`/`marked_at` and `markedByName`/`marked_by_name` (the name of the user who marked it, or null).
+- Notes files are stored in the R2 bucket `dar-e-ilm-portal-files` under `notes/<teacherId>/<epoch>-<filename>`. Uploads are at most 10 MB, teachers only, and only `pdf`, `png`, `jpg`, `jpeg`, `webp`, `doc`, `docx` files are allowed.
+- Passwords are at least 6 characters. Passwords are hashed with PBKDF2-SHA-256, 100,000 iterations, a random 16 byte salt per password, using Web Crypto. Salt and hash are stored, plain passwords are never stored.
+- The shipped database starts EMPTY. There are no demo accounts and no demo data.
+
+## Signup and login flow (confirmed design)
+
+1. A teacher or parent signs up with `POST /api/request-access`, giving name, phone number, a password they choose, role, and class/subject (teacher) or child name and class (parent). The phone number is the login ID.
+2. Signup creates a PENDING access request. The person cannot log in yet. Login with a pending phone number fails with: "Your request is waiting for admin approval. Please wait for approval before logging in." A rejected request fails with: "Your access request was rejected. Please contact the school office."
+3. The admin approves with one tap, `POST /api/admin/requests/:id/approve`. At approval the admin assigns the class for a teacher. For a parent the admin picks the child from the existing student list, or creates the student if not present. On approval the account becomes active and the person logs in with their phone number and the password they chose at signup. No passwords are set by the admin, no passwords are sent by WhatsApp, nothing for the office to remember.
+4. ONLY the admin can approve, reject, deactivate or reactivate an account. Teachers and parents have no endpoint that lets them approve, reject or remove any account. They can only change their OWN password with `POST /api/change-password`.
+5. When an admin deactivates an account, that person's sessions are deleted at once, so they are logged out immediately and login fails with: "Your account is inactive. Please contact the school office."
+
+## Endpoints
+
+### Health and setup
+
+#### GET /api/health
+Auth: none.
+Response 200:
+```json
+{ "ok": true, "school": "Dar-e-Ilm Credit Education System", "campus": "Depalpur Campus" }
+```
+
+#### GET /api/status
+Auth: none. Reports whether first-run setup is done.
+Response 200:
+```json
+{ "setup_done": false, "setupDone": false, "school": { "name": "Dar-e-Ilm Credit Education System", "campus": "Depalpur Campus", "address": "Pepli Pahar Road, Royal City, Depalpur, District Okara, Punjab, Pakistan", "projectOf": "Saadat School System and Colleges, Faisalabad", "phone": "0346-7969310", "email": "dareilmcrediteducationsystem@gmail.com", "principal": "Ahmad Hassan", "admin": "Jameela Sadaf", "timings": "8:00-1:30, Friday 8:00-12:00", "classes": ["Playgroup", "Nursery", "Prep", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5"], "motto": "Nurturing Faith, Building Future" } }
+```
+
+#### POST /api/setup
+Auth: none. Creates the first admin account. Only works when no users exist yet, otherwise 409 "Setup is already done."
+Request:
+```json
+{ "name": "Ahmad Hassan", "phone": "03467969310", "password": "chosen-password" }
+```
+Response 201:
+```json
+{ "user": { "id": 1, "name": "Ahmad Hassan", "phone": "03467969310", "role": "admin", "status": "active", "created_at": "2026-11-26 00:00:00" } }
+```
+
+### Access requests and login
+
+#### POST /api/request-access
+Auth: none. Role must be `teacher` or `parent`. Phone must be unique across users and pending requests, otherwise 409.
+Request, teacher:
+```json
+{ "name": "Fatima Ali", "phone": "03001234567", "password": "chosen-password", "role": "teacher", "className": "Class 3", "subject": "English" }
+```
+Request, parent:
+```json
+{ "name": "Bilal Ahmed", "phone": "03007654321", "password": "chosen-password", "role": "parent", "childName": "Ayesha Bilal", "childClass": "Class 2" }
+```
+Response 201:
+```json
+{ "message": "Your request is waiting for admin approval. You can log in after the admin approves it.", "request": { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00" } }
+```
+
+#### POST /api/login
+Auth: none. Only active users can log in.
+Request:
+```json
+{ "phone": "03001234567", "password": "chosen-password" }
+```
+Response 200:
+```json
+{ "token": "<32 byte random session token, hex>", "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "status": "active", "created_at": "2026-11-26 00:00:00" }, "expires_at": "2026-12-26T00:00:00.000Z" }
+```
+Errors: 401 "Invalid phone number or password." for a wrong phone or password; 403 with the pending, rejected or inactive message above for those states.
+
+#### POST /api/logout
+Auth: any logged in user. Deletes the current session token.
+Request: no body. Response 200: `{ "ok": true }`
+
+#### POST /api/change-password
+Auth: any logged in user. Own password only.
+Request:
+```json
+{ "currentPassword": "old-password", "newPassword": "new-password" }
+```
+Response 200: `{ "ok": true }`. Errors: 401 "Current password is wrong."; 400 if a field is missing or the new password is under 6 characters.
+
+#### GET /api/me
+Auth: any logged in user.
+Response 200:
+```json
+{ "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "status": "active", "created_at": "2026-11-26 00:00:00" } }
+```
+
+### Admin: access requests
+
+#### GET /api/admin/requests
+Auth: admin only. Optional query `?status=pending`, `approved` or `rejected`. Without it, all requests are listed, newest first.
+Response 200:
+```json
+{ "requests": [ { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00", "decided_at": null, "decided_by": null } ] }
+```
+
+#### POST /api/admin/requests/:id/approve
+Auth: admin only. Only a pending request can be approved, otherwise 409 "This request is already decided." Creates the active user from the request stored phone and password hash, so the person logs in with the password they chose at signup.
+Request, teacher (classId is required, must be an existing class):
+```json
+{ "classId": 4 }
+```
+Request, parent, link an existing student:
+```json
+{ "studentId": 7 }
+```
+Request, parent, create the student then link it:
+```json
+{ "newStudentName": "Ayesha Bilal", "newStudentClassId": 3 }
+```
+Response 200:
+```json
+{ "user": { "id": 3, "name": "Bilal Ahmed", "phone": "03007654321", "role": "parent", "status": "active", "created_at": "2026-11-26 00:00:00" }, "student": { "id": 7, "name": "Ayesha Bilal", "class_id": 3, "created_at": "2026-11-26 00:00:00" } }
+```
+For a teacher, `student` is null. Errors: 400 if a parent gives neither a student nor a new student name and class; 404 if the class or student is not found; 409 if the phone is already registered.
+
+#### POST /api/admin/requests/:id/reject
+Auth: admin only. Only a pending request can be rejected, otherwise 409.
+Request: no body. Response 200: `{ "ok": true }`
+
+### Admin: users
+
+#### GET /api/admin/users
+Auth: admin only. Optional query `?role=admin`, `teacher` or `parent`.
+Response 200: `{ "users": [ { "id": 1, "name": "Ahmad Hassan", "phone": "03467969310", "role": "admin", "status": "active", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### POST /api/admin/users/:id/deactivate
+Auth: admin only. Sets status to `inactive` and deletes that user sessions, so they are logged out at once. An admin cannot deactivate their own account (400).
+Request: no body. Response 200: `{ "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "status": "inactive", "created_at": "2026-11-26 00:00:00" } }`
+
+#### POST /api/admin/users/:id/reactivate
+Auth: admin only. Sets status back to `active`.
+Request: no body. Response 200: same shape as deactivate, with `"status": "active"`.
+
+### Admin: overview and staff report
+
+#### GET /api/admin/overview
+Auth: admin only. Totals and today attendance summary, for the admin dashboard stat cards.
+Response 200:
+```json
+{ "date": "2026-11-26", "totals": { "students": 12, "teachers": 3, "parents": 8, "pendingRequests": 1 }, "today": { "date": "2026-11-26", "classes": [ { "classId": 4, "class_id": 4, "className": "Class 3", "class_name": "Class 3", "students": 12, "present": 10, "absent": 1, "late": 1, "leave": 0, "notMarked": 0 } ], "overall": { "students": 12, "present": 10, "absent": 1, "late": 1, "leave": 0, "notMarked": 0 } } }
+```
+`notMarked` is the number of students in the class with no attendance row for today. A class with no students is listed with all counts 0.
+
+#### GET /api/admin/staff-report?month=YYYY-MM
+Auth: admin only. Complete monthly staff report: one row per teacher with Present, Absent, Late and Leave counts, days marked and attendance percentage, plus the list of teachers absent today. `month` defaults to the current month in Asia/Karachi. `percent` is the present share of days marked, rounded to a whole number, or null when nothing is marked yet. `absentToday` lists active teachers with no staff attendance marked today (`reason` is `not-marked`) and active teachers marked Absent today (`reason` is `absent`).
+Response 200:
+```json
+{ "month": "2026-11", "today": "2026-11-26", "teachers": [ { "teacherId": 2, "teacher_id": 2, "name": "Fatima Ali", "phone": "03001234567", "status": "active", "present": 20, "absent": 1, "late": 0, "leave": 0, "total": 21, "daysMarked": 21, "days_marked": 21, "percent": 95 } ], "absentToday": [ { "teacherId": 3, "teacher_id": 3, "name": "Ayesha Khan", "phone": "03009876543", "reason": "not-marked", "todayStatus": null, "today_status": null } ] }
+```
+The frontend builds the CSV export for this report from this JSON and triggers the download in the browser.
+
+### Classes and students
+
+#### GET /api/classes
+Auth: any logged in user.
+Response 200: `{ "classes": [ { "id": 1, "name": "Playgroup" }, { "id": 2, "name": "Nursery" } ] }`
+
+#### POST /api/classes
+Auth: admin only.
+Request: `{ "name": "Class 1" }`
+Response 201: `{ "class": { "id": 5, "name": "Class 1" } }`. Error 409 if a class with this name already exists.
+
+#### PUT /api/classes/:id
+Auth: admin only. Renames the class.
+Request: `{ "name": "Class 1 A" }`
+Response 200: `{ "class": { "id": 5, "name": "Class 1 A" } }`
+
+#### DELETE /api/classes/:id
+Auth: admin only. Refused with 409 if the class has students or records in attendance, homework, exams, diary or timetable, for example "This class cannot be deleted because it has students."
+Response 200: `{ "ok": true }`
+
+#### GET /api/students
+Auth: any logged in user. Optional query `?classId=5`. A teacher sees students in their own classes, a parent sees only their linked children, an admin sees all. The list is sorted by class name, then student name, so the My Students list and the attendance screen use the same order.
+For a teacher or admin, each student also includes `parent_name` (the linked parent name, or null when no parent is linked), `parent_phone` (the linked parent phone number, or null when no parent is linked), and `attendance`, a summary for the current month in Asia/Karachi. The parent is found by joining `parent_links` to `users` where the role is `parent`; if a student has more than one linked parent, the first linked parent is used (lowest `parent_links` row id). `attendance.total` is present plus absent plus late plus leave, and `attendance.percent` is the present share of the total rounded to a whole number, or null when the total is 0. For a parent, the response is unchanged: only their linked children, with the original fields and no new fields.
+Response 200, teacher or admin:
+```json
+{ "students": [ { "id": 7, "name": "Ayesha Bilal", "class_id": 3, "class_name": "Class 2", "created_at": "2026-11-26 00:00:00", "parent_name": "Bilal Ahmed", "parent_phone": "03007654321", "attendance": { "month": "2026-11", "present": 20, "absent": 1, "late": 0, "leave": 0, "total": 21, "percent": 95 } } ] }
+```
+Response 200, parent (unchanged): `{ "students": [ { "id": 7, "name": "Ayesha Bilal", "class_id": 3, "class_name": "Class 2", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### POST /api/students
+Auth: admin only.
+Request: `{ "name": "Ayesha Bilal", "classId": 3 }`
+Response 201: `{ "student": { "id": 7, "name": "Ayesha Bilal", "class_id": 3, "created_at": "2026-11-26 00:00:00" } }`
+
+#### PUT /api/students/:id
+Auth: admin only. Edits details and moves the student between classes.
+Request: `{ "name": "Ayesha Bilal", "classId": 4 }` (either field may be omitted, the other is kept).
+Response 200: `{ "student": { "id": 7, "name": "Ayesha Bilal", "class_id": 4, "created_at": "2026-11-26 00:00:00" } }`
+
+#### DELETE /api/students/:id
+Auth: admin only. Also removes that student parent links, attendance rows and marks.
+Response 200: `{ "ok": true }`
+
+#### POST /api/admin/assign-teacher
+Auth: admin only.
+Request: `{ "teacherId": 2, "classId": 4 }`
+Response 200: `{ "ok": true }`
+
+#### POST /api/admin/link-parent
+Auth: admin only.
+Request: `{ "parentId": 3, "studentId": 7 }`
+Response 200: `{ "ok": true }`
+
+### Attendance
+
+#### POST /api/attendance
+Auth: teacher for their own classes, admin for any class. Marks one student, a whole class list at once, or all present.
+Request, one student:
+```json
+{ "classId": 4, "date": "2026-11-26", "studentId": 7, "status": "Present" }
+```
+Request, whole class list:
+```json
+{ "classId": 4, "date": "2026-11-26", "entries": [ { "studentId": 7, "status": "Present" }, { "studentId": 8, "status": "Absent" } ] }
+```
+Request, mark all present (date defaults to today in Asia/Karachi if omitted):
+```json
+{ "classId": 4, "date": "2026-11-26", "markAllPresent": true }
+```
+Marking the same student on the same date again replaces the earlier status. Response 200:
+```json
+{ "ok": true, "date": "2026-11-26", "classId": 4, "marked": 2, "entries": [ { "studentId": 7, "status": "Present", "date": "2026-11-26", "markedAt": "2026-11-26 04:00:00", "marked_at": "2026-11-26 04:00:00" } ] }
+```
+
+#### GET /api/attendance?classId=&date=
+Auth: teacher for their own classes, admin for any, parent for their linked child class. `date` defaults to today. `studentId` may be used instead of `classId`.
+Response 200: `{ "attendance": [ { "id": 1, "student_id": 7, "student_name": "Ayesha Bilal", "class_id": 4, "date": "2026-11-26", "status": "Present", "marked_by": 2, "marked_at": "2026-11-26 04:00:00", "markedAt": "2026-11-26 04:00:00", "marked_by_name": "Fatima Ali", "markedByName": "Fatima Ali", "created_at": "2026-11-26 00:00:00" } ], "date": "2026-11-26" }`
+
+#### DELETE /api/attendance/:id
+Auth: admin only.
+Response 200: `{ "ok": true }`. Error 404 if the record does not exist.
+
+#### GET /api/attendance/monthly?classId=&month=YYYY-MM
+Auth: teacher for their own classes, admin for any, parent for their linked child class. `month` defaults to the current month.
+Response 200:
+```json
+{ "month": "2026-11", "classId": 4, "attendance": [ { "id": 1, "student_id": 7, "student_name": "Ayesha Bilal", "class_id": 4, "date": "2026-11-26", "status": "Present", "marked_by": 2, "marked_at": "2026-11-26 04:00:00", "markedAt": "2026-11-26 04:00:00", "marked_by_name": "Fatima Ali", "markedByName": "Fatima Ali", "created_at": "2026-11-26 00:00:00" } ], "summary": [ { "studentId": 7, "name": "Ayesha Bilal", "Present": 20, "Absent": 1, "Late": 0, "Leave": 0, "total": 21 } ] }
+```
+
+#### GET /api/attendance/student/:studentId?month=YYYY-MM
+Auth: admin, the class teacher, or the linked parent. Returns today record plus the monthly list and counts, for the parent view.
+Response 200:
+```json
+{ "studentId": 7, "today": { "id": 1, "student_id": 7, "class_id": 4, "date": "2026-11-26", "status": "Present", "marked_by": 2, "marked_at": "2026-11-26 04:00:00", "markedAt": "2026-11-26 04:00:00", "marked_by_name": "Fatima Ali", "markedByName": "Fatima Ali", "created_at": "2026-11-26 00:00:00" }, "todayDate": "2026-11-26", "month": "2026-11", "attendance": [ ], "counts": { "Present": 20, "Absent": 1, "Late": 0, "Leave": 0, "total": 21 } }
+```
+`today` is null if no record exists for today.
+
+### Staff attendance
+
+#### POST /api/staff-attendance
+Auth: admin marks any teacher, a teacher can check in for self only (403 otherwise).
+Request: `{ "teacherId": 2, "date": "2026-11-26", "status": "Present" }` (`date` defaults to today).
+Response 200: `{ "ok": true, "teacherId": 2, "date": "2026-11-26", "status": "Present", "markedAt": "2026-11-26 04:00:00", "marked_at": "2026-11-26 04:00:00" }`. Re-marking the same teacher on the same date updates the status and `marked_at` to the latest marking time.
+
+#### DELETE /api/staff-attendance/:id
+Auth: admin only.
+Response 200: `{ "ok": true }`. Error 404 if the record does not exist.
+
+#### GET /api/staff-attendance?month=YYYY-MM
+Auth: admin sees all teachers, a teacher sees only their own rows. Parents get 403.
+Response 200: `{ "month": "2026-11", "staffAttendance": [ { "id": 1, "teacher_id": 2, "teacher_name": "Fatima Ali", "date": "2026-11-26", "status": "Present", "marked_by": 1, "marked_at": "2026-11-26 04:00:00", "markedAt": "2026-11-26 04:00:00", "marked_by_name": "Ahmad Hassan", "markedByName": "Ahmad Hassan", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### GET /api/staff-attendance/teacher/:teacherId?month=YYYY-MM
+Auth: admin, or the teacher themself. Monthly report for one teacher.
+Response 200:
+```json
+{ "teacherId": 2, "month": "2026-11", "staffAttendance": [ ], "counts": { "Present": 20, "Absent": 1, "Late": 0, "Leave": 0, "total": 21 } }
+```
+
+#### GET /api/staff-attendance/teacher/:teacherId/day/:date
+Auth: admin, or the teacher themself. Day by day view for the Principal.
+Response 200: `{ "teacherId": 2, "date": "2026-11-26", "record": { "id": 1, "teacher_id": 2, "teacher_name": "Fatima Ali", "date": "2026-11-26", "status": "Present", "marked_by": 1, "marked_at": "2026-11-26 04:00:00", "markedAt": "2026-11-26 04:00:00", "marked_by_name": "Ahmad Hassan", "markedByName": "Ahmad Hassan", "created_at": "2026-11-26 00:00:00" } }`. `record` is null if no record exists for that day.
+
+### Homework
+
+#### POST /api/homework
+Auth: teacher for their own classes, admin for any class.
+Request: `{ "classId": 4, "title": "English reading", "details": "Read pages 10 to 12.", "dueDate": "2026-11-28" }`
+Response 201: `{ "homework": { "id": 1, "class_id": 4, "teacher_id": 2, "title": "English reading", "details": "Read pages 10 to 12.", "due_date": "2026-11-28", "created_at": "2026-11-26 00:00:00" } }`
+
+#### GET /api/homework?classId=
+Auth: any logged in user, scoped to their own classes (teacher), linked children classes (parent), or all (admin). Without `classId`, a teacher sees their classes and a parent sees their children classes.
+Response 200: `{ "homework": [ { "id": 1, "class_id": 4, "teacher_id": 2, "title": "English reading", "details": "Read pages 10 to 12.", "due_date": "2026-11-28", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### DELETE /api/homework/:id
+Auth: the teacher who created it, or admin.
+Response 200: `{ "ok": true }`. Error 404 if the homework does not exist.
+
+### Exams and marks
+
+#### POST /api/exams
+Auth: teacher for their own classes, admin for any class.
+Request: `{ "classId": 4, "title": "English Test 1", "totalMarks": 50, "date": "2026-11-27" }`
+Response 201: `{ "exam": { "id": 1, "class_id": 4, "teacher_id": 2, "title": "English Test 1", "total_marks": 50, "date": "2026-11-27", "created_at": "2026-11-26 00:00:00" } }`
+
+#### GET /api/exams?classId=
+Auth: any logged in user, scoped as homework above.
+Response 200: `{ "exams": [ { "id": 1, "class_id": 4, "teacher_id": 2, "title": "English Test 1", "total_marks": 50, "date": "2026-11-27", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### POST /api/exams/:id/marks
+Auth: the teacher who made the exam, a teacher of that class, or admin. Marks must be between 0 and the exam total, otherwise 400. Each student must be in the exam class.
+Request:
+```json
+{ "marks": [ { "studentId": 7, "marksObtained": 42 }, { "studentId": 8, "marksObtained": 38 } ] }
+```
+Response 200: `{ "ok": true, "examId": 1, "marks": [ { "id": 1, "exam_id": 1, "student_id": 7, "marks_obtained": 42 } ] }`
+
+#### GET /api/report-card/:studentId
+Auth: admin, the class teacher, or the linked parent. Grade scale: A+ 90 and above, A 80 to 89, B 70 to 79, C 60 to 69, D 50 to 59, F below 50. Percentage is calculated over attempted exams only.
+Response 200:
+```json
+{ "reportCard": { "student": { "id": 7, "name": "Ayesha Bilal", "classId": 3, "class_id": 3, "className": "Class 2", "class_name": "Class 2" }, "exams": [ { "examId": 1, "exam_id": 1, "title": "English Test 1", "date": "2026-11-27", "totalMarks": 50, "total_marks": 50, "marksObtained": 42, "marks_obtained": 42 } ], "totalObtained": 42, "total_obtained": 42, "totalMarks": 50, "total_marks": 50, "percentage": 84, "grade": "A" }, "report_card": { } }
+```
+`report_card` repeats the same object, for frontend convenience. `marksObtained` is null for an exam with no marks yet. When no exam has marks yet, `percentage` and `grade` are null (the frontend shows "No report card yet"), never 0% / F.
+
+#### DELETE /api/exams/:id
+Auth: the teacher who made it, or admin. Deletes its marks too.
+Response 200: `{ "ok": true }`
+
+### Diary
+
+#### POST /api/diary
+Auth: teacher for their own classes, admin for any class.
+Request: `{ "classId": 4, "text": "Revision for the English test tomorrow.", "date": "2026-11-26" }` (`date` defaults to today).
+Response 201: `{ "diary": { "id": 1, "class_id": 4, "teacher_id": 2, "text": "Revision for the English test tomorrow.", "date": "2026-11-26", "created_at": "2026-11-26 00:00:00" } }`
+
+#### GET /api/diary?classId=
+Auth: any logged in user, scoped as homework above.
+Response 200: `{ "diary": [ { "id": 1, "class_id": 4, "teacher_id": 2, "text": "Revision for the English test tomorrow.", "date": "2026-11-26", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### DELETE /api/diary/:id
+Auth: the teacher who created it, or admin.
+Response 200: `{ "ok": true }`. Error 404 if the note does not exist.
+
+### Notices
+
+#### POST /api/notices
+Auth: teacher or admin. `scope` is `all`, `teachers` or `parents`, and defaults to `all`.
+Request: `{ "title": "School closed on Friday", "body": "School timings on Friday are 8:00-12:00.", "scope": "all" }`
+Response 201: `{ "notice": { "id": 1, "author_id": 1, "title": "School closed on Friday", "body": "School timings on Friday are 8:00-12:00.", "scope": "all", "created_at": "2026-11-26 00:00:00" } }`
+
+#### GET /api/notices
+Auth: any logged in user. Admin sees all, a teacher sees `all` and `teachers`, a parent sees `all` and `parents`.
+Response 200: `{ "notices": [ { "id": 1, "author_id": 1, "title": "School closed on Friday", "body": "School timings on Friday are 8:00-12:00.", "scope": "all", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### DELETE /api/notices/:id
+Auth: admin only.
+Response 200: `{ "ok": true }`. Error 404 if the notice does not exist.
+
+### Timetable
+
+#### GET /api/timetable?classId=
+Auth: any logged in user. Optional `?teacherId=` instead of `classId`. Without a filter, all entries are returned.
+Response 200: `{ "timetable": [ { "id": 1, "class_id": 4, "class_name": "Class 3", "teacher_id": 2, "teacher_name": "Fatima Ali", "day": "Monday", "subject": "English", "start_time": "08:00", "end_time": "08:45" } ] }`
+
+#### POST /api/timetable
+Auth: admin, or the class teacher for their own lectures. A teacher can only add their own lectures (`teacherId` must be their own id).
+Request: `{ "classId": 4, "teacherId": 2, "day": "Monday", "subject": "English", "startTime": "08:00", "endTime": "08:45" }`
+Response 201: `{ "timetable": { "id": 1, "class_id": 4, "teacher_id": 2, "day": "Monday", "subject": "English", "start_time": "08:00", "end_time": "08:45" } }`
+
+#### PUT /api/timetable/:id
+Auth: admin, or the class teacher for that class. Any field may be omitted and is kept.
+Request: `{ "subject": "Urdu", "startTime": "09:00", "endTime": "09:45" }`
+Response 200: `{ "timetable": { "id": 1, "class_id": 4, "teacher_id": 2, "day": "Monday", "subject": "Urdu", "start_time": "09:00", "end_time": "09:45" } }`
+
+#### DELETE /api/timetable/:id
+Auth: admin, or the class teacher for that class.
+Response 200: `{ "ok": true }`
+
+#### GET /api/timetable/teacher/:teacherId
+Auth: any logged in user. Whole week of lectures with class, day and time, the "By teacher" view.
+Response 200:
+```json
+{ "teacherId": 2, "timetable": [ { "id": 1, "class_id": 4, "class_name": "Class 3", "teacher_id": 2, "day": "Monday", "subject": "English", "start_time": "08:00", "end_time": "08:45" } ], "byDay": { "Monday": [ ], "Tuesday": [ ], "Wednesday": [ ], "Thursday": [ ], "Friday": [ ], "Saturday": [ ], "Sunday": [ ] } }
+```
+
+#### GET /api/timetable/my-day
+Auth: teacher or admin. The logged in teacher lectures today, using the weekday in Asia/Karachi.
+Response 200: `{ "day": "Thursday", "date": "2026-11-26", "lectures": [ { "id": 1, "class_id": 4, "class_name": "Class 3", "teacher_id": 2, "day": "Thursday", "subject": "English", "start_time": "08:00", "end_time": "08:45" } ] }`
+
+### Instructions
+
+#### POST /api/instructions
+Auth: admin only. `targetTeacherId` null means all teachers.
+Request: `{ "targetTeacherId": 2, "title": "Submit attendance by 10:00", "body": "Please mark attendance before 10:00 every day.", "dueDate": "2026-11-30" }`
+Response 201: `{ "instruction": { "id": 1, "target_teacher_id": 2, "title": "Submit attendance by 10:00", "body": "Please mark attendance before 10:00 every day.", "due_date": "2026-11-30", "created_by": 1, "created_at": "2026-11-26 00:00:00" } }`
+
+#### GET /api/instructions
+Auth: any logged in user. Admin sees all, a teacher sees instructions for all teachers plus their own, with an `acknowledged` flag (1 or 0). A parent sees an empty list.
+Response 200: `{ "instructions": [ { "id": 1, "target_teacher_id": 2, "title": "Submit attendance by 10:00", "body": "Please mark attendance before 10:00 every day.", "due_date": "2026-11-30", "created_by": 1, "created_at": "2026-11-26 00:00:00", "acknowledged": 0 } ] }`
+
+#### POST /api/instructions/:id/ack
+Auth: teacher only, and only for an instruction for all teachers or for themself.
+Request: no body. Response 200: `{ "ok": true, "instructionId": 1 }`
+
+### Messages
+
+Messages are two way between a parent and their linked child class teacher, and back. Admin can message anyone.
+
+#### POST /api/messages
+Auth: any logged in user.
+Request: `{ "receiverId": 3, "body": "Assalam-o-Alaikum, please share the homework for today." }`
+Response 201: `{ "message": { "id": 1, "sender_id": 2, "receiver_id": 3, "body": "Assalam-o-Alaikum, please share the homework for today.", "created_at": "2026-11-26 00:00:00", "read_at": null } }`
+Errors: 403 "You can only message the teacher or parent linked to your class or child." for a teacher to parent or parent to teacher pair that is not linked; 400 for messaging yourself.
+
+#### GET /api/messages?withUserId=
+Auth: any logged in user. Returns the thread with that user, oldest first, and marks their messages to the caller as read.
+Response 200: `{ "messages": [ { "id": 1, "sender_id": 2, "receiver_id": 3, "body": "Assalam-o-Alaikum, please share the homework for today.", "created_at": "2026-11-26 00:00:00", "read_at": null } ], "withUserId": 3 }`
+
+#### GET /api/messages/threads
+Auth: any logged in user. One entry per conversation partner, with the latest message and the unread count for that thread. `unreadCount` is the number of messages from that partner to the caller that are still unread. `unreadTotal` is the total unread count across all threads. Opening a thread with `GET /api/messages?withUserId=` marks its messages to the caller as read.
+Response 200: `{ "threads": [ { "userId": 3, "name": "Bilal Ahmed", "role": "parent", "phone": "03007654321", "lastMessage": "Thank you.", "lastAt": "2026-11-26 00:00:00", "lastMessageId": 4, "unreadCount": 2 } ], "unreadTotal": 2 }`
+
+#### DELETE /api/messages/:id
+Auth: admin only.
+Response 200: `{ "ok": true }`. Error 404 if the message does not exist.
+
+### Admin: teacher preview and all message threads
+
+#### GET /api/admin/teachers/:id/preview
+Auth: admin only. Everything about one teacher on one screen: the teacher, their classes, their students with linked parent name and phone and this month attendance counts, every attendance row they marked (with `markedAt`/`marked_at` and `markedByName`/`marked_by_name`), their homework, diary notes, timetable, teaching logs, notes files, and their message threads.
+Response 200:
+```json
+{ "teacher": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "email": null }, "classes": [ { "id": 4, "name": "Class 3" } ], "students": [ { "id": 7, "name": "Ayesha Bilal", "classId": 3, "class_id": 3, "className": "Class 2", "class_name": "Class 2", "parentName": "Bilal Ahmed", "parent_name": "Bilal Ahmed", "parentPhone": "03007654321", "parent_phone": "03007654321", "attendanceThisMonth": { "present": 20, "absent": 1, "late": 0, "leave": 0 }, "attendance_this_month": { "present": 20, "absent": 1, "late": 0, "leave": 0 } } ], "attendance": [ { "id": 1, "studentId": 7, "student_id": 7, "studentName": "Ayesha Bilal", "student_name": "Ayesha Bilal", "classId": 4, "class_id": 4, "date": "2026-11-26", "status": "Present", "markedAt": "2026-11-26 04:00:00", "marked_at": "2026-11-26 04:00:00", "markedByName": "Fatima Ali", "marked_by_name": "Fatima Ali" } ], "homework": [ ], "diary": [ ], "timetable": [ ], "teachingLogs": [ ], "teaching_logs": [ ], "notesFiles": [ ], "notes_files": [ ], "threads": [ { "otherUserId": 3, "other_user_id": 3, "otherName": "Bilal Ahmed", "other_name": "Bilal Ahmed", "otherRole": "parent", "other_role": "parent", "lastMessage": "Thank you.", "last_message": "Thank you.", "lastAt": "2026-11-26 00:00:00", "last_at": "2026-11-26 00:00:00" } ] }
+```
+Error 404 if the teacher does not exist.
+
+#### GET /api/admin/threads
+Auth: admin only. One entry per teacher-parent message pair, with the latest message.
+Response 200: `{ "threads": [ { "teacherId": 2, "teacher_id": 2, "teacherName": "Fatima Ali", "teacher_name": "Fatima Ali", "parentId": 3, "parent_id": 3, "parentName": "Bilal Ahmed", "parent_name": "Bilal Ahmed", "lastMessage": "Thank you.", "last_message": "Thank you.", "lastAt": "2026-11-26 00:00:00", "last_at": "2026-11-26 00:00:00" } ] }`
+
+#### GET /api/admin/threads/:teacherId/:parentId
+Auth: admin only. The full message thread between one teacher and one parent, oldest first.
+Response 200: `{ "messages": [ { "id": 1, "senderId": 2, "sender_id": 2, "senderName": "Fatima Ali", "sender_name": "Fatima Ali", "body": "Assalam-o-Alaikum.", "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00" } ] }`
+Error 404 if the teacher or parent does not exist.
+
+### Courses and syllabus
+
+#### POST /api/courses
+Auth: admin only.
+Request: `{ "name": "English", "subject": "English", "classId": 4, "teacherId": 2, "description": "Class 3 English course." }` (`teacherId` and `description` may be omitted).
+Response 201: `{ "course": { "id": 1, "name": "English", "subject": "English", "classId": 4, "class_id": 4, "className": "Class 3", "class_name": "Class 3", "teacherId": 2, "teacher_id": 2, "teacherName": "Fatima Ali", "teacher_name": "Fatima Ali", "description": "Class 3 English course.", "createdBy": 1, "created_by": 1, "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00", "topics": [ ] } }`
+Errors: 404 if the class or teacher is not found.
+
+#### GET /api/courses
+Auth: admin sees all courses, a teacher sees only their assigned courses (courses they teach, or courses for their classes). Parents get 403. Every course includes its syllabus topics, `className` and `teacherName`.
+Response 200: `{ "courses": [ { "id": 1, "name": "English", "subject": "English", "classId": 4, "class_id": 4, "className": "Class 3", "class_name": "Class 3", "teacherId": 2, "teacher_id": 2, "teacherName": "Fatima Ali", "teacher_name": "Fatima Ali", "description": null, "createdBy": 1, "created_by": 1, "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00", "topics": [ { "id": 1, "courseId": 1, "course_id": 1, "position": 0, "title": "Reading", "details": "Pages 10 to 12." } ] } ] }`
+
+#### GET /api/courses/:id
+Auth: admin any course, a teacher only their assigned courses. Parents get 403.
+Response 200: `{ "course": { } }` in the same shape as above. Error 404 if the course does not exist, 403 if a teacher asks for a course that is not theirs.
+
+#### PUT /api/courses/:id
+Auth: admin only. Any field may be omitted and is kept.
+Request: `{ "name": "English", "subject": "English", "classId": 4, "teacherId": 2, "description": "Updated." }`
+Response 200: `{ "course": { } }` in the same shape as above.
+
+#### DELETE /api/courses/:id
+Auth: admin only. Deletes the course and its syllabus topics.
+Response 200: `{ "ok": true }`. Error 404 if the course does not exist.
+
+#### POST /api/courses/:id/topics
+Auth: admin only. Adds a syllabus topic at the end (`position` is one more than the current highest position).
+Request: `{ "title": "Reading", "details": "Pages 10 to 12." }`
+Response 201: `{ "topic": { "id": 1, "courseId": 1, "course_id": 1, "position": 0, "title": "Reading", "details": "Pages 10 to 12." } }`
+
+#### DELETE /api/courses/:id/topics/:topicId
+Auth: admin only.
+Response 200: `{ "ok": true }`. Error 404 if the course or topic does not exist.
+
+### Teaching logs
+
+#### POST /api/teaching-logs
+Auth: teacher for their own classes, admin for any class.
+Request: `{ "date": "2026-11-26", "classId": 4, "courseId": 1, "subject": "English", "topic": "Reading", "notes": "Covered pages 10 to 12." }` (`date` defaults to today, `courseId`, `topic` and `notes` may be omitted). A `courseId` must belong to the given class, otherwise 400.
+Response 201: `{ "teachingLog": { "id": 1, "teacherId": 2, "teacher_id": 2, "classId": 4, "class_id": 4, "courseId": 1, "course_id": 1, "date": "2026-11-26", "subject": "English", "topic": "Reading", "notes": "Covered pages 10 to 12.", "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00" }, "teaching_log": { } }`
+
+#### GET /api/teaching-logs?teacherId=&classId=&date=
+Auth: admin sees any logs, a teacher sees only their own logs. Parents get 403. A teacher asking for another teacher id gets 403.
+Response 200: `{ "teachingLogs": [ { "id": 1, "teacherId": 2, "teacher_id": 2, "classId": 4, "class_id": 4, "courseId": 1, "course_id": 1, "date": "2026-11-26", "subject": "English", "topic": "Reading", "notes": "Covered pages 10 to 12.", "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00" } ], "teaching_logs": [ ] }`
+
+#### DELETE /api/teaching-logs/:id
+Auth: admin any log, a teacher only their own log.
+Response 200: `{ "ok": true }`. Error 404 if the log does not exist.
+
+### Notes files
+
+Notes files live in the R2 bucket `dar-e-ilm-portal-files`, key `notes/<teacherId>/<epoch>-<filename>`. Uploads are at most 10 MB, teachers only, and only `pdf`, `png`, `jpg`, `jpeg`, `webp`, `doc`, `docx` files are allowed.
+
+#### POST /api/notes-files/upload
+Auth: teacher only. Multipart form data with fields `file` (the file), `title`, `classId`, `courseId`. The class must be one of the teacher own classes, otherwise 403. A `courseId` must exist and belong to the class, otherwise 404 or 400.
+Response 201: `{ "file": { "id": 1, "title": "English notes", "filename": "english-notes.pdf", "mime": "application/pdf", "size": 12345, "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00", "classId": 4, "class_id": 4, "courseId": 1, "course_id": 1 } }`
+Errors: 400 if no file is given or the file type is not allowed ("Only pdf, png, jpg, jpeg, webp, doc and docx files are allowed."); 413 if the file is over 10 MB ("File is too large. Maximum size is 10 MB.").
+
+#### GET /api/notes-files?teacherId=&classId=
+Auth: admin sees any files, a teacher sees only their own files. Parents get 403. A teacher asking for another teacher id gets 403.
+Response 200: `{ "files": [ { "id": 1, "teacherId": 2, "teacher_id": 2, "classId": 4, "class_id": 4, "courseId": 1, "course_id": 1, "title": "English notes", "filename": "english-notes.pdf", "r2Key": "notes/2/1795728000000-english-notes.pdf", "r2_key": "notes/2/1795728000000-english-notes.pdf", "mime": "application/pdf", "size": 12345, "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00" } ] }`
+
+#### GET /api/notes-files/:id/download
+Auth: admin any file, a teacher only their own file. Parents get 403. Streams the file from R2 with its `Content-Type` and a `Content-Disposition: attachment` header.
+Response 200: the file bytes. Error 404 if the file record, or the object in storage, does not exist.
+
+#### DELETE /api/notes-files/:id
+Auth: admin any file, a teacher only their own file. Also deletes the object from R2.
+Response 200: `{ "ok": true }`. Error 404 if the file does not exist.
+
+### Backup (admin only)
+
+#### GET /api/admin/backup
+Auth: admin only. Full JSON dump of everything: users, access_requests, classes, students, teacher_classes, parent_links, attendance, staff_attendance, homework, exams, marks, diary, notices, timetable, instructions, instruction_acks, messages, sessions, courses, syllabus_topics, teaching_logs, notes_files, plus `school` and `exported_at`. Password hashes and salts are excluded from the dump.
+Response 200: `{ "school": { }, "exported_at": "2026-11-26T00:00:00.000Z", "users": [ ], "students": [ ], "attendance": [ ] }`
+
+#### GET /api/admin/backup/:register.csv
+Auth: admin only. One CSV per register. `:register` is one of `users`, `students`, `attendance`, `staff_attendance`, `homework`, `exams`, `marks`, `diary`, `notices`, `timetable`, `courses`, `syllabus_topics`, `teaching_logs`, `notes_files`. Examples: `/api/admin/backup/users.csv`, `/api/admin/backup/attendance.csv`. The users CSV excludes password hash and salt. An unknown register returns 404 "Register not found." An empty register returns an empty body with status 200.
+Response 200, `Content-Type: text/csv`:
+```csv
+id,name,phone,role,status,created_at
+1,Ahmad Hassan,03467969310,admin,active,2026-11-26 00:00:00
+```
+
+### Parent view
+
+#### GET /api/parent/child
+Auth: parent only. The linked child, or children, with today and monthly attendance, homework, report card, diary, notices, class timetable and class timings.
+Response 200:
+```json
+{ "children": [ { "student": { "id": 7, "name": "Ayesha Bilal", "classId": 3, "className": "Class 2" }, "className": "Class 2", "todayAttendance": { "id": 1, "student_id": 7, "class_id": 3, "date": "2026-11-26", "status": "Present", "marked_by": 2, "marked_at": "2026-11-26 04:00:00", "markedAt": "2026-11-26 04:00:00", "marked_by_name": "Fatima Ali", "markedByName": "Fatima Ali", "created_at": "2026-11-26 00:00:00" }, "todayDate": "2026-11-26", "monthlyAttendance": [ ], "attendanceCounts": { "Present": 20, "Absent": 1, "Late": 0, "Leave": 0, "total": 21 }, "month": "2026-11", "homework": [ ], "diary": [ ], "reportCard": { }, "timetable": [ ], "timings": "8:00-1:30, Friday 8:00-12:00" } ], "notices": [ ], "school": { }, "timings": "8:00-1:30, Friday 8:00-12:00" }
+```
+`todayAttendance` is null if no record exists for today. Optional query `?month=YYYY-MM` selects the monthly attendance month, defaulting to the current month.
+
+#### GET /api/parent/overview
+Auth: parent only. Same data as `GET /api/parent/child`, shaped for one screen, with the same fields repeated under an `overview` key.
+Response 200: `{ "overview": { "children": [ ], "notices": [ ], "school": { }, "timings": "8:00-1:30, Friday 8:00-12:00" }, "children": [ ], "notices": [ ], "school": { }, "timings": "8:00-1:30, Friday 8:00-12:00" }`
+
+## Data model
+
+Tables in `migrations/0001_init.sql`: users (id, name, phone UNIQUE, password_hash, salt, role, status active/inactive, created_at), sessions (token, user_id, expires_at), access_requests (id, name, phone, password_hash, salt, role, class_name, subject, child_name, child_class, status pending/approved/rejected, created_at, decided_at, decided_by), classes (id, name), students (id, name, class_id), teacher_classes (teacher_id, class_id), parent_links (parent_id, student_id), attendance (id, student_id, class_id, date, status Present/Absent/Late/Leave, marked_by, marked_at, created_at), staff_attendance (id, teacher_id, date, status, marked_by, marked_at), homework (id, class_id, teacher_id, title, details, due_date, created_at), exams (id, class_id, teacher_id, title, total_marks, date), marks (id, exam_id, student_id, marks_obtained), diary (id, class_id, teacher_id, text, date, created_at), notices (id, author_id, title, body, scope, created_at), timetable (id, class_id, teacher_id, day, subject, start_time, end_time), instructions (id, target_teacher_id NULL means all teachers, title, body, due_date, created_by, created_at), instruction_acks (id, instruction_id, teacher_id, ack_at), messages (id, sender_id, receiver_id, body, created_at, read_at).
+
+Tables in `migrations/0002_admin_email.sql`: users gains `email` (unique where set, admin login id).
+
+Tables in `migrations/0003_v4.sql`: attendance and staff_attendance gain `marked_at` (backfilled from `created_at`); courses (id, name, subject, class_id, teacher_id, description, created_by, created_at), syllabus_topics (id, course_id, position, title, details), teaching_logs (id, teacher_id, class_id, course_id, date, subject, topic, notes, created_at), notes_files (id, teacher_id, class_id, course_id, title, filename, r2_key, mime, size, created_at). Notes file bytes live in the R2 bucket `dar-e-ilm-portal-files`, binding `FILES`, under `notes/<teacherId>/<epoch>-<filename>`.
+
+## Deploy notes
+
+v4 deployed 2026-11-26. To deploy again, create the R2 bucket once if it does not exist, then run the D1 migration and deploy the Worker:
+```
+npx wrangler r2 bucket create dar-e-ilm-portal-files
+npx wrangler d1 migrations apply dar-e-ilm-portal-db --remote
+npx wrangler deploy
+```
+The frontend must call the Worker URL above and send the Bearer token from login on every authenticated request.

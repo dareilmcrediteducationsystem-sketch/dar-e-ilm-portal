@@ -1,0 +1,13 @@
+name = "dar-e-ilm-portal-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dar-e-ilm-portal-db"
+database_id = "99079429-293c-4bf1-b361-06e19d74d93c"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "dar-e-ilm-portal-files"

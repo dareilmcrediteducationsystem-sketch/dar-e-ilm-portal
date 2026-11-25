@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dar-e-Ilm Credit Education System emblem">
+  <title>Dar-e-Ilm</title>
+  <rect width="512" height="512" rx="96" fill="#0b2545"/>
+  <rect x="16" y="16" width="480" height="480" rx="82" fill="none" stroke="#c9a227" stroke-width="8"/>
+  <text x="256" y="332" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="290" font-weight="bold" fill="#c9a227">D</text>
+  <path d="M116 384 C 170 358, 212 360, 256 384 C 300 360, 342 358, 396 384 L 396 420 C 342 396, 300 398, 256 420 C 212 398, 170 396, 116 420 Z" fill="#c9a227"/>
+</svg>
