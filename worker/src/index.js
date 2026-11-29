@@ -353,6 +353,12 @@ export default {
       const res = await env.DB.prepare(
         "INSERT INTO users (name, phone, email, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'admin', 'active')"
       ).bind(name.trim(), (phone || "").trim(), email.trim().toLowerCase(), hash, salt).run();
+      const classCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM classes").first();
+      if ((classCount?.n || 0) === 0) {
+        for (const className of SCHOOL.classes) {
+          await env.DB.prepare("INSERT INTO classes (name) VALUES (?)").bind(className).run();
+        }
+      }
       const user = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(res.meta.last_row_id).first();
       return json({ user: publicUser(user) }, 201);
     }

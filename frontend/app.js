@@ -347,7 +347,10 @@
       headers: headers,
       body: options.body ? JSON.stringify(options.body) : undefined
     });
-    if (res.status === 401) {
+    /* A 401 only means "session ended" when a token was actually sent. A
+       public call such as login has no token, so its 401 must fall through
+       to the normal error path below and show the server's real message. */
+    if (res.status === 401 && token) {
       clearSession();
       location.hash = "#/login";
       throw new Error("Your session ended. Please log in again.");
