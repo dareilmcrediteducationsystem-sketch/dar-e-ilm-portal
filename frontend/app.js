@@ -116,7 +116,7 @@
       tch_taughtPlaceholder: "What was taught in this lesson",
       tch_fileExample: "For example, English notes, week 1",
       par_dashTitle: "Parent dashboard",
-      par_dashSub: "This is your child portal. You only ever see your own linked child.",
+      par_dashSub: "This is your child's portal. You only ever see your own linked child.",
       par_noChild: "No child linked yet",
       par_noChildText: "Your account is approved, but no child is linked to it yet. Please contact the school office, phone",
       par_noChildText2: "and the admin will link your child.",
@@ -324,7 +324,7 @@
       aboutClasses: "Classes: Playgroup, Nursery, Prep, Class 1 to Class 5.",
       aboutStaff: "Principal: Ahmad Hassan. Admin: Jameela Sadaf.",
       aboutEmail: "Email: dareilmcrediteducationsystem@gmail.com",
-      aboutParents: "Parents: this portal is your child portal. Children are too young for their own logins, so you log in and see only your own linked child.",
+      aboutParents: "Parents: this portal is your child's portal. Children are too young for their own logins, so you log in and see only your own linked child.",
       land_heroEyebrow: "Parent and teacher portal",
       land_heroSub: "Attendance, homework, report cards, fees and messages for every child, all in one place.",
       land_depalpurCampus: "Depalpur Campus",
@@ -1287,9 +1287,9 @@
 
   /* Router */
   function parseHash() {
-    var raw = (location.hash || "#/login").replace(/^#/, "");
+    var raw = (location.hash || "#/").replace(/^#/, "");
     var parts = raw.split("?");
-    var path = parts[0] || "/login";
+    var path = parts[0] || "/";
     var query = {};
     (parts[1] || "").split("&").forEach(function (kv) {
       if (!kv) return;
@@ -1470,7 +1470,7 @@
      the same login form as the login page. */
   function renderLanding() {
     viewEl.innerHTML =
-      '<section class="landing-hero"><div class="landing-hero-inner">' +
+      '<section class="landing-hero"><div class="hero-motif" aria-hidden="true">DI</div><div class="landing-hero-inner">' +
       '<div class="hero-mark" aria-hidden="true">DI</div>' +
       '<p class="hero-eyebrow">' + esc(t("land_heroEyebrow")) + '</p>' +
       '<h2 class="hero-title">' + esc(t("schoolName")) + '</h2>' +
