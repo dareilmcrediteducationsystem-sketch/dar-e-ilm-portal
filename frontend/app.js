@@ -38,6 +38,118 @@
       show: "Show", hide: "Hide",
       myStudents: "My Students",
       myStudentsSub: "These children are with me.",
+      tch_dashTitle: "Teacher dashboard",
+      tch_dashSub: "Your classes and your day, in one place.",
+      tch_myDay: "My Day",
+      tch_checkIn: "Check in for today",
+      tch_checkInHint: "Marks your staff attendance as Present for today.",
+      tch_noLectures: "No lectures today.",
+      tch_noLecturesNext: "Add a lecture from the Timetable tab.",
+      tch_staffMonth: "My attendance this month",
+      tch_attTitle: "Class attendance, one tap per student",
+      tch_loadStudents: "Load students",
+      tch_markAllPresent: "Mark all present",
+      tch_saveAttendance: "Save attendance",
+      tch_pickClassLoad: "Pick a class and load the students.",
+      tch_pickClassFirst: "Pick a class first.",
+      tch_loadFirst: "Load the students first.",
+      tch_noStudentsClass: "No students in this class yet.",
+      tch_monthlySummary: "Monthly summary",
+      tch_viewMonth: "View month",
+      tch_noAttMonth: "No attendance in this month yet.",
+      tch_addHomework: "Add homework",
+      tch_title: "Title",
+      tch_details: "Details",
+      tch_dueDate: "Due date",
+      tch_myHomework: "My homework",
+      tch_noHomework: "No homework yet.",
+      tch_noHwNext: "Add the first homework from the form above.",
+      tch_due: "Due",
+      tch_noDueDate: "no due date",
+      tch_createExam: "Create an exam",
+      tch_totalMarks: "Total marks",
+      tch_date: "Date",
+      tch_exams: "Exams",
+      tch_noExams: "No exams yet.",
+      tch_noExamsNext: "Create the first exam from the form above.",
+      tch_enterMarks: "Enter marks",
+      tch_deleteExam: "Delete exam",
+      tch_viewReportCard: "View report card",
+      tch_reportHint: "Pick a student to see their report card with percentage and grade.",
+      tch_selectStudent: "Select a student",
+      tch_enterMarksHead: "Enter marks, total",
+      tch_saveMarks: "Save marks",
+      tch_diaryTitle: "Daily diary",
+      tch_note: "Note",
+      tch_addNote: "Add note",
+      tch_myDiary: "My diary notes",
+      tch_noDiary: "No diary notes yet.",
+      tch_noDiaryNext: "Add the first note from the form above.",
+      tch_logHint: "Log what you taught each day, so the office and the principal can see the classwork.",
+      tch_pastEntries: "Past entries",
+      tch_notesHint: "Upload notes for your class, PDF, image or Word document, maximum 10 MB.",
+      tch_uploadedNotes: "Uploaded notes",
+      tch_coursesHint: "Courses assigned to you, with their syllabus topics in order.",
+      tch_noticesTitle: "Notices",
+      tch_allNotices: "All notices",
+      tch_noticeBody: "Notice",
+      tch_showTo: "Show to",
+      tch_everyone: "Everyone",
+      tch_teachersOnly: "Teachers only",
+      tch_parentsOnly: "Parents only",
+      tch_postNotice: "Post notice",
+      tch_myTimetable: "My timetable, whole week",
+      tch_addLecture: "Add one of my lectures",
+      tch_day: "Day",
+      tch_startTime: "Start time",
+      tch_endTime: "End time",
+      tch_addLectureBtn: "Add lecture",
+      tch_myLectures: "My lectures",
+      tch_instructions: "Instructions from the office",
+      tch_messages: "Messages with parents of my class",
+      tch_msgHint: "Two way thread with the parent of each child in your class.",
+      tch_noThreads: "No conversations yet. Parents appear here once they message you, or after the admin links them.",
+      tch_open: "Open",
+      tch_examExample: "For example, English Test 1",
+      tch_subjectExample: "For example, English",
+      tch_topicExample: "For example, Alphabet sounds",
+      tch_taughtPlaceholder: "What was taught in this lesson",
+      tch_fileExample: "For example, English notes, week 1",
+      par_dashTitle: "Parent dashboard",
+      par_dashSub: "This is your child portal. You only ever see your own linked child.",
+      par_noChild: "No child linked yet",
+      par_noChildText: "Your account is approved, but no child is linked to it yet. Please contact the school office, phone",
+      par_noChildText2: "and the admin will link your child.",
+      par_month: "Month",
+      par_changeMonth: "Change month",
+      par_view: "View",
+      par_attendance: "Attendance",
+      par_today: "Today",
+      par_notMarked: "Not marked yet.",
+      par_monthly: "Monthly",
+      par_totalWord: "total",
+      par_noAttRows: "No attendance rows for this month yet.",
+      par_homework: "Homework",
+      par_report: "Report Card",
+      par_diary: "Diary",
+      par_notices: "Notices",
+      par_timings: "Class timings",
+      par_timetable: "Class timetable",
+      par_messages: "Messages with the class teacher",
+      par_msgHint: "Send a message to the class teacher and read their replies here.",
+      par_noReport: "No report card yet. Marks appear here once the teacher enters them.",
+      par_noThread: "No conversation yet. Ask the school office for the class teacher name, or wait for the teacher first message. The admin can also start the thread.",
+      par_grade: "Grade",
+      par_totalObtained: "Total obtained",
+      par_outOf: "out of",
+      par_pctNote: "Percentage is calculated over attempted exams only.",
+      par_notMarked: "Not marked",
+      par_noExams: "No exams yet.",
+      par_exam: "Exam",
+      par_date: "Date",
+      par_marks: "Marks",
+      par_totalMarks: "Total",
+      par_open: "Open",
       classLabel: "Class",
       parent: "Parent",
       noParentLinked: "No parent linked yet",
@@ -95,6 +207,96 @@
       notMarked: "Not marked",
       noClassesYet: "No classes yet.",
       staffReport: "Monthly staff report",
+      adm_overviewTitle: "School overview",
+      adm_overviewSub: "School at a glance for today.",
+      adm_requestsTitle: "Access requests",
+      adm_requestsSub: "Approve teachers and parents, or reject a request.",
+      adm_requestsEmpty: "No access requests yet.",
+      adm_requestsEmptySub: "New teacher and parent requests will appear here for approval.",
+      adm_usersTitle: "Users",
+      adm_usersSub: "Manage accounts, assign teachers to classes, and link parents to children.",
+      adm_usersEmpty: "No users yet.",
+      adm_usersEmptySub: "Approved teachers and parents will appear here.",
+      adm_classesTitle: "Classes",
+      adm_classesSub: "Add a class, rename it, or remove a class that is empty.",
+      adm_classesEmpty: "No classes yet.",
+      adm_classesEmptySub: "Add the first class with the form above.",
+      adm_studentsTitle: "Students",
+      adm_studentsSub: "Add students, move them between classes, or remove them.",
+      adm_studentsEmpty: "No students yet.",
+      adm_studentsEmptySub: "Add the first student with the form above.",
+      adm_staffTitle: "Staff attendance",
+      adm_staffSub: "Mark teachers daily and check the monthly report.",
+      adm_staffEmpty: "No staff attendance rows for this month yet.",
+      adm_staffEmptySub: "Mark the first teacher above to start this month.",
+      adm_dayTitle: "Day by day view",
+      adm_daySub: "Pick a teacher and a date to see that day record, for the Principal.",
+      adm_noDayRecord: "No record for that day.",
+      adm_insTitle: "Office instructions and duties",
+      adm_insSub: "Send to one teacher or to all teachers. Teacher acknowledgement is shown below.",
+      adm_insEmpty: "No instructions yet.",
+      adm_insEmptySub: "Send the first instruction with the form above.",
+      adm_sentTitle: "Sent instructions",
+      adm_ttTitle: "Class timetable",
+      adm_ttSub: "Add lectures and see the whole week by teacher.",
+      adm_lecturesTitle: "All lectures",
+      adm_lecturesEmpty: "No timetable entries yet.",
+      adm_lecturesEmptySub: "Add the first lecture with the form above.",
+      adm_byTeacherTitle: "By teacher view",
+      adm_byTeacherSub: "Pick a teacher to see the whole week of lectures with class, day and time.",
+      adm_noLectures: "No lectures.",
+      adm_noticesTitle: "Notices",
+      adm_noticesSub: "Post a notice for everyone, for teachers only, or for parents only.",
+      adm_allNoticesTitle: "All notices",
+      adm_noticesEmpty: "No notices yet.",
+      adm_noticesEmptySub: "Post the first notice with the form above.",
+      adm_msgsSub: "Every teacher and parent conversation, read-only. Open a thread to read the full conversation or delete a message.",
+      adm_msgsEmptySub: "When teachers and parents start messaging, their conversations will appear here.",
+      adm_noThreadMsgs: "No messages in this thread yet.",
+      adm_feesSub: "Set the fee once per class, record payments, and check the monthly report.",
+      adm_feeReportSub: "Totals for the selected month and class, with every student.",
+      adm_feeNoRowsSub: "Record a payment above and it will appear here.",
+      adm_feeNoSettingsSub: "Set the fee for a class with the form above.",
+      adm_coursesSub: "Create a course, link it to a class and a teacher, then add its syllabus topics in order.",
+      adm_coursesEmptySub: "Create the first course with the form above.",
+      adm_previewSub: "Pick a teacher to see their whole portal exactly as they see it. This view is read-only.",
+      adm_previewEmpty: "Pick a teacher above to see their portal.",
+      adm_backupSub: "The portal saves a full copy of all records every day automatically. Download a copy any time, or restore a snapshot.",
+      adm_manualTitle: "Records backup",
+      adm_manualSub: "Download the full backup of everything, or a spreadsheet (CSV) per register. Records are never lost if the backup is saved regularly. Passwords are excluded from the backup.",
+      adm_csvTitle: "Spreadsheet per register (CSV)",
+      adm_pendingReq: "Pending access requests",
+      adm_activeTeachers: "Active teachers",
+      adm_activeParents: "Active parents",
+      adm_totalUsers: "Total users",
+      adm_assignClass: "Assign class",
+      adm_pickChild: "Pick the child from the student list",
+      adm_createHere: "Or create the student right here",
+      adm_newStuClass: "Class for the new student",
+      adm_approve: "Approve with one tap",
+      adm_reject: "Reject",
+      adm_approved: "approved",
+      adm_rejected: "rejected",
+      adm_pending: "pending",
+      adm_active: "active",
+      adm_inactive: "inactive",
+      adm_noClassesSub: "Add a class first, then attendance will appear here.",
+      adm_admNoRowsSub: "New admission form entries will appear here.",
+      adm_selectTeacher: "Select a teacher",
+      adm_markStaff: "Mark staff attendance",
+      adm_sendIns: "Send instruction",
+      adm_addLecture: "Add lecture",
+      adm_postNotice: "Post notice",
+      adm_open: "Open",
+      adm_save: "Save",
+      adm_rename: "Rename",
+      adm_addClass: "Add class",
+      adm_addStudent: "Add student",
+      adm_assignTeacher: "Assign teacher",
+      adm_linkParent: "Link parent",
+      adm_deactivate: "Deactivate",
+      adm_reactivate: "Reactivate",
+      adm_viewDay: "View day",
       absentToday: "Who is absent today",
       notMarkedReason: "Not marked today",
       markedAbsentReason: "Marked Absent today",
@@ -123,6 +325,42 @@
       aboutStaff: "Principal: Ahmad Hassan. Admin: Jameela Sadaf.",
       aboutEmail: "Email: dareilmcrediteducationsystem@gmail.com",
       aboutParents: "Parents: this portal is your child portal. Children are too young for their own logins, so you log in and see only your own linked child.",
+      land_heroEyebrow: "Parent and teacher portal",
+      land_heroSub: "Attendance, homework, report cards, fees and messages for every child, all in one place.",
+      land_depalpurCampus: "Depalpur Campus",
+      land_project: "A project of Saadat School System and Colleges, Faisalabad",
+      land_entryTitle: "Choose how to enter",
+      land_adminLogin: "Admin login",
+      land_adminSub: "School office, with email",
+      land_teacherLogin: "Teacher login",
+      land_teacherSub: "Phone number and password",
+      land_parentLogin: "Parent login",
+      land_parentSub: "Your child portal, with phone number",
+      land_requestTitle: "Request access",
+      land_requestSub: "New teachers and parents sign up here",
+      land_featuresTitle: "Everything in one place",
+      land_featureAttendance: "Attendance",
+      land_featureAttendanceSub: "Marked every day, by class",
+      land_featureHomework: "Homework",
+      land_featureHomeworkSub: "Class work, set and seen",
+      land_featureReport: "Report cards",
+      land_featureReportSub: "Marks and grades, by term",
+      land_featureFees: "Fees",
+      land_featureFeesSub: "Monthly fee and payments",
+      land_featureMessaging: "Messaging",
+      land_featureMessagingSub: "Teachers and parents, in touch",
+      land_featureCourses: "Courses",
+      land_featureCoursesSub: "Syllabus topics, in order",
+      land_statClasses: "Playgroup to Class 5",
+      land_statCampuses: "2 campuses",
+      land_statPtm: "Monthly PTM",
+      land_statSession: "Session 2026-27",
+      land_contactTitle: "Visit or call the school",
+      land_contactTimings: "Timings: 8:00-1:30, Friday 8:00-12:00",
+      land_contactPrincipal: "Principal: Ahmad Hassan",
+      land_contactAdmin: "Admin: Jameela Sadaf",
+      land_contactPhone: "Phone / WhatsApp",
+      auth_backHome: "Back to home",
       signupIntro: "Fill in this form and the school office will approve it. You can log in after approval, with the phone number and password you choose here. You cannot log in before approval.",
       signupFullName: "Full name",
       signupRole: "Role",
@@ -266,6 +504,118 @@
       show: "دکھائیں", hide: "چھپائیں",
       myStudents: "میرے طلبہ",
       myStudentsSub: "یہ بچے میرے پاس ہیں۔",
+      tch_dashTitle: "استاد ڈیش بورڈ",
+      tch_dashSub: "آپ کی کلاسیں اور آپ کا دن، ایک جگہ۔",
+      tch_myDay: "میرا دن",
+      tch_checkIn: "آج کے لیے حاضری لگائیں",
+      tch_checkInHint: "آج کی آپ کی اسٹاف حاضری حاضر لگ جائے گی۔",
+      tch_noLectures: "آج کوئی لیکچر نہیں ہے۔",
+      tch_noLecturesNext: "ٹائم ٹیبل ٹیب سے لیکچر شامل کریں۔",
+      tch_staffMonth: "اس مہینے میری حاضری",
+      tch_attTitle: "کلاس کی حاضری، ہر طالب علم کے لیے ایک ٹیپ",
+      tch_loadStudents: "طلبہ لوڈ کریں",
+      tch_markAllPresent: "سب کو حاضر لگائیں",
+      tch_saveAttendance: "حاضری محفوظ کریں",
+      tch_pickClassLoad: "کلاس منتخب کریں اور طلبہ لوڈ کریں۔",
+      tch_pickClassFirst: "پہلے کلاس منتخب کریں۔",
+      tch_loadFirst: "پہلے طلبہ لوڈ کریں۔",
+      tch_noStudentsClass: "اس کلاس میں ابھی کوئی طالب علم نہیں ہے۔",
+      tch_monthlySummary: "ماہانہ خلاصہ",
+      tch_viewMonth: "مہینہ دیکھیں",
+      tch_noAttMonth: "اس مہینے میں ابھی کوئی حاضری نہیں ہے۔",
+      tch_addHomework: "ہوم ورک شامل کریں",
+      tch_title: "عنوان",
+      tch_details: "تفصیل",
+      tch_dueDate: "آخری تاریخ",
+      tch_myHomework: "میرا ہوم ورک",
+      tch_noHomework: "ابھی کوئی ہوم ورک نہیں ہے۔",
+      tch_noHwNext: "اوپر والے فارم سے پہلا ہوم ورک شامل کریں۔",
+      tch_due: "آخری تاریخ",
+      tch_noDueDate: "کوئی آخری تاریخ نہیں",
+      tch_createExam: "امتحان بنائیں",
+      tch_totalMarks: "کل نمبر",
+      tch_date: "تاریخ",
+      tch_exams: "امتحانات",
+      tch_noExams: "ابھی کوئی امتحان نہیں ہے۔",
+      tch_noExamsNext: "اوپر والے فارم سے پہلا امتحان بنائیں۔",
+      tch_enterMarks: "نمبر درج کریں",
+      tch_deleteExam: "امتحان حذف کریں",
+      tch_viewReportCard: "رپورٹ کارڈ دیکھیں",
+      tch_reportHint: "رپورٹ کارڈ دیکھنے کے لیے طالب علم منتخب کریں، جس میں فیصد اور گریڈ ہوگا۔",
+      tch_selectStudent: "طالب علم منتخب کریں",
+      tch_enterMarksHead: "نمبر درج کریں، کل",
+      tch_saveMarks: "نمبر محفوظ کریں",
+      tch_diaryTitle: "روزانہ ڈائری",
+      tch_note: "نوٹ",
+      tch_addNote: "نوٹ شامل کریں",
+      tch_myDiary: "میرے ڈائری نوٹ",
+      tch_noDiary: "ابھی کوئی ڈائری نوٹ نہیں ہے۔",
+      tch_noDiaryNext: "اوپر والے فارم سے پہلا نوٹ شامل کریں۔",
+      tch_logHint: "ہر دن جو پڑھایا وہ درج کریں، تاکہ دفتر اور پرنسپل کلاس کا کام دیکھ سکیں۔",
+      tch_pastEntries: "پچھلی اندراجات",
+      tch_notesHint: "اپنی کلاس کے لیے نوٹ اپ لوڈ کریں، پی ڈی ایف، تصویر یا ورڈ دستاویز، زیادہ سے زیادہ 10 ایم بی۔",
+      tch_uploadedNotes: "اپ لوڈ شدہ نوٹ",
+      tch_coursesHint: "آپ کو دیے گئے کورسز، ان کے نصاب کے موضوعات ترتیب سے۔",
+      tch_noticesTitle: "نوٹسز",
+      tch_allNotices: "تمام نوٹسز",
+      tch_noticeBody: "نوٹس",
+      tch_showTo: "کس کو دکھائیں",
+      tch_everyone: "سب کو",
+      tch_teachersOnly: "صرف اساتذہ",
+      tch_parentsOnly: "صرف والدین",
+      tch_postNotice: "نوٹس لگائیں",
+      tch_myTimetable: "میرا ٹائم ٹیبل، پورا ہفتہ",
+      tch_addLecture: "اپنا ایک لیکچر شامل کریں",
+      tch_day: "دن",
+      tch_startTime: "شروع ہونے کا وقت",
+      tch_endTime: "ختم ہونے کا وقت",
+      tch_addLectureBtn: "لیکچر شامل کریں",
+      tch_myLectures: "میرے لیکچرز",
+      tch_instructions: "دفتر کی ہدایات",
+      tch_messages: "میری کلاس کے والدین سے پیغامات",
+      tch_msgHint: "آپ کی کلاس کے ہر بچے کے والدین سے دو طرفہ گفتگو۔",
+      tch_noThreads: "ابھی کوئی گفتگو نہیں ہے۔ والدین یہاں تب آئیں گے جب وہ آپ کو پیغام بھیجیں گے، یا جب ایڈمن انہیں منسلک کرے گا۔",
+      tch_open: "کھولیں",
+      tch_examExample: "مثال کے طور پر، انگریزی ٹیسٹ 1",
+      tch_subjectExample: "مثال کے طور پر، انگریزی",
+      tch_topicExample: "مثال کے طور پر، حروف کی آوازیں",
+      tch_taughtPlaceholder: "اس سبق میں کیا پڑھایا گیا",
+      tch_fileExample: "مثال کے طور پر، انگریزی نوٹ، ہفتہ 1",
+      par_dashTitle: "والدین ڈیش بورڈ",
+      par_dashSub: "یہ آپ کے بچے کا پورٹل ہے۔ آپ کو صرف اپنا منسلک بچہ نظر آتا ہے۔",
+      par_noChild: "ابھی کوئی بچہ منسلک نہیں ہے",
+      par_noChildText: "آپ کا اکاؤنٹ منظور شدہ ہے، لیکن ابھی کوئی بچہ منسلک نہیں ہے۔ براہ کرم اسکول دفتر سے رابطہ کریں، فون",
+      par_noChildText2: "اور ایڈمن آپ کے بچے کو منسلک کر دے گا۔",
+      par_month: "مہینہ",
+      par_changeMonth: "مہینہ تبدیل کریں",
+      par_view: "دیکھیں",
+      par_attendance: "حاضری",
+      par_today: "آج",
+      par_notMarked: "ابھی نشان نہیں لگایا گیا۔",
+      par_monthly: "ماہانہ",
+      par_totalWord: "کل",
+      par_noAttRows: "اس مہینے کی ابھی کوئی حاضری نہیں ہے۔",
+      par_homework: "ہوم ورک",
+      par_report: "رپورٹ کارڈ",
+      par_diary: "ڈائری",
+      par_notices: "نوٹسز",
+      par_timings: "کلاس کے اوقات",
+      par_timetable: "کلاس ٹائم ٹیبل",
+      par_messages: "کلاس ٹیچر سے پیغامات",
+      par_msgHint: "کلاس ٹیچر کو پیغام بھیجیں اور ان کے جوابات یہیں پڑھیں۔",
+      par_noReport: "ابھی کوئی رپورٹ کارڈ نہیں ہے۔ ٹیچر کے نمبر درج کرتے ہی نمبر یہاں نظر آئیں گے۔",
+      par_noThread: "ابھی کوئی گفتگو نہیں ہے۔ کلاس ٹیچر کا نام اسکول دفتر سے پوچھیں، یا ٹیچر کے پہلے پیغام کا انتظار کریں۔ ایڈمن بھی گفتگو شروع کر سکتا ہے۔",
+      par_grade: "گریڈ",
+      par_totalObtained: "حاصل کردہ کل نمبر",
+      par_outOf: "میں سے",
+      par_pctNote: "فیصد صرف ان امتحانات پر نکالا جاتا ہے جن میں نمبر ملے ہیں۔",
+      par_notMarked: "نمبر نہیں ملے",
+      par_noExams: "ابھی کوئی امتحان نہیں ہے۔",
+      par_exam: "امتحان",
+      par_date: "تاریخ",
+      par_marks: "نمبر",
+      par_totalMarks: "کل",
+      par_open: "کھولیں",
       classLabel: "کلاس",
       parent: "والدین",
       noParentLinked: "ابھی کوئی والدین منسلک نہیں ہیں",
@@ -323,6 +673,96 @@
       notMarked: "نشان زد نہیں ہوا",
       noClassesYet: "ابھی کوئی کلاس نہیں ہے۔",
       staffReport: "ماہانہ عملے کی رپورٹ",
+      adm_overviewTitle: "اسکول کا جائزہ",
+      adm_overviewSub: "آج کے لیے اسکول کا جائزہ۔",
+      adm_requestsTitle: "رسائی کی درخواستیں",
+      adm_requestsSub: "اساتذہ اور والدین کی منظوری دیں، یا درخواست مسترد کریں۔",
+      adm_requestsEmpty: "ابھی کوئی رسائی کی درخواست نہیں ہے۔",
+      adm_requestsEmptySub: "اساتذہ اور والدین کی نئی درخواستیں منظوری کے لیے یہاں نظر آئیں گی۔",
+      adm_usersTitle: "صارفین",
+      adm_usersSub: "اکاؤنٹس کا انتظام کریں، اساتذہ کو کلاسیں دیں، اور والدین کو بچوں سے جوڑیں۔",
+      adm_usersEmpty: "ابھی کوئی صارف نہیں ہے۔",
+      adm_usersEmptySub: "منظور شدہ اساتذہ اور والدین یہاں نظر آئیں گے۔",
+      adm_classesTitle: "کلاسیں",
+      adm_classesSub: "کلاس شامل کریں، نام بدلیں، یا خالی کلاس ہٹا دیں۔",
+      adm_classesEmpty: "ابھی کوئی کلاس نہیں ہے۔",
+      adm_classesEmptySub: "اوپر والے فارم سے پہلی کلاس شامل کریں۔",
+      adm_studentsTitle: "طلبہ",
+      adm_studentsSub: "طلبہ شامل کریں، انہیں کلاسوں کے درمیان منتقل کریں، یا ہٹا دیں۔",
+      adm_studentsEmpty: "ابھی کوئی طالب علم نہیں ہے۔",
+      adm_studentsEmptySub: "اوپر والے فارم سے پہلا طالب علم شامل کریں۔",
+      adm_staffTitle: "عملے کی حاضری",
+      adm_staffSub: "روزانہ اساتذہ کی حاضری نشان زد کریں اور ماہانہ رپورٹ دیکھیں۔",
+      adm_staffEmpty: "اس مہینے کے لیے عملے کی حاضری کی ابھی کوئی قطار نہیں ہے۔",
+      adm_staffEmptySub: "اس مہینے کا آغاز اوپر سے پہلے استاد کی حاضری نشان زد کر کے کریں۔",
+      adm_dayTitle: "دن بہ دن جائزہ",
+      adm_daySub: "اس دن کا ریکارڈ دیکھنے کے لیے استاد اور تاریخ منتخب کریں، پرنسپل کے لیے۔",
+      adm_noDayRecord: "اس دن کا کوئی ریکارڈ نہیں ہے۔",
+      adm_insTitle: "دفتر کی ہدایات اور ذمہ داریاں",
+      adm_insSub: "ایک استاد یا تمام اساتذہ کو بھیجیں۔ اساتذہ کی تصدیق نیچے دکھائی جاتی ہے۔",
+      adm_insEmpty: "ابھی کوئی ہدایات نہیں ہیں۔",
+      adm_insEmptySub: "اوپر والے فارم سے پہلی ہدایت بھیجیں۔",
+      adm_sentTitle: "بھیجی گئی ہدایات",
+      adm_ttTitle: "کلاس کا ٹائم ٹیبل",
+      adm_ttSub: "لیکچر شامل کریں اور استاد کے حساب سے پورا ہفتہ دیکھیں۔",
+      adm_lecturesTitle: "تمام لیکچر",
+      adm_lecturesEmpty: "ابھی ٹائم ٹیبل کی کوئی اندراج نہیں ہے۔",
+      adm_lecturesEmptySub: "اوپر والے فارم سے پہلا لیکچر شامل کریں۔",
+      adm_byTeacherTitle: "استاد کے حساب سے جائزہ",
+      adm_byTeacherSub: "کلاس، دن اور وقت کے ساتھ پورے ہفتے کے لیکچر دیکھنے کے لیے استاد منتخب کریں۔",
+      adm_noLectures: "کوئی لیکچر نہیں ہے۔",
+      adm_noticesTitle: "نوٹس",
+      adm_noticesSub: "سب کے لیے، صرف اساتذہ کے لیے، یا صرف والدین کے لیے نوٹس لگائیں۔",
+      adm_allNoticesTitle: "تمام نوٹس",
+      adm_noticesEmpty: "ابھی کوئی نوٹس نہیں ہے۔",
+      adm_noticesEmptySub: "اوپر والے فارم سے پہلا نوٹس لگائیں۔",
+      adm_msgsSub: "اساتذہ اور والدین کی ہر گفتگو، صرف پڑھنے کے لیے۔ مکمل گفتگو پڑھنے یا پیغام حذف کرنے کے لیے تھریڈ کھولیں۔",
+      adm_msgsEmptySub: "جب اساتذہ اور والدین پیغام بھیجنا شروع کریں گے تو ان کی گفتگو یہاں نظر آئے گی۔",
+      adm_noThreadMsgs: "اس تھریڈ میں ابھی کوئی پیغام نہیں ہے۔",
+      adm_feesSub: "ہر کلاس کی فیس ایک بار مقرر کریں، ادائیگیاں درج کریں، اور ماہانہ رپورٹ دیکھیں۔",
+      adm_feeReportSub: "منتخب مہینے اور کلاس کے کل حساب، ہر طالب علم کے ساتھ۔",
+      adm_feeNoRowsSub: "اوپر ادائیگی درج کریں اور وہ یہاں نظر آئے گی۔",
+      adm_feeNoSettingsSub: "اوپر والے فارم سے کلاس کی فیس مقرر کریں۔",
+      adm_coursesSub: "کورس بنائیں، اسے کلاس اور استاد سے جوڑیں، پھر اس کے نصاب کے موضوعات ترتیب سے شامل کریں۔",
+      adm_coursesEmptySub: "اوپر والے فارم سے پہلا کورس بنائیں۔",
+      adm_previewSub: "استاد کا پورا پورٹل بالکل ویسا ہی دیکھنے کے لیے استاد منتخب کریں جیسا وہ دیکھتے ہیں۔ یہ جائزہ صرف پڑھنے کے لیے ہے۔",
+      adm_previewEmpty: "ان کا پورٹل دیکھنے کے لیے اوپر سے استاد منتخب کریں۔",
+      adm_backupSub: "پورٹل ہر روز خود بخود تمام ریکارڈ کی مکمل کاپی محفوظ کرتا ہے۔ کسی بھی وقت کاپی ڈاؤن لوڈ کریں، یا سنیپ شاٹ بحال کریں۔",
+      adm_manualTitle: "ریکارڈ کا بیک اپ",
+      adm_manualSub: "ہر چیز کا مکمل بیک اپ ڈاؤن لوڈ کریں، یا ہر رجسٹر کے لیے اسپریڈ شیٹ (CSV)۔ اگر بیک اپ باقاعدگی سے محفوظ کیا جائے تو ریکارڈ کبھی ضائع نہیں ہوں گے۔ بیک اپ میں پاس ورڈ شامل نہیں ہوتے۔",
+      adm_csvTitle: "ہر رجسٹر کے لیے اسپریڈ شیٹ (CSV)",
+      adm_pendingReq: "زیر التواء رسائی کی درخواستیں",
+      adm_activeTeachers: "فعال اساتذہ",
+      adm_activeParents: "فعال والدین",
+      adm_totalUsers: "کل صارفین",
+      adm_assignClass: "کلاس دیں",
+      adm_pickChild: "طلبہ کی فہرست سے بچہ منتخب کریں",
+      adm_createHere: "یا طالب علم یہیں بنائیں",
+      adm_newStuClass: "نئے طالب علم کی کلاس",
+      adm_approve: "ایک ٹیپ سے منظوری دیں",
+      adm_reject: "مسترد کریں",
+      adm_approved: "منظور شدہ",
+      adm_rejected: "مسترد شدہ",
+      adm_pending: "زیر التواء",
+      adm_active: "فعال",
+      adm_inactive: "غیر فعال",
+      adm_noClassesSub: "پہلے کلاس شامل کریں، پھر حاضری یہاں نظر آئے گی۔",
+      adm_admNoRowsSub: "داخلہ فارم کی نئی درخواستیں یہاں نظر آئیں گی۔",
+      adm_selectTeacher: "استاد منتخب کریں",
+      adm_markStaff: "عملے کی حاضری نشان زد کریں",
+      adm_sendIns: "ہدایت بھیجیں",
+      adm_addLecture: "لیکچر شامل کریں",
+      adm_postNotice: "نوٹس لگائیں",
+      adm_open: "کھولیں",
+      adm_save: "محفوظ کریں",
+      adm_rename: "نام بدلیں",
+      adm_addClass: "کلاس شامل کریں",
+      adm_addStudent: "طالب علم شامل کریں",
+      adm_assignTeacher: "استاد دیں",
+      adm_linkParent: "والدین جوڑیں",
+      adm_deactivate: "غیر فعال کریں",
+      adm_reactivate: "فعال کریں",
+      adm_viewDay: "دن دیکھیں",
       absentToday: "آج کون غیر حاضر ہے",
       notMarkedReason: "آج نشان زد نہیں ہوا",
       markedAbsentReason: "آج غیر حاضر نشان زد ہوا",
@@ -351,6 +791,42 @@
       aboutStaff: "پرنسپل: احمد حسن۔ ایڈمن: جمیلہ صدف۔",
       aboutEmail: "ای میل: dareilmcrediteducationsystem@gmail.com",
       aboutParents: "والدین: یہ پورٹل آپ کے بچے کا پورٹل ہے۔ بچے اپنے لاگ ان کے لیے بہت چھوٹے ہیں، اس لیے آپ لاگ ان کریں اور صرف اپنے منسلک بچے کو دیکھیں۔",
+      land_heroEyebrow: "والدین اور اساتذہ کا پورٹل",
+      land_heroSub: "ہر بچے کی حاضری، ہوم ورک، رپورٹ کارڈ، فیس اور پیغامات، سب ایک ہی جگہ۔",
+      land_depalpurCampus: "دیپالپور کیمپس",
+      land_project: "سعادت اسکول سسٹم اینڈ کالجز، فیصل آباد کا ایک منصوبہ",
+      land_entryTitle: "داخلے کا طریقہ منتخب کریں",
+      land_adminLogin: "ایڈمن لاگ ان",
+      land_adminSub: "اسکول کا دفتر، ای میل سے",
+      land_teacherLogin: "استاد لاگ ان",
+      land_teacherSub: "فون نمبر اور پاس ورڈ سے",
+      land_parentLogin: "والدین لاگ ان",
+      land_parentSub: "آپ کے بچے کا پورٹل، فون نمبر سے",
+      land_requestTitle: "رسائی کی درخواست",
+      land_requestSub: "نئے اساتذہ اور والدین یہاں سائن اپ کریں",
+      land_featuresTitle: "سب کچھ ایک ہی جگہ",
+      land_featureAttendance: "حاضری",
+      land_featureAttendanceSub: "ہر روز، کلاس کے حساب سے",
+      land_featureHomework: "ہوم ورک",
+      land_featureHomeworkSub: "کلاس کا کام، مقرر اور دیکھا گیا",
+      land_featureReport: "رپورٹ کارڈ",
+      land_featureReportSub: "نمبر اور گریڈ، ہر مدت کے",
+      land_featureFees: "فیس",
+      land_featureFeesSub: "ماہانہ فیس اور ادائیگیاں",
+      land_featureMessaging: "پیغامات",
+      land_featureMessagingSub: "اساتذہ اور والدین، رابطے میں",
+      land_featureCourses: "کورسز",
+      land_featureCoursesSub: "نصاب کے موضوعات، ترتیب سے",
+      land_statClasses: "پلے گروپ تا کلاس 5",
+      land_statCampuses: "2 کیمپس",
+      land_statPtm: "ماہانہ پی ٹی ایم",
+      land_statSession: "سیشن 2026-27",
+      land_contactTitle: "اسکول آئیں یا کال کریں",
+      land_contactTimings: "اوقات: صبح 8:00 تا دوپہر 1:30، جمعہ صبح 8:00 تا دوپہر 12:00",
+      land_contactPrincipal: "پرنسپل: احمد حسن",
+      land_contactAdmin: "ایڈمن: جمیلہ صدف",
+      land_contactPhone: "فون / واٹس ایپ",
+      auth_backHome: "ہوم پیج پر واپس جائیں",
       signupIntro: "یہ فارم بھریں اور اسکول کا دفتر اس کی منظوری دے گا۔ منظوری کے بعد آپ یہاں منتخب کردہ فون نمبر اور پاس ورڈ سے لاگ ان کر سکتے ہیں۔ منظوری سے پہلے آپ لاگ ان نہیں کر سکتے۔",
       signupFullName: "پورا نام",
       signupRole: "کردار",
@@ -861,7 +1337,7 @@
     }
 
     /* Signed in users never see a blank public page: send them to their dashboard. */
-    if (user && token && (r.path === "/signup" || r.path === "/login")) {
+    if (user && token && (r.path === "/signup" || r.path === "/login" || r.path === "/")) {
       go(user.role === "admin" ? "#/admin" : user.role === "teacher" ? "#/teacher" : "#/parent");
       return;
     }
@@ -879,11 +1355,13 @@
       if (!user || user.role !== "parent") { go("#/login"); return; }
       return renderParent(r.query.month || monthStr());
     }
-    /* Default, login. If already logged in, send the user to their dashboard. */
+    /* Default: the landing page for logged out users. If already logged in,
+       send the user to their dashboard. */
     if (user && token) {
       go(user.role === "admin" ? "#/admin" : user.role === "teacher" ? "#/teacher" : "#/parent");
       return;
     }
+    if (r.path === "/") return renderLanding();
     return renderLogin();
   }
 
@@ -955,14 +1433,10 @@
   }
 
 
-  /* Public login page. Login errors are shown word for word from the API. */
-  function renderLogin() {
-    viewEl.innerHTML =
-      '<div class="grid grid-2">' +
-      '<div class="card"><h2>' + esc(t("loginTitle")) + '</h2>' +
-      '<p>' + esc(t("loginSub")) + '</p>' +
-      '<p class="muted">' + esc(t("loginTimings")) + ' <span class="nowrap">0346-7969310</span>.</p>' +
-      '<div id="loginMsg"></div>' +
+  /* Shared login form, used by the landing page and the login page alike.
+     Same IDs, same endpoint, same error handling in both places. */
+  function loginFormHtml() {
+    return '<div id="loginMsg"></div>' +
       '<form id="loginForm">' +
       '<label for="loginPhone">' + esc(t("loginId")) + '</label>' +
       '<input id="loginPhone" type="text" required autocomplete="username" placeholder="' + esc(t("loginId")) + '">' +
@@ -970,18 +1444,9 @@
       '<div class="field-row"><input id="loginPassword" type="password" required autocomplete="current-password" minlength="6">' +
       '<button type="button" class="btn btn-outline" id="loginPwToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn btn-gold" type="submit" id="loginBtn">' + esc(t("login")) + '</button></p>' +
-      '</form>' +
-      '<p><a href="#/signup">' + esc(t("requestAccess")) + '</a></p>' +
-      '<p class="hint">' + esc(t("loginWaitingHint")) + '</p>' +
-      '</div>' +
-      '<div class="card"><h2>' + esc(t("aboutSchool")) + '</h2>' +
-      '<p>' + esc(t("aboutAddress")) + '</p>' +
-      '<p>' + esc(t("aboutProject")) + '</p>' +
-      '<p>' + esc(t("aboutClasses")) + '</p>' +
-      '<p>' + esc(t("aboutStaff")) + '</p>' +
-      '<p>' + esc(t("aboutEmail")) + '</p>' +
-      '<p>' + esc(t("aboutParents")) + '</p>' +
-      '</div></div>';
+      '</form>';
+  }
+  function bindLoginForm() {
     togglePassword($("#loginPwToggle"), $("#loginPassword"));
     $("#loginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -1001,10 +1466,89 @@
     });
   }
 
+  /* Public landing page: hero, entry points, features, stats, contact, and
+     the same login form as the login page. */
+  function renderLanding() {
+    viewEl.innerHTML =
+      '<section class="landing-hero"><div class="landing-hero-inner">' +
+      '<div class="hero-mark" aria-hidden="true">DI</div>' +
+      '<p class="hero-eyebrow">' + esc(t("land_heroEyebrow")) + '</p>' +
+      '<h2 class="hero-title">' + esc(t("schoolName")) + '</h2>' +
+      '<p class="hero-tagline">' + esc(t("motto")) + '</p>' +
+      '<p>' + esc(t("land_depalpurCampus")) + '</p>' +
+      '<p>' + esc(t("land_project")) + '</p>' +
+      '<p>' + esc(t("land_heroSub")) + '</p>' +
+      '<div class="hero-actions">' +
+      '<a class="btn btn-gold" href="#/login">' + esc(t("login")) + '</a>' +
+      '<a class="btn btn-outline" href="#/signup">' + esc(t("requestAccess")) + '</a>' +
+      '</div>' +
+      '<div class="stat-row">' +
+      '<span class="stat-chip">' + esc(t("land_statClasses")) + '</span>' +
+      '<span class="stat-chip">' + esc(t("land_statCampuses")) + '</span>' +
+      '<span class="stat-chip">' + esc(t("land_statPtm")) + '</span>' +
+      '<span class="stat-chip">' + esc(t("land_statSession")) + '</span>' +
+      '</div></div></section>' +
+      '<section class="landing-section"><h2 class="landing-section-title">' + esc(t("land_entryTitle")) + '</h2>' +
+      '<div class="entry-grid">' +
+      '<a class="entry-card" href="#/login"><span class="entry-icon" aria-hidden="true">A</span><span class="entry-title">' + esc(t("land_adminLogin")) + '</span><span class="entry-sub">' + esc(t("land_adminSub")) + '</span></a>' +
+      '<a class="entry-card" href="#/login"><span class="entry-icon" aria-hidden="true">T</span><span class="entry-title">' + esc(t("land_teacherLogin")) + '</span><span class="entry-sub">' + esc(t("land_teacherSub")) + '</span></a>' +
+      '<a class="entry-card" href="#/login"><span class="entry-icon" aria-hidden="true">P</span><span class="entry-title">' + esc(t("land_parentLogin")) + '</span><span class="entry-sub">' + esc(t("land_parentSub")) + '</span></a>' +
+      '<a class="entry-card" href="#/signup"><span class="entry-icon" aria-hidden="true">+</span><span class="entry-title">' + esc(t("land_requestTitle")) + '</span><span class="entry-sub">' + esc(t("land_requestSub")) + '</span></a>' +
+      '</div></section>' +
+      '<section class="landing-section"><h2 class="landing-section-title">' + esc(t("land_featuresTitle")) + '</h2>' +
+      '<div class="features-strip">' +
+      '<div class="feature-item"><span class="feature-icon" aria-hidden="true">&#10003;</span><span>' + esc(t("land_featureAttendance")) + '</span><span class="muted">' + esc(t("land_featureAttendanceSub")) + '</span></div>' +
+      '<div class="feature-item"><span class="feature-icon" aria-hidden="true">&#9998;</span><span>' + esc(t("land_featureHomework")) + '</span><span class="muted">' + esc(t("land_featureHomeworkSub")) + '</span></div>' +
+      '<div class="feature-item"><span class="feature-icon" aria-hidden="true">&#9733;</span><span>' + esc(t("land_featureReport")) + '</span><span class="muted">' + esc(t("land_featureReportSub")) + '</span></div>' +
+      '<div class="feature-item"><span class="feature-icon" aria-hidden="true">&#8360;</span><span>' + esc(t("land_featureFees")) + '</span><span class="muted">' + esc(t("land_featureFeesSub")) + '</span></div>' +
+      '<div class="feature-item"><span class="feature-icon" aria-hidden="true">&#9993;</span><span>' + esc(t("land_featureMessaging")) + '</span><span class="muted">' + esc(t("land_featureMessagingSub")) + '</span></div>' +
+      '<div class="feature-item"><span class="feature-icon" aria-hidden="true">&#9646;</span><span>' + esc(t("land_featureCourses")) + '</span><span class="muted">' + esc(t("land_featureCoursesSub")) + '</span></div>' +
+      '</div></section>' +
+      '<section class="landing-section"><div class="landing-login card">' +
+      '<div class="card-head"><h2 class="card-title">' + esc(t("loginTitle")) + '</h2></div>' +
+      '<p>' + esc(t("loginSub")) + '</p>' +
+      loginFormHtml() +
+      '<p><a href="#/signup">' + esc(t("requestAccess")) + '</a></p>' +
+      '<p class="hint">' + esc(t("loginWaitingHint")) + '</p>' +
+      '</div></section>' +
+      '<section class="landing-section"><h2 class="landing-section-title">' + esc(t("land_contactTitle")) + '</h2>' +
+      '<div class="landing-foot">' +
+      '<p>' + esc(t("aboutAddress")) + '</p>' +
+      '<p>' + esc(t("land_contactTimings")) + '</p>' +
+      '<p>' + esc(t("land_contactPrincipal")) + ' ' + esc(t("land_contactAdmin")) + '</p>' +
+      '<p>' + esc(t("aboutEmail")) + '</p>' +
+      '<p>' + esc(t("land_contactPhone")) + ': <a href="tel:03467969310"><span class="nowrap">0346-7969310</span></a></p>' +
+      '</div></section>';
+    bindLoginForm();
+  }
+
+  /* Public login page. Login errors are shown word for word from the API. */
+  function renderLogin() {
+    viewEl.innerHTML =
+      '<div class="grid grid-2">' +
+      '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("loginTitle")) + '</h2></div>' +
+      '<p>' + esc(t("loginSub")) + '</p>' +
+      '<p class="muted">' + esc(t("loginTimings")) + ' <span class="nowrap">0346-7969310</span>.</p>' +
+      loginFormHtml() +
+      '<p><a href="#/signup">' + esc(t("requestAccess")) + '</a></p>' +
+      '<p class="hint">' + esc(t("loginWaitingHint")) + '</p>' +
+      '<p><a href="#/">' + esc(t("auth_backHome")) + '</a></p>' +
+      '</div>' +
+      '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("aboutSchool")) + '</h2></div>' +
+      '<p>' + esc(t("aboutAddress")) + '</p>' +
+      '<p>' + esc(t("aboutProject")) + '</p>' +
+      '<p>' + esc(t("aboutClasses")) + '</p>' +
+      '<p>' + esc(t("aboutStaff")) + '</p>' +
+      '<p>' + esc(t("aboutEmail")) + '</p>' +
+      '<p>' + esc(t("aboutParents")) + '</p>' +
+      '</div></div>';
+    bindLoginForm();
+  }
+
   /* Request access / sign up. Role decides the extra fields. */
   function renderSignup() {
     viewEl.innerHTML =
-      '<div class="card"><h2>' + esc(t("requestAccess")) + '</h2>' +
+      '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("requestAccess")) + '</h2></div>' +
       '<p>' + esc(t("signupIntro")) + '</p>' +
       '<div id="signupMsg"></div>' +
       '<form id="signupForm">' +
@@ -1025,7 +1569,8 @@
       '<label for="suConfirm">' + esc(t("signupConfirmPassword")) + '</label><input id="suConfirm" type="password" required minlength="6" autocomplete="new-password">' +
       '<p><button class="btn btn-gold" type="submit" id="suBtn">' + esc(t("signupSendRequest")) + '</button></p>' +
       '</form>' +
-      '<p>' + esc(t("signupAlreadyApproved")) + ' <a href="#/login">' + esc(t("login")) + '</a></p></div>';
+      '<p>' + esc(t("signupAlreadyApproved")) + ' <a href="#/login">' + esc(t("login")) + '</a></p>' +
+      '<p><a href="#/">' + esc(t("auth_backHome")) + '</a></p></div>';
     togglePassword($("#suPwToggle"), $("#suPassword"));
     $("#suRole").addEventListener("change", function () {
       var isTeacher = $("#suRole").value === "teacher";
@@ -1054,7 +1599,7 @@
   /* First run setup. Only shown when GET /api/status says setup is not done. */
   function renderSetup() {
     viewEl.innerHTML =
-      '<div class="card"><h2>' + esc(t("setupTitle")) + '</h2>' +
+      '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("setupTitle")) + '</h2></div>' +
       '<p>' + esc(t("setupIntro")) + '</p>' +
       '<div id="setupMsg"></div>' +
       '<form id="setupForm">' +
@@ -1066,7 +1611,8 @@
       '<button type="button" class="btn btn-outline" id="setupPwToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn btn-gold" type="submit" id="setupBtn">' + esc(t("setupCreateAdmin")) + '</button></p>' +
       '</form>' +
-      '<p class="hint">' + esc(t("setupHint")) + '</p></div>';
+      '<p class="hint">' + esc(t("setupHint")) + '</p>' +
+      '<p><a href="#/">' + esc(t("auth_backHome")) + '</a></p></div>';
     togglePassword($("#setupPwToggle"), $("#setupPassword"));
     $("#setupForm").addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -1116,8 +1662,8 @@
     }
     /* The tab bar renders at once and stays visible; only the tab body shows
        loading while its data loads. The change password card is only on Overview. */
-    viewEl.innerHTML = dashHead("Admin dashboard", "Everything for the school day, in one place.") +
-      '<div id="adminTabs"></div><div id="adminBody">' + loadingHtml() + "</div>" + (tab === "overview" ? changePasswordCard() : "");
+    viewEl.innerHTML = dashHead("Admin dashboard", t("adm_overviewSub")) +
+      '<div id="adminTabs" class="tabbar"></div><div id="adminBody">' + loadingHtml() + "</div>" + (tab === "overview" ? changePasswordCard() : "");
     if (tab === "overview") bindChangePassword();
     renderAdminTabs(null, null);
     var body = $("#adminBody");
@@ -1148,7 +1694,7 @@
       else if (tab === "backup") await adminBackup(body);
       else await adminOverview(body);
     } catch (e) {
-      body.innerHTML = '<div class="error">' + esc(e.message) + "</div>";
+      body.innerHTML = '<div class="card"><div class="card-body"><div class="error">' + esc(e.message) + "</div></div></div>";
     }
   }
 
@@ -1161,19 +1707,20 @@
     var ov = today.overall || {};
     var pending = totals.pendingRequests || 0;
     body.innerHTML =
-      '<div class="grid grid-3">' +
-      '<div class="stat"><strong>' + (totals.students || 0) + '</strong><span>' + esc(t("totalStudents")) + '</span></div>' +
-      '<div class="stat"><strong>' + (totals.teachers || 0) + '</strong><span>' + esc(t("totalTeachers")) + '</span></div>' +
-      '<div class="stat"><strong>' + (totals.parents || 0) + '</strong><span>' + esc(t("totalParents")) + '</span></div>' +
-      '<div class="stat"><strong>' + pending + '</strong><span>' + esc(t("pendingRequests")) + '</span></div>' +
-      '<div class="stat"><strong>' + (ov.present || 0) + " / " + (ov.students || 0) + '</strong><span>' + esc(t("presentToday")) + '</span></div>' +
-      '<div class="stat"><strong>' + (ov.notMarked || 0) + '</strong><span>' + esc(t("notMarkedToday")) + '</span></div></div>' +
-      '<div class="card"><h3>' + esc(t("todayAttendanceTitle")) + ", " + fmtDate(today.date || "") + '</h3>' +
+      '<div class="section-head"><h3 class="card-title">' + esc(t("adm_overviewTitle")) + '</h3><p class="card-sub">' + esc(t("adm_overviewSub")) + '</p></div>' +
+      '<div class="stat-grid">' +
+      '<div class="stat-card"><span class="stat-num">' + (totals.students || 0) + '</span><span class="stat-label">' + esc(t("totalStudents")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (totals.teachers || 0) + '</span><span class="stat-label">' + esc(t("totalTeachers")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (totals.parents || 0) + '</span><span class="stat-label">' + esc(t("totalParents")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + pending + '</span><span class="stat-label">' + esc(t("pendingRequests")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (ov.present || 0) + " / " + (ov.students || 0) + '</span><span class="stat-label">' + esc(t("presentToday")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (ov.notMarked || 0) + '</span><span class="stat-label">' + esc(t("notMarkedToday")) + '</span></div></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("todayAttendanceTitle")) + ", " + fmtDate(today.date || "") + '</h3></div><div class="card-body">' +
       ((today.classes || []).length ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("classLabel")) + '</th><th>' + esc(t("attPresent")) + '</th><th>' + esc(t("attAbsent")) + '</th><th>' + esc(t("attLate")) + '</th><th>' + esc(t("attLeave")) + '</th><th>' + esc(t("notMarked")) + '</th><th>' + esc(t("totalStudents")) + '</th></tr></thead><tbody>' +
         (today.classes || []).map(function (c) {
           return "<tr><td>" + esc(c.className || c.class_name || "") + "</td><td>" + (c.present || 0) + "</td><td>" + (c.absent || 0) + "</td><td>" + (c.late || 0) + "</td><td>" + (c.leave || 0) + "</td><td>" + (c.notMarked || 0) + "</td><td>" + (c.students || 0) + "</td></tr>";
         }).join("") + "</tbody></table></div>"
-        : "<p>" + esc(t("noClassesYet")) + "</p>") + "</div>";
+        : '<div class="empty-state"><strong>' + esc(t("noClassesYet")) + '</strong><p>' + esc(t("adm_noClassesSub")) + "</p></div>") + "</div></div>";
   }
   /* Fallback for the overview, used only if the new overview endpoint is not live yet. */
   async function adminOverviewFallback(body) {
@@ -1185,13 +1732,14 @@
     var teachers = (users.users || []).filter(function (u) { return u.role === "teacher" && u.status === "active"; }).length;
     var parents = (users.users || []).filter(function (u) { return u.role === "parent" && u.status === "active"; }).length;
     body.innerHTML =
-      '<div class="grid grid-3">' +
-      '<div class="stat"><strong>' + pending + '</strong><span>Pending access requests</span></div>' +
-      '<div class="stat"><strong>' + teachers + '</strong><span>Active teachers</span></div>' +
-      '<div class="stat"><strong>' + parents + '</strong><span>Active parents</span></div>' +
-      '<div class="stat"><strong>' + (classes.classes || []).length + '</strong><span>Classes</span></div>' +
-      '<div class="stat"><strong>' + (students.students || []).length + '</strong><span>Students</span></div>' +
-      '<div class="stat"><strong>' + (users.users || []).length + '</strong><span>Total users</span></div></div>';
+      '<div class="section-head"><h3 class="card-title">' + esc(t("adm_overviewTitle")) + '</h3><p class="card-sub">' + esc(t("adm_overviewSub")) + '</p></div>' +
+      '<div class="stat-grid">' +
+      '<div class="stat-card"><span class="stat-num">' + pending + '</span><span class="stat-label">' + esc(t("adm_pendingReq")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + teachers + '</span><span class="stat-label">' + esc(t("adm_activeTeachers")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + parents + '</span><span class="stat-label">' + esc(t("adm_activeParents")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (classes.classes || []).length + '</span><span class="stat-label">' + esc(t("adm_classesTitle")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (students.students || []).length + '</span><span class="stat-label">' + esc(t("adm_studentsTitle")) + '</span></div>' +
+      '<div class="stat-card"><span class="stat-num">' + (users.users || []).length + '</span><span class="stat-label">' + esc(t("adm_totalUsers")) + '</span></div></div>';
   }
 
   async function adminRequests(body) {
@@ -1199,8 +1747,8 @@
     var students = await api("/api/students");
     var data = await api("/api/admin/requests");
     var list = data.requests || [];
-    if (!list.length) { body.innerHTML = '<div class="card">' + (lastRequestDecision ? '<div class="success">' + esc(lastRequestDecision) + "</div>" : "") + "<p>No access requests yet.</p></div>"; return; }
-    body.innerHTML = '<div class="card"><h3>Access requests</h3>' + (lastRequestDecision ? '<div class="success">' + esc(lastRequestDecision) + "</div>" : "") + '<div id="reqMsg"></div>' +
+    if (!list.length) { body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_requestsTitle")) + '</h3><p class="card-sub">' + esc(t("adm_requestsSub")) + '</p></div><div class="card-body">' + (lastRequestDecision ? '<div class="success">' + esc(lastRequestDecision) + "</div>" : "") + '<div class="empty-state"><strong>' + esc(t("adm_requestsEmpty")) + '</strong><p>' + esc(t("adm_requestsEmptySub")) + "</p></div></div></div>"; return; }
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_requestsTitle")) + '</h3><p class="card-sub">' + esc(t("adm_requestsSub")) + '</p></div><div class="card-body">' + (lastRequestDecision ? '<div class="success">' + esc(lastRequestDecision) + "</div>" : "") + '<div id="reqMsg"></div>' +
       list.map(function (r) {
         var detail = r.role === "teacher"
           ? "Teacher, class " + esc(r.className || "") + (r.subject ? ", subject " + esc(r.subject) : "")
@@ -1208,21 +1756,22 @@
         var approveBox = "";
         if (r.status === "pending") {
           if (r.role === "teacher") {
-            approveBox = '<label>Assign class</label><select id="approveClass-' + r.id + '">' + classOptions(null, classes.classes) + "</select>" +
-              '<p><button class="btn btn-gold btn-small" data-approve-teacher="' + r.id + '">Approve with one tap</button> ' +
-              '<button class="btn btn-danger btn-small" data-reject="' + r.id + '">Reject</button></p>';
+            approveBox = '<div class="form-grid"><label>' + esc(t("adm_assignClass")) + '</label><select id="approveClass-' + r.id + '">' + classOptions(null, classes.classes) + "</select></div>" +
+              '<p><button class="btn btn-gold btn-small" data-approve-teacher="' + r.id + '">' + esc(t("adm_approve")) + '</button> ' +
+              '<button class="btn btn-danger btn-small" data-reject="' + r.id + '">' + esc(t("adm_reject")) + "</button></p>";
           } else {
-            approveBox = '<label>Pick the child from the student list</label><select id="approveStudent-' + r.id + '"><option value="">Select a student, or create one below</option>' +
+            approveBox = '<div class="form-grid"><label>' + esc(t("adm_pickChild")) + '</label><select id="approveStudent-' + r.id + '"><option value="">Select a student, or create one below</option>' +
               (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + "</select>" +
-              '<label>Or create the student right here</label><input id="approveNewName-' + r.id + '" placeholder="Student name, for example ' + esc(r.childName || "") + '">' +
-              '<label>Class for the new student</label><select id="approveNewClass-' + r.id + '">' + classOptions(null, classes.classes) + "</select>" +
-              '<p><button class="btn btn-gold btn-small" data-approve-parent="' + r.id + '">Approve with one tap</button> ' +
-              '<button class="btn btn-danger btn-small" data-reject="' + r.id + '">Reject</button></p>';
+              '<label>' + esc(t("adm_createHere")) + '</label><input id="approveNewName-' + r.id + '" placeholder="Student name, for example ' + esc(r.childName || "") + '">' +
+              '<label>' + esc(t("adm_newStuClass")) + '</label><select id="approveNewClass-' + r.id + '">' + classOptions(null, classes.classes) + "</select></div>" +
+              '<p><button class="btn btn-gold btn-small" data-approve-parent="' + r.id + '">' + esc(t("adm_approve")) + '</button> ' +
+              '<button class="btn btn-danger btn-small" data-reject="' + r.id + '">' + esc(t("adm_reject")) + "</button></p>";
           }
         }
-        return '<div class="list-row"><div><strong>' + esc(r.name) + '</strong> <span class="badge ' + (r.status === "pending" ? "badge-gold" : r.status === "approved" ? "badge-green" : "badge-grey") + '">' + esc(r.status) + "</span><br>" +
+        var statusLabel = r.status === "pending" ? t("adm_pending") : r.status === "approved" ? t("adm_approved") : t("adm_rejected");
+        return '<div class="list-row"><div><strong>' + esc(r.name) + '</strong> <span class="pill ' + (r.status === "pending" ? "pill-gold" : r.status === "approved" ? "pill-green" : "pill-red") + '">' + esc(statusLabel) + "</span><br>" +
           '<span class="muted">' + '<span class="nowrap">' + esc(r.phone) + '</span>' + " | " + detail + " | " + fmtDateTime(r.created_at) + "</span><br>" + approveBox + "</div></div>";
-      }).join("") + "</div>";
+      }).join("") + "</div></div>";
     body.querySelectorAll("[data-reject]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         if (!confirmAction("Reject this request? The person will not be able to log in.")) return;
@@ -1263,12 +1812,12 @@
     var list = data.users || [];
     var teachers = list.filter(function (u) { return u.role === "teacher"; });
     var parents = list.filter(function (u) { return u.role === "parent"; });
-    body.innerHTML = '<div class="card"><h3>Users</h3><p class="hint">Deactivating an account stops its login at once. The person is logged out immediately.</p><div id="userMsg"></div>' +
-      '<div class="grid grid-2"><div><h3>Assign a teacher to a class</h3><form id="assignForm"><label for="assignTeacher">Teacher</label><select id="assignTeacher">' + teachers.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="assignClass">Class</label><select id="assignClass">' + classOptions(null, classes.classes) + '</select><p><button class="btn" type="submit">Assign teacher</button></p></form></div>' +
-      '<div><h3>Link a parent to a child</h3><form id="linkForm"><label for="linkParent">Parent</label><select id="linkParent">' + parents.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="linkStudent">Student</label><select id="linkStudent">' + (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + '</select><p><button class="btn" type="submit">Link parent</button></p></form></div></div>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_usersTitle")) + '</h3><p class="card-sub">' + esc(t("adm_usersSub")) + '</p></div><div class="card-body"><p class="hint">Deactivating an account stops its login at once. The person is logged out immediately.</p><div id="userMsg"></div>' +
+      '<div class="grid-2"><div><h3 class="card-title">Assign a teacher to a class</h3><form id="assignForm"><div class="form-grid"><label for="assignTeacher">Teacher</label><select id="assignTeacher">' + teachers.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="assignClass">Class</label><select id="assignClass">' + classOptions(null, classes.classes) + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_assignTeacher")) + '</button></p></form></div>' +
+      '<div><h3 class="card-title">Link a parent to a child</h3><form id="linkForm"><div class="form-grid"><label for="linkParent">Parent</label><select id="linkParent">' + parents.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="linkStudent">Student</label><select id="linkStudent">' + (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_linkParent")) + '</button></p></form></div></div>' +
       '<label for="userRoleFilter">Filter by role</label><select id="userRoleFilter"><option value="">All roles</option><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="parent">Parent</option></select>' +
       searchBoxHtml("userSearch", "searchUsers") +
-      '<div id="userList">' + userRows(list, me) + "</div></div>";
+      '<div id="userList">' + userRows(list, me) + "</div></div></div>";
     $("#assignForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: Number($("#assignTeacher").value), classId: Number($("#assignClass").value) } }); toast("Teacher assigned to the class."); }
@@ -1305,13 +1854,13 @@
     }
   }
   function userRows(list, me) {
-    if (!list.length) return "<p>No users yet.</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_usersEmpty")) + '</strong><p>' + esc(t("adm_usersEmptySub")) + "</p></div>";
     return list.map(function (u) {
       var canToggle = !(me && u.id === me.id);
       var btn = u.status === "active"
-        ? '<button class="btn btn-danger btn-small" data-deactivate="' + u.id + '"' + (canToggle ? "" : " disabled") + '>Deactivate</button>'
-        : '<button class="btn btn-small" data-reactivate="' + u.id + '">Reactivate</button>';
-      return '<div class="list-row"><div><strong>' + esc(u.name) + '</strong> <span class="badge ' + (u.status === "active" ? "badge-green" : "badge-grey") + '">' + esc(u.status) + "</span><br>" +
+        ? '<button class="btn btn-danger btn-small" data-deactivate="' + u.id + '"' + (canToggle ? "" : " disabled") + '>' + esc(t("adm_deactivate")) + "</button>"
+        : '<button class="btn btn-small" data-reactivate="' + u.id + '">' + esc(t("adm_reactivate")) + "</button>";
+      return '<div class="list-row"><div><strong>' + esc(u.name) + '</strong> <span class="pill ' + (u.status === "active" ? "pill-green" : "pill-grey") + '">' + esc(u.status === "active" ? t("adm_active") : t("adm_inactive")) + "</span><br>" +
         '<span class="muted">' + esc(u.role) + " | " + '<span class="nowrap">' + esc(u.phone) + '</span>' + " | since " + fmtDateTime(u.created_at) + (canToggle ? "" : " | this is you") + "</span></div>" +
         '<div class="actions">' + btn + "</div></div>";
     }).join("");
@@ -1319,15 +1868,15 @@
 
   async function adminClasses(body) {
     var data = await api("/api/classes");
-    body.innerHTML = '<div class="card"><h3>Classes</h3><div id="classMsg"></div>' +
-      '<form id="addClassForm"><label for="newClassName">Add a class</label><div class="field-row"><input id="newClassName" required placeholder="For example, Class 6"><button class="btn" type="submit">Add class</button></div></form>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_classesTitle")) + '</h3><p class="card-sub">' + esc(t("adm_classesSub")) + '</p></div><div class="card-body"><div id="classMsg"></div>' +
+      '<form id="addClassForm"><label for="newClassName">Add a class</label><div class="field-row"><input id="newClassName" required placeholder="For example, Class 6"><button class="btn btn-gold" type="submit">' + esc(t("adm_addClass")) + '</button></div></form>' +
       '<div id="classList">' + (data.classes || []).map(function (c) {
         return '<div class="list-row"><div><strong>' + esc(c.name) + '</strong><div class="rename-row">' +
           '<input data-rename="' + c.id + '" value="' + esc(c.name) + '" aria-label="Rename ' + esc(c.name) + '">' +
-          '<button class="btn btn-small" data-rename-btn="' + c.id + '">Rename</button>' +
+          '<button class="btn btn-small" data-rename-btn="' + c.id + '">' + esc(t("adm_rename")) + "</button>" +
           '<button class="btn btn-danger btn-small" data-del-class="' + c.id + '">Delete</button></div></div></div>';
-      }).join("") + "</div>" +
-      '<p class="hint">A class can only be deleted when it is empty. If it has students or records, the delete is refused and the reason is shown.</p></div>';
+      }).join("") + ((data.classes || []).length ? "" : '<div class="empty-state"><strong>' + esc(t("adm_classesEmpty")) + '</strong><p>' + esc(t("adm_classesEmptySub")) + "</p></div>") + "</div>" +
+      '<p class="hint">A class can only be deleted when it is empty. If it has students or records, the delete is refused and the reason is shown.</p></div></div>';
     $("#addClassForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/classes", { method: "POST", body: { name: $("#newClassName").value.trim() } }); toast("Class added."); renderAdmin("classes"); }
@@ -1353,11 +1902,11 @@
   async function adminStudents(body) {
     var classes = await api("/api/classes");
     var data = await api("/api/students");
-    body.innerHTML = '<div class="card"><h3>Students</h3><div id="stuMsg"></div>' +
-      '<form id="addStudentForm"><label for="newStuName">Add a student</label><div class="field-row"><input id="newStuName" required placeholder="Student name"><select id="newStuClass">' + classOptions(null, classes.classes) + '</select><button class="btn" type="submit">Add student</button></div></form>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_studentsTitle")) + '</h3><p class="card-sub">' + esc(t("adm_studentsSub")) + '</p></div><div class="card-body"><div id="stuMsg"></div>' +
+      '<form id="addStudentForm"><label for="newStuName">Add a student</label><div class="field-row"><input id="newStuName" required placeholder="Student name"><select id="newStuClass">' + classOptions(null, classes.classes) + '</select><button class="btn btn-gold" type="submit">' + esc(t("adm_addStudent")) + '</button></div></form>' +
       '<label for="stuClassFilter">Filter by class</label><select id="stuClassFilter"><option value="">All classes</option>' + (classes.classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select>" +
       searchBoxHtml("stuSearch", "searchStudents") +
-      '<div id="stuList">' + studentRows(data.students || [], classes.classes) + "</div></div>";
+      '<div id="stuList">' + studentRows(data.students || [], classes.classes) + "</div></div></div>";
     $("#addStudentForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var classId = $("#newStuClass").value;
@@ -1393,11 +1942,11 @@
     }
   }
   function studentRows(list, classes) {
-    if (!list.length) return "<p>No students yet.</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_studentsEmpty")) + '</strong><p>' + esc(t("adm_studentsEmptySub")) + "</p></div>";
     return list.map(function (s) {
       return '<div class="list-row"><div><input data-stu-name="' + s.id + '" value="' + esc(s.name) + '" aria-label="Student name">' +
         '<select data-stu-class="' + s.id + '" aria-label="Student class">' + classOptions(s.class_id, classes) + "</select></div>" +
-        '<div class="actions"><button class="btn btn-small" data-save-stu="' + s.id + '">Save</button>' +
+        '<div class="actions"><button class="btn btn-small" data-save-stu="' + s.id + '">' + esc(t("adm_save")) + "</button>" +
         '<button class="btn btn-danger btn-small" data-del-stu="' + s.id + '">Delete</button></div></div>';
     }).join("");
   }
@@ -1410,21 +1959,21 @@
     var report = null;
     try { report = await api("/api/admin/staff-report?month=" + month); } catch (e) { report = null; }
     var currentReport = report;
-    body.innerHTML = '<div class="card"><h3>Staff attendance</h3><p class="hint">The office marks teachers daily. Pick a teacher in the monthly report to see a day by day view.</p><div id="staffMsg"></div>' +
-      '<form id="staffForm"><label for="staffTeacher">Teacher</label><select id="staffTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_staffTitle")) + '</h3><p class="card-sub">' + esc(t("adm_staffSub")) + '</p></div><div class="card-body"><p class="hint">The office marks teachers daily. Pick a teacher in the monthly report to see a day by day view.</p><div id="staffMsg"></div>' +
+      '<form id="staffForm"><div class="form-grid"><label for="staffTeacher">Teacher</label><select id="staffTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
       '<label for="staffDate">Date</label><input id="staffDate" type="date" value="' + todayStr() + '">' +
-      '<label for="staffStatus">Status</label><select id="staffStatus">' + statusOptions("Present") + "</select>" +
-      '<p><button class="btn" type="submit">Mark staff attendance</button></p></form></div>' +
-      '<div class="card"><h3>' + esc(t("staffReport")) + ', ' + esc(month) + '</h3>' +
+      '<label for="staffStatus">Status</label><select id="staffStatus">' + statusOptions("Present") + "</select></div>" +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_markStaff")) + '</button></p></form></div></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("staffReport")) + ', ' + esc(month) + '</h3></div><div class="card-body">' +
       '<label for="staffMonth">Month</label><input id="staffMonth" type="month" value="' + month + '">' +
       '<p><button class="btn btn-outline" type="button" id="staffCsvBtn">' + esc(t("exportCsv")) + '</button></p>' +
-      '<div id="staffReport">' + staffReportHtml(report) + "</div></div>" +
-      '<div class="card"><h3>' + esc(t("absentToday")) + ', ' + esc(todayStr()) + '</h3><div id="absentTodayBox">' + absentTodayHtml(report) + "</div></div>" +
-      '<div class="card"><h3>All staff marks, ' + esc(month) + '</h3><div id="staffRowsBox">' + staffRows(rows, true) + "</div></div>" +
-      '<div class="card"><h3>Day by day view</h3><p class="hint">Pick a teacher and a date to see that day record, for the Principal.</p>' +
+      '<div id="staffReport">' + staffReportHtml(report) + "</div></div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("absentToday")) + ', ' + esc(todayStr()) + '</h3></div><div class="card-body"><div id="absentTodayBox">' + absentTodayHtml(report) + "</div></div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">All staff marks, ' + esc(month) + '</h3></div><div class="card-body"><div id="staffRowsBox">' + staffRows(rows, true) + "</div></div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_dayTitle")) + '</h3><p class="card-sub">' + esc(t("adm_daySub")) + '</p></div><div class="card-body">' +
       '<div class="field-row"><select id="dayTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select>' +
-      '<input id="dayDate" type="date" value="' + todayStr() + '"><button class="btn" type="button" id="dayBtn">View day</button></div>' +
-      '<div id="dayResult"></div></div>';
+      '<input id="dayDate" type="date" value="' + todayStr() + '"><button class="btn btn-gold" type="button" id="dayBtn">' + esc(t("adm_viewDay")) + '</button></div>' +
+      '<div id="dayResult"></div></div></div>';
     $("#staffForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: Number($("#staffTeacher").value), date: $("#staffDate").value, status: $("#staffStatus").value } }); toast("Staff attendance marked."); renderAdmin("staff"); }
@@ -1458,20 +2007,20 @@
         var d = await api("/api/staff-attendance/teacher/" + tid + "/day/" + date);
         $("#dayResult").innerHTML = d.record
           ? '<p><strong>' + esc(d.record.teacher_name || "") + '</strong> on ' + esc(date) + ': <span class="status-' + esc(d.record.status) + '">' + esc(d.record.status) + "</span></p>"
-          : "<p>No record for that day.</p>";
+          : '<div class="empty-state"><strong>' + esc(t("adm_noDayRecord")) + "</strong></div>";
       } catch (e) { $("#dayResult").innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
     });
   }
   function staffRows(rows, canDelete) {
-    if (!rows.length) return "<p>No staff attendance rows for this month yet.</p>";
+    if (!rows.length) return '<div class="empty-state"><strong>' + esc(t("adm_staffEmpty")) + '</strong><p>' + esc(t("adm_staffEmptySub")) + "</p></div>";
     return '<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Date</th><th>Status</th><th>Marked</th>' + (canDelete ? "<th></th>" : "") + '</tr></thead><tbody>' +
       rows.map(function (r) { return "<tr><td>" + esc(r.teacher_name) + "</td><td>" + fmtDate(r.date) + '</td><td><span class="status-' + esc(r.status) + '">' + esc(r.status) + "</span></td><td>" + markedLineHtml(r) + "</td>" + (canDelete ? '<td><button class="btn btn-danger btn-small" data-del-staff-att="' + r.id + '">' + esc(t("deleteLabel")) + "</button></td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
   }
   /* Monthly staff report table, from GET /api/admin/staff-report. */
   function staffReportHtml(report) {
-    if (!report) return "<p>" + esc(t("reportNotAvailable")) + "</p>";
+    if (!report) return '<div class="empty-state"><strong>' + esc(t("reportNotAvailable")) + "</strong></div>";
     var list = report.teachers || [];
-    if (!list.length) return "<p>" + esc(t("noTeachersYet")) + "</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("noTeachersYet")) + "</strong></div>";
     return '<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>' + esc(t("attPresent")) + '</th><th>' + esc(t("attAbsent")) + '</th><th>' + esc(t("attLate")) + '</th><th>' + esc(t("attLeave")) + '</th><th>' + esc(t("daysMarked")) + '</th><th>' + esc(t("attendanceThisMonth")) + '</th></tr></thead><tbody>' +
       list.map(function (r) {
         var pct = (r.percent === null || r.percent === undefined) ? esc(t("noAttendanceYet")) : esc(r.percent) + "%";
@@ -1480,13 +2029,13 @@
   }
   /* Teachers with no staff attendance marked today, plus those marked Absent today. */
   function absentTodayHtml(report) {
-    if (!report) return "<p>" + esc(t("reportNotAvailable")) + "</p>";
+    if (!report) return '<div class="empty-state"><strong>' + esc(t("reportNotAvailable")) + "</strong></div>";
     var list = report.absentToday || [];
-    if (!list.length) return "<p>" + esc(t("allMarkedToday")) + "</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("allMarkedToday")) + "</strong></div>";
     return list.map(function (r) {
       var reason = r.reason === "absent" ? t("markedAbsentReason") : t("notMarkedReason");
       return '<div class="list-row"><div><strong>' + esc(r.name || "") + '</strong><br><span class="muted">' + '<span class="nowrap">' + esc(r.phone || "") + '</span>' + "</span></div>" +
-        '<div class="actions"><span class="badge">' + esc(reason) + "</span></div></div>";
+        '<div class="actions"><span class="pill ' + (r.reason === "absent" ? "pill-red" : "pill-amber") + '">' + esc(reason) + "</span></div></div>";
     }).join("");
   }
   /* CSV for the monthly staff report, built in the browser from the report JSON. */
@@ -1501,13 +2050,13 @@
   async function adminInstructions(body) {
     var teachers = await api("/api/admin/users?role=teacher");
     var data = await api("/api/instructions");
-    body.innerHTML = '<div class="card"><h3>Office instructions and duties</h3><p class="hint">Send to one teacher or to all teachers. Teacher acknowledgement is shown below.</p><div id="insMsg"></div>' +
-      '<form id="insForm"><label for="insTeacher">Send to</label><select id="insTeacher"><option value="">All teachers</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_insTitle")) + '</h3><p class="card-sub">' + esc(t("adm_insSub")) + '</p></div><div class="card-body"><div id="insMsg"></div>' +
+      '<form id="insForm"><div class="form-grid"><label for="insTeacher">Send to</label><select id="insTeacher"><option value="">All teachers</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
       '<label for="insTitle">Title</label><input id="insTitle" required>' +
       '<label for="insBody">Details</label><textarea id="insBody" required></textarea>' +
-      '<label for="insDue">Due date</label><input id="insDue" type="date">' +
-      '<p><button class="btn" type="submit">Send instruction</button></p></form></div>' +
-      '<div class="card"><h3>Sent instructions</h3>' + instructionRows(data.instructions || [], teachers.users || [], true) + "</div>";
+      '<label for="insDue">Due date</label><input id="insDue" type="date"></div>' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_sendIns")) + '</button></p></form></div></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_sentTitle")) + '</h3></div><div class="card-body">' + instructionRows(data.instructions || [], teachers.users || [], true) + "</div></div>";
     $("#insForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var tid = $("#insTeacher").value;
@@ -1517,7 +2066,7 @@
     });
   }
   function instructionRows(list, teachers, isAdmin) {
-    if (!list.length) return "<p>No instructions yet.</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_insEmpty")) + '</strong><p>' + esc(t("adm_insEmptySub")) + "</p></div>";
     function teacherName(id) {
       if (!id) return "All teachers";
       var found = (teachers || []).find(function (u) { return String(u.id) === String(id); });
@@ -1534,19 +2083,19 @@
     var classes = await api("/api/classes");
     var teachers = await api("/api/admin/users?role=teacher");
     var data = await api("/api/timetable");
-    body.innerHTML = '<div class="card"><h3>Class timetable</h3><div id="ttMsg"></div>' +
-      '<form id="ttForm"><div class="grid grid-2">' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_ttTitle")) + '</h3><p class="card-sub">' + esc(t("adm_ttSub")) + '</p></div><div class="card-body"><div id="ttMsg"></div>' +
+      '<form id="ttForm"><div class="grid-2">' +
       '<div><label for="ttClass">Class</label><select id="ttClass">' + classOptions(null, classes.classes) + "</select></div>" +
       '<div><label for="ttTeacher">Teacher</label><select id="ttTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select></div>" +
       '<div><label for="ttDay">Day</label><select id="ttDay">' + dayOptions("Monday") + "</select></div>" +
       '<div><label for="ttSubject">Subject</label><input id="ttSubject" required></div>' +
       '<div><label for="ttStart">Start time</label><input id="ttStart" type="time" value="08:00" required></div>' +
       '<div><label for="ttEnd">End time</label><input id="ttEnd" type="time" value="08:45" required></div></div>' +
-      '<p><button class="btn" type="submit">Add lecture</button></p></form></div>' +
-      '<div class="card"><h3>All lectures</h3>' + timetableRows(data.timetable || [], true) + "</div>" +
-      '<div class="card"><h3>By teacher view</h3><p class="hint">Pick a teacher to see the whole week of lectures with class, day and time.</p>' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_addLecture")) + '</button></p></form></div></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_lecturesTitle")) + '</h3></div><div class="card-body">' + timetableRows(data.timetable || [], true) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_byTeacherTitle")) + '</h3><p class="card-sub">' + esc(t("adm_byTeacherSub")) + '</p></div><div class="card-body">' +
       '<div class="field-row"><select id="byTeacherSel"><option value="">Select a teacher</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select></div>' +
-      '<div id="byTeacherResult"></div></div>';
+      '<div id="byTeacherResult"></div></div></div>';
     $("#ttForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try {
@@ -1562,7 +2111,7 @@
     });
   }
   function timetableRows(list, canEdit) {
-    if (!list.length) return "<p>No timetable entries yet.</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_lecturesEmpty")) + '</strong><p>' + esc(t("adm_lecturesEmptySub")) + "</p></div>";
     return list.map(function (x) {
       return '<div class="list-row"><div><strong>' + esc(x.subject) + '</strong> ' + esc(x.class_name || "") + '<br><span class="muted">' + esc(x.day) + ", " + esc(x.start_time) + " to " + esc(x.end_time) + " | " + esc(x.teacher_name || "") + "</span></div>" +
         (canEdit ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-tt="' + x.id + '">Delete</button></div>' : "") + "</div>";
@@ -1573,7 +2122,7 @@
     if (!days.length) days = DAYS;
     return '<div class="grid grid-2">' + days.map(function (day) {
       var rows = byDay[day] || flat.filter(function (x) { return x.day === day; });
-      return '<div class="day-col"><h3>' + esc(day) + "</h3>" + (rows.length ? rows.map(function (x) { return "<p><strong>" + esc(x.subject) + "</strong> " + esc(x.class_name || "") + "<br><span class='muted'>" + esc(x.start_time) + " to " + esc(x.end_time) + "</span></p>"; }).join("") : '<p class="muted">No lectures.</p>') + "</div>";
+      return '<div class="day-col"><h3>' + esc(day) + "</h3>" + (rows.length ? rows.map(function (x) { return "<p><strong>" + esc(x.subject) + "</strong> " + esc(x.class_name || "") + "<br><span class='muted'>" + esc(x.start_time) + " to " + esc(x.end_time) + "</span></p>"; }).join("") : '<p class="muted">' + esc(t("adm_noLectures")) + "</p>") + "</div>";
     }).join("") + "</div>";
   }
   function bindTimetableButtons(root, role) {
@@ -1588,12 +2137,12 @@
 
   async function adminNotices(body) {
     var data = await api("/api/notices");
-    body.innerHTML = '<div class="card"><h3>Notices</h3><div id="noticeMsg"></div>' +
-      '<form id="noticeForm"><label for="noticeTitle">Title</label><input id="noticeTitle" required>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_noticesTitle")) + '</h3><p class="card-sub">' + esc(t("adm_noticesSub")) + '</p></div><div class="card-body"><div id="noticeMsg"></div>' +
+      '<form id="noticeForm"><div class="form-grid"><label for="noticeTitle">Title</label><input id="noticeTitle" required>' +
       '<label for="noticeBody">Notice</label><textarea id="noticeBody" required></textarea>' +
-      '<label for="noticeScope">Show to</label><select id="noticeScope"><option value="all">Everyone</option><option value="teachers">Teachers only</option><option value="parents">Parents only</option></select>' +
-      '<p><button class="btn" type="submit">Post notice</button></p></form></div>' +
-      '<div class="card"><h3>All notices</h3>' + noticeRows(data.notices || [], true) + "</div>";
+      '<label for="noticeScope">Show to</label><select id="noticeScope"><option value="all">Everyone</option><option value="teachers">Teachers only</option><option value="parents">Parents only</option></select></div>' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_postNotice")) + '</button></p></form></div></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_allNoticesTitle")) + '</h3></div><div class="card-body">' + noticeRows(data.notices || [], true) + "</div></div>";
     $("#noticeForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/notices", { method: "POST", body: { title: $("#noticeTitle").value.trim(), body: $("#noticeBody").value.trim(), scope: $("#noticeScope").value } }); toast("Notice posted."); renderAdmin("notices"); }
@@ -1602,7 +2151,7 @@
     bindAdminDeletes(body, function () { renderAdmin("notices"); });
   }
   function noticeRows(list, canDelete) {
-    if (!list.length) return "<p>No notices yet.</p>";
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_noticesEmpty")) + '</strong><p>' + esc(t("adm_noticesEmptySub")) + "</p></div>";
     return list.map(function (n) {
       return '<div class="list-row"><div><strong>' + esc(n.title) + '</strong> <span class="pill">' + esc(n.scope || "all") + "</span><br>" + esc(n.body) + '<br><span class="muted">' + fmtDateTime(n.created_at) + "</span></div>" +
         (canDelete ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-notice="' + n.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
@@ -1614,11 +2163,11 @@
     try { threads = await api("/api/admin/threads"); }
     catch (e) { return adminMessagesLegacy(body); }
     var list = threads.threads || [];
-    body.innerHTML = '<div class="card"><h3>' + esc(t("allThreads")) + '</h3><p class="hint">Every teacher and parent conversation, read-only. Open a thread to read the full conversation or delete a message.</p>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("allThreads")) + '</h3><p class="card-sub">' + esc(t("adm_msgsSub")) + '</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="adminThreadList">' +
       (list.length ? list.map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.teacherName || "") + '</strong> with <strong>' + esc(th.parentName || "") + '</strong><br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-admin-thread="' + th.teacherId + ":" + th.parentId + '" data-thread-label="' + esc((th.teacherName || "") + " and " + (th.parentName || "")) + '">Open</button></div></div>';
-      }).join("") : "<p>" + esc(t("noThreadsYet")) + "</p>") + '</div><div id="adminThreadBox"></div></div>';
+        return '<div class="list-row"><div><strong>' + esc(th.teacherName || "") + '</strong> with <strong>' + esc(th.parentName || "") + '</strong><br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-admin-thread="' + th.teacherId + ":" + th.parentId + '" data-thread-label="' + esc((th.teacherName || "") + " and " + (th.parentName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
+      }).join("") : '<div class="empty-state"><strong>' + esc(t("noThreadsYet")) + '</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + '</div><div id="adminThreadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#adminThreadList"));
     body.querySelectorAll("[data-open-admin-thread]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1636,19 +2185,19 @@
         (msgs.length ? msgs.map(function (m) {
           return '<div class="list-row"><div><strong>' + esc(m.senderName || m.sender_name || "") + ':</strong> ' + esc(m.body) + '<br><span class="muted small">' + fmtDateTime(m.createdAt || m.created_at) + "</span></div>" +
             '<div class="actions"><button class="btn btn-danger btn-small" data-del-msg="' + m.id + '">' + esc(t("deleteLabel")) + "</button></div></div>";
-        }).join("") : "<p>No messages in this thread yet.</p>") + "</div>";
+        }).join("") : '<div class="empty-state"><strong>' + esc(t("adm_noThreadMsgs")) + "</strong></div>") + "</div>";
       bindAdminDeletes(box, function () { openAdminThread(box, teacherId, parentId, label); });
     } catch (e) { box.innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
   }
   /* Fallback used only if the new admin threads endpoint is not live yet. */
   async function adminMessagesLegacy(body) {
     var threads = await api("/api/messages/threads");
-    body.innerHTML = '<div class="card"><h3>Messages</h3><p class="hint">The admin can message anyone. Pick a conversation to open it.</p>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">Messages</h3><p class="card-sub">The admin can message anyone. Pick a conversation to open it.</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">Open</button></div></div>';
-      }).join("") : "<p>No conversations yet.</p>") + "</div>" +
-      '<div id="threadBox"></div></div>';
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
+      }).join("") : '<div class="empty-state"><strong>No conversations yet.</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + "</div>" +
+      '<div id="threadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#threadList"));
     body.querySelectorAll("[data-open-thread]").forEach(function (btn) {
       btn.addEventListener("click", function () { openThread($("#threadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name")); });
@@ -1692,14 +2241,14 @@
     var settings = settingsData.settings || [];
     var currentRows = [];
     body.innerHTML =
-      '<div class="card"><h3>' + esc(t("feePerClass")) + '</h3><p class="hint">' + esc(t("feeSetHint")) + '</p><div id="feeSetMsg"></div>' +
-      '<form id="feeSetForm" class="fee-form"><label for="feeSetClass">' + esc(t("classLabel")) + '</label><select id="feeSetClass">' + classOptions(null, classes) + "</select>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("feePerClass")) + '</h3><p class="card-sub">' + esc(t("adm_feesSub")) + '</p></div><div class="card-body"><p class="hint">' + esc(t("feeSetHint")) + '</p><div id="feeSetMsg"></div>' +
+      '<form id="feeSetForm" class="fee-form form-grid"><label for="feeSetClass">' + esc(t("classLabel")) + '</label><select id="feeSetClass">' + classOptions(null, classes) + "</select>" +
       '<label for="feeSetAmount">' + esc(t("feeAmount")) + '</label><input id="feeSetAmount" type="number" min="1" step="1" required>' +
       '<label for="feeSetPeriodLabel">' + esc(t("feePeriodLabel")) + '</label><input id="feeSetPeriodLabel" placeholder="' + esc(t("feePeriodLabelHint")) + '">' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("feeSave")) + '</button></p></form>' +
-      '<h3>' + esc(t("feeCurrent")) + '</h3><div id="feeSettingsList">' + feeSettingsHtml(settings) + "</div></div>" +
-      '<div class="card"><h3>' + esc(t("recordPayment")) + '</h3><div id="feePayMsg"></div>' +
-      '<form id="feePayForm" class="fee-form"><label for="feePayClass">' + esc(t("classLabel")) + '</label><select id="feePayClass">' + classOptions(null, classes) + "</select>" +
+      '<h3 class="card-title">' + esc(t("feeCurrent")) + '</h3><div id="feeSettingsList">' + feeSettingsHtml(settings) + "</div></div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("recordPayment")) + '</h3></div><div class="card-body"><div id="feePayMsg"></div>' +
+      '<form id="feePayForm" class="fee-form form-grid"><label for="feePayClass">' + esc(t("classLabel")) + '</label><select id="feePayClass">' + classOptions(null, classes) + "</select>" +
       '<label for="feePayStudent">' + esc(t("feeStudent")) + '</label><select id="feePayStudent"><option value="">' + esc(t("feeSelectStudent")) + "</option></select>" +
       '<label for="feePayPeriod">' + esc(t("feePeriod")) + '</label><input id="feePayPeriod" type="month" value="' + esc(period) + '" required>' +
       '<label for="feePayAmount">' + esc(t("feeAmountPaid")) + '</label><input id="feePayAmount" type="number" min="1" step="1" required>' +
@@ -1708,20 +2257,20 @@
       '<label for="feePayNote">' + esc(t("feeNote")) + '</label><input id="feePayNote">' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("feeSavePayment")) + '</button></p></form></div>' +
       '<div class="card hidden" id="feeEditBox"><h3>' + esc(t("feeEditPayment")) + '</h3><div id="feeEditMsg"></div>' +
-      '<form id="feeEditForm" class="fee-form"><input type="hidden" id="feeEditId">' +
+      '<form id="feeEditForm" class="fee-form form-grid"><input type="hidden" id="feeEditId">' +
       '<label for="feeEditAmount">' + esc(t("feeAmountPaid")) + '</label><input id="feeEditAmount" type="number" min="0" step="1">' +
       '<label for="feeEditMethod">' + esc(t("feeMethod")) + '</label><select id="feeEditMethod"><option value="cash">' + esc(t("feeMethodCash")) + '</option><option value="bank">' + esc(t("feeMethodBank")) + '</option><option value="online">' + esc(t("feeMethodOnline")) + '</option><option value="other">' + esc(t("feeMethodOther")) + "</option></select>" +
       '<label for="feeEditReceipt">' + esc(t("feeReceiptNo")) + '</label><input id="feeEditReceipt">' +
       '<label for="feeEditNote">' + esc(t("feeNote")) + '</label><input id="feeEditNote">' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("saveChanges")) + '</button> <button class="btn btn-outline" type="button" id="feeEditCancel">' + esc(t("feeCancel")) + "</button></p></form></div>" +
-      '<div class="card"><h3>' + esc(t("feeReport")) + '</h3><div id="feeReportMsg"></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("feeReport")) + '</h3><p class="card-sub">' + esc(t("adm_feeReportSub")) + ' ' + esc(period) + '</p></div><div class="card-body"><div id="feeReportMsg"></div>' +
       '<div class="field-row"><div><label for="feeReportClass">' + esc(t("classLabel")) + '</label><select id="feeReportClass"><option value="">' + esc(t("feeAllClasses")) + "</option>" + (classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select></div>" +
       '<div><label for="feeReportPeriod">' + esc(t("feePeriod")) + '</label><input id="feeReportPeriod" type="month" value="' + esc(period) + '"></div></div>' +
       searchBoxHtml("feeSearchInput", "feeSearch") +
       '<p><button class="btn btn-outline" type="button" id="feeExportBtn">' + esc(t("feeExport")) + "</button></p>" +
-      '<div id="feeReportBox">' + loadingHtml() + "</div></div>";
+      '<div id="feeReportBox">' + loadingHtml() + "</div></div></div>";
     function feeSettingsHtml(list) {
-      if (!list.length) return '<p class="empty-state">' + esc(t("feeNoSettings")) + "</p>";
+      if (!list.length) return '<div class="empty-state"><strong>' + esc(t("feeNoSettings")) + '</strong><p>' + esc(t("adm_feeNoSettingsSub")) + "</p></div>";
       return list.map(function (s) {
         return '<div class="list-row"><div><strong>' + esc(s.className || "") + "</strong><br><span class='muted'>" + formatRs(s.amount) + (s.periodLabel ? " | " + esc(s.periodLabel) : "") + "</span></div></div>";
       }).join("");
@@ -1731,13 +2280,13 @@
       var totals = data.totals || {};
       var rows = data.rows || [];
       currentRows = rows;
-      var head = '<div class="fee-cards">' +
-        '<div class="fee-total-card"><strong>' + formatRs(totals.due || 0) + "</strong><span>" + esc(t("feeDue")) + "</span></div>" +
-        '<div class="fee-total-card"><strong>' + formatRs(totals.collected || 0) + "</strong><span>" + esc(t("feeCollected")) + "</span></div>" +
-        '<div class="fee-total-card"><strong>' + formatRs(totals.pending || 0) + "</strong><span>" + esc(t("feePending")) + "</span></div>" +
-        '<div class="fee-total-card"><strong>' + (totals.students || 0) + "</strong><span>" + esc(t("totalStudents")) + "</span></div></div>" +
+      var head = '<div class="stat-grid">' +
+        '<div class="stat-card"><span class="stat-num">' + formatRs(totals.due || 0) + '</span><span class="stat-label">' + esc(t("feeDue")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + formatRs(totals.collected || 0) + '</span><span class="stat-label">' + esc(t("feeCollected")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + formatRs(totals.pending || 0) + '</span><span class="stat-label">' + esc(t("feePending")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (totals.students || 0) + '</span><span class="stat-label">' + esc(t("totalStudents")) + "</span></div></div>" +
         "<p class='muted'>" + esc(t("feePaid")) + " " + (totals.paidCount || 0) + " | " + esc(t("feePartial")) + " " + (totals.partialCount || 0) + " | " + esc(t("feeUnpaid")) + " " + (totals.unpaidCount || 0) + "</p>";
-      if (!rows.length) return head + '<p class="empty-state">' + esc(t("feeNoRows")) + "</p>";
+      if (!rows.length) return head + '<div class="empty-state"><strong>' + esc(t("feeNoRows")) + '</strong><p>' + esc(t("adm_feeNoRowsSub")) + "</p></div>";
       return head + '<div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feeStudent")) + '</th><th>' + esc(t("classLabel")) + '</th><th>' + esc(t("feeDue")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeStatus")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th></th></tr></thead><tbody>' +
         rows.map(function (r) {
           var overdue = String(r.status || "").toLowerCase() === "unpaid" && r.period && r.period < monthStr();
@@ -1864,10 +2413,13 @@
       var p = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "pending"; }).length;
       var ad = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "added"; }).length;
       var d = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "dismissed"; }).length;
-      return "<p class='muted'>" + esc(t("admPending")) + " " + p + " | " + esc(t("admAdded")) + " " + ad + " | " + esc(t("admDismissed")) + " " + d + "</p>";
+      return '<div class="stat-grid">' +
+        '<div class="stat-card"><span class="stat-num">' + p + '</span><span class="stat-label">' + esc(t("admPending")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + ad + '</span><span class="stat-label">' + esc(t("admAdded")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + d + '</span><span class="stat-label">' + esc(t("admDismissed")) + "</span></div></div>";
     }
     function admTableHtml(rows) {
-      if (!rows.length) return '<p class="empty-state">' + esc(t("admNoRows")) + "</p>";
+      if (!rows.length) return '<div class="empty-state"><strong>' + esc(t("admNoRows")) + '</strong><p>' + esc(t("adm_admNoRowsSub")) + "</p></div>";
       return '<div class="table-wrap"><table class="adm-table"><thead><tr><th>' + esc(t("admStudent")) + '</th><th>' + esc(t("admFather")) + '</th><th>' + esc(t("admDob")) + '</th><th>' + esc(t("admContact")) + '</th><th>' + esc(t("classLabel")) + '</th><th>' + esc(t("admPreviousSchool")) + '</th><th>' + esc(t("admSource")) + '</th><th>' + esc(t("admStatus")) + '</th><th>' + esc(t("admReceived")) + '</th><th></th></tr></thead><tbody>' +
         rows.map(function (a) {
           var pending = String(a.status || "").toLowerCase() === "pending";
@@ -1880,14 +2432,14 @@
         }).join("") + "</tbody></table></div>";
     }
     body.innerHTML =
-      '<div class="card"><h3>' + esc(t("admTitle")) + '</h3><p class="hint">' + esc(t("admHint")) + '</p><div id="admMsg"></div>' +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("admTitle")) + '</h3><p class="card-sub">' + esc(t("admHint")) + '</p></div><div class="card-body"><div id="admMsg"></div>' +
       '<div id="admTotals">' + totalsLine(list) + "</div>" +
       '<div class="field-row"><div><label for="admStatusFilter">' + esc(t("admStatus")) + '</label><select id="admStatusFilter"><option value="">' + esc(t("admAllStatuses")) + '</option><option value="pending">' + esc(t("admPending")) + '</option><option value="added">' + esc(t("admAdded")) + '</option><option value="dismissed">' + esc(t("admDismissed")) + "</option></select></div></div>" +
       searchBoxHtml("admSearchInput", "admSearch") +
-      '<div id="admTableBox">' + admTableHtml(list) + "</div></div>" +
-      '<div class="card"><h3>' + esc(t("admImport")) + '</h3><p class="hint">' + esc(t("admImportHint")) + '</p><div id="admImportMsg"></div>' +
+      '<div id="admTableBox">' + admTableHtml(list) + "</div></div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("admImport")) + '</h3><p class="card-sub">' + esc(t("admImportHint")) + '</p></div><div class="card-body"><div id="admImportMsg"></div>' +
       '<form id="admImportForm"><label for="admCsvFile">' + esc(t("chooseFile")) + '</label><input id="admCsvFile" type="file" accept=".csv,text/csv" required>' +
-      '<p><button class="btn btn-gold" type="submit">' + esc(t("admImport")) + "</button></p></form></div>";
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("admImport")) + "</button></p></form></div></div>";
     function applyAdmSearch() {
       var input = $("#admSearchInput");
       var box = $("#admTableBox");
@@ -1957,14 +2509,14 @@
     var teachers = await api("/api/admin/users?role=teacher");
     var data = await api("/api/courses").catch(function () { return { courses: [] }; });
     var courses = data.courses || [];
-    body.innerHTML = '<div class="card"><h3>' + esc(t("courses")) + '</h3><p class="hint">Create a course, link it to a class and a teacher, then add its syllabus topics in order.</p><div id="courseMsg"></div>' +
-      '<form id="courseForm"><div class="grid grid-2">' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("courses")) + '</h3><p class="card-sub">' + esc(t("adm_coursesSub")) + '</p></div><div class="card-body"><div id="courseMsg"></div>' +
+      '<form id="courseForm"><div class="grid-2">' +
       '<div><label for="courseName">' + esc(t("courseName")) + '</label><input id="courseName" required></div>' +
       '<div><label for="courseSubject">' + esc(t("subjectLabel")) + '</label><input id="courseSubject" required placeholder="For example, English"></div>' +
       '<div><label for="courseClass">' + esc(t("classLabel")) + '</label><select id="courseClass">' + classOptions(null, classes.classes) + '</select></div>' +
       '<div><label for="courseTeacher">Teacher</label><select id="courseTeacher">' + teacherOptions(teachers.users || [], null) + '</select></div></div>' +
       '<label for="courseDesc">' + esc(t("descriptionLabel")) + '</label><textarea id="courseDesc"></textarea>' +
-      '<p><button class="btn btn-gold" type="submit">' + esc(t("addCourse")) + '</button></p></form></div>' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("addCourse")) + '</button></p></form></div></div>' +
       '<div id="courseList">' + courseCardsHtml(courses, classes.classes, teachers.users || []) + "</div>";
     $("#courseForm").addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -1976,10 +2528,10 @@
     bindCourseButtons(body, classes.classes, teachers.users || []);
   }
   function courseCardsHtml(courses, classes, teachers) {
-    if (!courses.length) return '<div class="card"><p>' + esc(t("noCoursesYet")) + "</p></div>";
+    if (!courses.length) return '<div class="card"><div class="card-body"><div class="empty-state"><strong>' + esc(t("noCoursesYet")) + '</strong><p>' + esc(t("adm_coursesEmptySub")) + "</p></div></div></div>";
     return courses.map(function (c) {
       var topics = (c.topics || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
-      return '<div class="card course-card"><h3>' + esc(c.name) + '</h3>' +
+      return '<div class="card course-card"><div class="card-head"><h3 class="card-title">' + esc(c.name) + '</h3></div><div class="card-body">' +
         '<p class="muted">' + esc(c.subject || "") + " | " + esc(c.className || "") + " | " + esc(c.teacherName || "") + "</p>" +
         (c.description ? "<p>" + esc(c.description) + "</p>" : "") +
         '<h4>' + esc(t("topicsLabel")) + " (" + topics.length + ")</h4>" +
@@ -1997,7 +2549,7 @@
         '<div><label>' + esc(t("subjectLabel")) + '</label><input data-edit-subject value="' + esc(c.subject || "") + '"></div>' +
         '<div><label>' + esc(t("descriptionLabel")) + '</label><input data-edit-desc value="' + esc(c.description || "") + '"></div></div>' +
         '<p><button class="btn btn-small" type="submit">' + esc(t("saveChanges")) + '</button></p></form></details>' +
-        '<p><button class="btn btn-danger btn-small" data-del-course="' + c.id + '">' + esc(t("deleteCourse")) + "</button></p></div>";
+        '<p><button class="btn btn-danger btn-small" data-del-course="' + c.id + '">' + esc(t("deleteCourse")) + "</button></p></div></div>";
     }).join("");
   }
   function bindCourseButtons(body) {
@@ -2047,13 +2599,13 @@
   async function adminTeacherPreview(body) {
     var teachers = await api("/api/admin/users?role=teacher");
     var list = teachers.users || [];
-    body.innerHTML = '<div class="card"><h3>' + esc(t("teacherPreview")) + '</h3><p class="hint">Pick a teacher to see their whole portal exactly as they see it. This view is read-only.</p>' +
-      '<label for="previewTeacher">Teacher</label><select id="previewTeacher"><option value="">Select a teacher</option>' + list.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + " (" + esc(u.phone || "") + ")</option>"; }).join("") + "</select>" +
-      '<div id="previewBox"></div></div>';
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("teacherPreview")) + '</h3><p class="card-sub">' + esc(t("adm_previewSub")) + '</p></div><div class="card-body">' +
+      '<label for="previewTeacher">Teacher</label><select id="previewTeacher"><option value="">' + esc(t("adm_selectTeacher")) + "</option>" + list.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + " (" + esc(u.phone || "") + ")</option>"; }).join("") + "</select>" +
+      '<div id="previewBox"><div class="empty-state"><strong>' + esc(t("adm_previewEmpty")) + "</strong></div></div></div></div>";
     $("#previewTeacher").addEventListener("change", async function (e) {
       var id = e.target.value;
       var box = $("#previewBox");
-      if (!id) { box.innerHTML = ""; return; }
+      if (!id) { box.innerHTML = '<div class="empty-state"><strong>' + esc(t("adm_previewEmpty")) + "</strong></div>"; return; }
       box.innerHTML = loadingHtml();
       try {
         var data = await api("/api/admin/teachers/" + id + "/preview");
@@ -2085,27 +2637,27 @@
       return '<div class="student-row"><h4>' + esc(s.name) + "</h4>" +
         '<p class="student-meta">' + esc(t("classLabel")) + ": " + esc(s.className || s.class_name || "") + "<br>" +
         esc(t("parent")) + ": " + (s.parentName ? esc(s.parentName) + ", " + '<span class="nowrap">' + esc(s.parentPhone || t("noPhone")) + '</span>' : esc(t("noParentLinked"))) + "</p>" + att + "</div>";
-    }).join("") : "<p>" + esc(t("noStudentsYet")) + "</p>";
+    }).join("") : '<div class="empty-state"><strong>' + esc(t("noStudentsYet")) + '</strong><p>' + esc(t("adm_studentsEmptySub")) + "</p></div>";
     var attHtml = attendance.length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Status</th><th>Marked</th><th></th></tr></thead><tbody>' +
       attendance.map(function (a) {
         return "<tr><td>" + fmtDate(a.date) + "</td><td>" + esc(a.studentName || a.student_name || "") + '</td><td><span class="status-' + esc(a.status) + '">' + esc(a.status) + "</span></td><td>" + markedLineHtml(a) + "</td>" +
           '<td><button class="btn btn-danger btn-small" data-del-att="' + a.id + '">' + esc(t("deleteLabel")) + "</button></td></tr>";
-      }).join("") + "</tbody></table></div>" : "<p class='muted'>" + esc(t("noAttendanceRows")) + "</p>";
+      }).join("") + "</tbody></table></div>" : '<div class="empty-state"><strong>' + esc(t("noAttendanceRows")) + "</strong></div>";
     var filesHtml = notesFileRows(files, true);
     var threadsHtml = threads.length ? threads.map(function (th) {
-      return '<div class="list-row"><div><strong>' + esc(th.otherName || "") + '</strong> (' + esc(th.otherRole || "") + ')<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-preview-thread="' + teacherId + ":" + th.otherUserId + '" data-thread-label="' + esc((teacher.name || "") + " and " + (th.otherName || "")) + '">Open</button></div></div>';
-    }).join("") : "<p class='muted'>" + esc(t("noThreadsYet")) + "</p>";
+      return '<div class="list-row"><div><strong>' + esc(th.otherName || "") + '</strong> (' + esc(th.otherRole || "") + ')<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-preview-thread="' + teacherId + ":" + th.otherUserId + '" data-thread-label="' + esc((teacher.name || "") + " and " + (th.otherName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
+    }).join("") : '<div class="empty-state"><strong>' + esc(t("noThreadsYet")) + "</strong></div>";
     box.innerHTML =
-      '<div class="preview-banner" role="status">' + esc(t("previewBanner")) + "</div>" +
-      '<div class="card"><h3>' + esc(teacher.name || "") + '</h3><p class="muted">' + '<span class="nowrap">' + esc(teacher.phone || "") + '</span>' + (teacher.email ? " | " + esc(teacher.email) : "") + "</p></div>" +
-      '<div class="card my-students"><h3>' + esc(t("myStudents")) + " (" + students.length + ")</h3>" + studentRowsHtml + "</div>" +
-      '<div class="card"><h3>' + esc(t("attendanceHistory")) + "</h3>" + attHtml + "</div>" +
-      '<div class="card"><h3>Homework</h3>' + homeworkRows(homework, undefined) + "</div>" +
-      '<div class="card"><h3>Diary</h3>' + diaryRows(diary, undefined) + "</div>" +
-      '<div class="card"><h3>Timetable</h3>' + timetableRows(timetable, false) + "</div>" +
-      '<div class="card"><h3>' + esc(t("whatITaught")) + "</h3>" + teachingLogRows(logs, true) + "</div>" +
-      '<div class="card"><h3>' + esc(t("myNotes")) + "</h3>" + filesHtml + "</div>" +
-      '<div class="card"><h3>' + esc(t("allThreads")) + "</h3>" + threadsHtml + '<div id="previewThreadBox"></div></div>';
+      '<div class="preview-banner banner" role="status">' + esc(t("previewBanner")) + "</div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(teacher.name || "") + '</h3></div><div class="card-body"><p class="muted">' + '<span class="nowrap">' + esc(teacher.phone || "") + '</span>' + (teacher.email ? " | " + esc(teacher.email) : "") + "</p></div></div>" +
+      '<div class="card my-students"><div class="card-head"><h3 class="card-title">' + esc(t("myStudents")) + " (" + students.length + ")</h3></div><div class=\"card-body\">" + studentRowsHtml + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div><div class="card-body">' + attHtml + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">Homework</h3></div><div class="card-body">' + homeworkRows(homework, undefined) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">Diary</h3></div><div class="card-body">' + diaryRows(diary, undefined) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">Timetable</h3></div><div class="card-body">' + timetableRows(timetable, false) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("whatITaught")) + '</h3></div><div class="card-body">' + teachingLogRows(logs, true) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("myNotes")) + '</h3></div><div class="card-body">' + filesHtml + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("allThreads")) + '</h3></div><div class="card-body">' + threadsHtml + '<div id="previewThreadBox"></div></div></div>';
     bindAdminDeletes(box, reload);
     bindDownloadButtons(box);
     box.querySelectorAll("[data-preview-thread]").forEach(function (btn) {
@@ -2143,7 +2695,7 @@
     if (autoError) {
       rowsHtml = "";
     } else if (!backups.length) {
-      rowsHtml = '<div class="empty-state"><strong>' + esc(t("autoBackupNone")) + "</strong>" + esc(t("autoBackupNoneSub")) + "</div>";
+      rowsHtml = '<div class="empty-state"><strong>' + esc(t("autoBackupNone")) + "</strong><p>" + esc(t("autoBackupNoneSub")) + "</p></div>";
     } else {
       rowsHtml = "<h3>" + esc(t("autoBackupList")) + "</h3>" + backups.map(function (b) {
         var s = snapshotSummary(b);
@@ -2152,18 +2704,17 @@
           '<div class="actions"><button class="btn btn-danger btn-small" type="button" data-restore="' + esc(b.id) + '">' + esc(t("autoBackupRestore")) + "</button></div></div>";
       }).join("");
     }
-    body.innerHTML = '<div class="card"><h3>' + esc(t("autoBackupTitle")) + "</h3>" +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("autoBackupTitle")) + '</h3><p class="card-sub">' + esc(t("adm_backupSub")) + '</p></div><div class="card-body">' +
       "<p>" + esc(t("autoBackupHint")) + '</p><div id="autoBackupMsg"></div>' +
       '<p><button class="btn btn-gold" type="button" id="backupNowBtn">' + esc(t("autoBackupNow")) + "</button></p>" +
       (latest ? "<p><strong>" + esc(t("autoBackupLatest")) + ":</strong> " + '<span class="nowrap">' + esc(fmtDateTime(latest.createdAt || latest.created_at)) + "</span></p>" : "") +
-      rowsHtml + "</div>" +
-      '<div class="card"><h3>Records backup</h3>' +
-      '<p>Download the full backup of everything, or a spreadsheet (CSV) per register. Records are never lost if the backup is saved regularly. Passwords are excluded from the backup.</p>' +
+      rowsHtml + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_manualTitle")) + '</h3><p class="card-sub">' + esc(t("adm_manualSub")) + '</p></div><div class="card-body">' +
       '<div id="backupMsg"></div>' +
       '<p><button class="btn btn-gold" type="button" id="fullBackupBtn">Download full backup (JSON)</button></p>' +
-      '<h3>Spreadsheet per register (CSV)</h3><div class="actions">' +
+      '<h3 class="card-title">' + esc(t("adm_csvTitle")) + '</h3><div class="actions">' +
       BACKUP_REGISTERS.map(function (r) { return '<button class="btn btn-outline btn-small" data-csv="' + r + '">' + esc(r) + ".csv</button>"; }).join("") +
-      "</div></div>";
+      "</div></div></div>";
     if (autoError) fieldError($("#autoBackupMsg"), autoError);
     $("#backupNowBtn").addEventListener("click", async function () {
       try {
@@ -2244,6 +2795,19 @@
   }
 
   /* TEACHER DASHBOARD */
+  /* Design system helpers for teacher and parent screens. Markup only. */
+  function sectionHeadHtml(title, sub) {
+    return '<div class="section-head"><h3 class="card-title">' + esc(title) + "</h3>" + (sub ? '<p class="card-sub">' + esc(sub) + "</p>" : "") + "</div>";
+  }
+  function attPill(status) {
+    var s = String(status || "");
+    var cls = s === "Present" ? "pill-green" : s === "Absent" ? "pill-red" : s === "Late" ? "pill-amber" : "pill-grey";
+    var label = s === "Present" ? t("attPresent") : s === "Absent" ? t("attAbsent") : s === "Late" ? t("attLate") : s === "Leave" ? t("attLeave") : s;
+    return '<span class="pill ' + cls + '">' + esc(label) + "</span>";
+  }
+  function emptyStateHtml(title, next) {
+    return '<div class="empty-state"><strong>' + esc(title) + "</strong>" + (next ? "<span>" + esc(next) + "</span>" : "") + "</div>";
+  }
   async function renderTeacher(tab) {
     function teacherTabsDef(unreadTotal) {
       return [
@@ -2269,8 +2833,8 @@
       bindTabs("/teacher");
     }
     /* The tab bar renders at once and stays visible; only the tab body shows loading. */
-    viewEl.innerHTML = dashHead("Teacher dashboard", "Your classes and your day, in one place.") +
-      '<div id="teacherTabs"></div><div id="teacherBody">' + loadingHtml() + "</div>" + changePasswordCard();
+    viewEl.innerHTML = dashHead(t("tch_dashTitle"), t("tch_dashSub")) +
+      '<div class="tabbar" id="teacherTabs"></div><div id="teacherBody">' + loadingHtml() + "</div>" + changePasswordCard();
     bindChangePassword();
     renderTeacherTabs(null);
     var body = $("#teacherBody");
@@ -2310,11 +2874,15 @@
     body.innerHTML = (myStudentsError
       ? '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents" data-en="My Students" data-ur="میرے طلبہ">' + esc(t("myStudents")) + '</h3><div class="error">' + esc(myStudentsError.message) + "</div></div>"
       : myStudentsHtml(myStudents)) +
-      '<div class="card"><h3>My Day, ' + esc(data.day || weekdayName(todayStr())) + ", " + fmtDate(data.date || todayStr()) + '</h3>' +
-      '<div id="checkinMsg"></div><p><button class="btn btn-gold" type="button" id="checkinBtn">Check in for today</button> <span class="muted">Marks your staff attendance as Present for today.</span></p>' +
-      (lectures.length ? lectures.map(function (l) { return '<div class="list-row"><div><strong>' + esc(l.subject) + '</strong> ' + esc(l.class_name || "") + '<br><span class="muted">' + esc(l.start_time) + " to " + esc(l.end_time) + "</span></div></div>"; }).join("") : "<p>No lectures today.</p>") +
-      (staff && staff.counts ? '<p class="muted">This month: Present ' + (staff.counts.Present || 0) + ", Absent " + (staff.counts.Absent || 0) + ", Late " + (staff.counts.Late || 0) + ", Leave " + (staff.counts.Leave || 0) + ".</p>" : "") +
-      "</div>";
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tch_myDay")) + ", " + esc(data.day || weekdayName(todayStr())) + ", " + fmtDate(data.date || todayStr()) + '</h3></div><div class="card-body">' +
+      '<div id="checkinMsg"></div><p><button class="btn btn-gold" type="button" id="checkinBtn">' + esc(t("tch_checkIn")) + '</button> <span class="muted">' + esc(t("tch_checkInHint")) + "</span></p>" +
+      (lectures.length ? lectures.map(function (l) { return '<div class="list-row"><div><strong>' + esc(l.subject) + '</strong> ' + esc(l.class_name || "") + '<br><span class="muted">' + esc(l.start_time) + " to " + esc(l.end_time) + "</span></div></div>"; }).join("") : emptyStateHtml(t("tch_noLectures"), t("tch_noLecturesNext"))) +
+      (staff && staff.counts ? '<div class="section-head"><h3 class="card-title">' + esc(t("tch_staffMonth")) + '</h3></div><div class="stat-grid">' +
+        '<div class="stat-card"><span class="stat-num">' + (staff.counts.Present || 0) + '</span><span class="stat-label">' + esc(t("attPresent")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (staff.counts.Absent || 0) + '</span><span class="stat-label">' + esc(t("attAbsent")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (staff.counts.Late || 0) + '</span><span class="stat-label">' + esc(t("attLate")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (staff.counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div></div>" : "") +
+      "</div></div>";
     $("#checkinBtn").addEventListener("click", async function () {
       try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: me.id, date: todayStr(), status: "Present" } }); fieldSuccess($("#checkinMsg"), "Checked in for today."); }
       catch (e) { fieldError($("#checkinMsg"), e); }
@@ -2332,18 +2900,19 @@
     var myClassIds = Array.from(new Set((students.students || []).map(function (s) { return s.class_id; })));
     var myClasses = (classes.classes || []).filter(function (c) { return myClassIds.indexOf(c.id) !== -1; });
     if (!myClasses.length) myClasses = classes.classes || [];
-    body.innerHTML = '<div class="card"><h3>Class attendance, one tap per student</h3><p class="hint" data-en="Same children as My Students, in the same order." data-ur="وہی بچے جو میرے طلبہ میں ہیں، اسی ترتیب میں۔">' + esc(t("sameAsMyStudents")) + '</p><div id="attMsg"></div>' +
-      '<div class="grid grid-2"><div><label for="attClass">Class</label><select id="attClass">' + classOptions(null, myClasses) + '</select></div>' +
-      '<div><label for="attDate">Date</label><input id="attDate" type="date" value="' + todayStr() + '"></div></div>' +
-      '<p><button class="btn" type="button" id="attLoad">Load students</button> <button class="btn btn-gold" type="button" id="attAllPresent">Mark all present</button></p>' +
-      '<div id="attList"><p class="muted">Pick a class and load the students.</p></div>' +
+    body.innerHTML = '<div class="card"><div class="section-head"><h3 class="card-title">' + esc(t("tch_attTitle")) + '</h3><p class="card-sub" data-en="Same children as My Students, in the same order." data-ur="وہی بچے جو میرے طلبہ میں ہیں، اسی ترتیب میں۔">' + esc(t("sameAsMyStudents")) + "</p></div>" + '<div id="attMsg"></div>' +
+      '<div class="form-grid grid-2"><div><label for="attClass">' + esc(t("classLabel")) + '</label><select id="attClass">' + classOptions(null, myClasses) + '</select></div>' +
+      '<div><label for="attDate">' + esc(t("tch_date")) + '</label><input id="attDate" type="date" value="' + todayStr() + '"></div></div>' +
+      '<p><button class="btn" type="button" id="attLoad">' + esc(t("tch_loadStudents")) + '</button> <button class="btn btn-gold" type="button" id="attAllPresent">' + esc(t("tch_markAllPresent")) + "</button></p>" +
+      '<div id="attList">' + emptyStateHtml(t("tch_pickClassLoad")) + "</div>" +
       '<div id="attHistory"></div>' +
-      '<p><button class="btn btn-gold" type="button" id="attSave">Save attendance</button></p></div>' +
-      '<div class="card"><h3>Monthly summary</h3><div class="field-row"><input id="attMonth" type="month" value="' + monthStr() + '"><button class="btn" type="button" id="attMonthBtn">View month</button></div><div id="attMonthResult"></div></div>';
+      '<p><button class="btn btn-gold" type="button" id="attSave">' + esc(t("tch_saveAttendance")) + "</button></p></div>" +
+      '<div class="card">' + sectionHeadHtml(t("tch_monthlySummary")) + '<div class="field-row"><input id="attMonth" type="month" value="' + monthStr() + '"><button class="btn" type="button" id="attMonthBtn">' + esc(t("tch_viewMonth")) + '</button></div><div id="attMonthResult"></div></div>'; 
     var marks = {};
     async function loadStudents() {
       var classId = $("#attClass").value;
-      if (!classId) { $("#attList").innerHTML = "<p>Pick a class first.</p>"; return; }
+      if (!classId) { $("#attList").innerHTML = emptyStateHtml(t("tch_pickClassFirst")); return; }
+      $("#attList").innerHTML = loadingHtml();
       /* Filter the shared My Students list, in its original order. No
          separate fetch and no separate sorting, so this is exactly the
          My Students list for this class. */
@@ -2354,8 +2923,8 @@
       (existing.attendance || []).forEach(function (a) { marks[a.student_id] = a.status; });
       $("#attList").innerHTML = list.length ? list.map(function (s) {
         return '<div class="list-row"><div><strong>' + esc(s.name) + '</strong></div><div class="attendance-btns" data-student="' + s.id + '">' +
-          ATTENDANCE.map(function (st) { return '<button type="button" class="btn btn-outline" data-status="' + st + '" aria-pressed="' + (marks[s.id] === st) + '">' + st + "</button>"; }).join("") + "</div></div>";
-      }).join("") : "<p>No students in this class yet.</p>";
+          ATTENDANCE.map(function (st) { return '<button type="button" class="btn btn-outline" data-status="' + st + '" aria-pressed="' + (marks[s.id] === st) + '">' + esc(t("att" + st)) + "</button>"; }).join("") + "</div></div>";
+      }).join("") : emptyStateHtml(t("tch_noStudentsClass"));
       $("#attList").querySelectorAll(".attendance-btns button").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var sid = btn.parentElement.getAttribute("data-student");
@@ -2364,35 +2933,35 @@
         });
       });
       var hist = existing.attendance || [];
-      $("#attHistory").innerHTML = hist.length ? '<h3>' + esc(t("attendanceHistory")) + '</h3><div class="table-wrap"><table><thead><tr><th>Student</th><th>Status</th><th>Marked</th></tr></thead><tbody>' +
+      $("#attHistory").innerHTML = hist.length ? '<div class="section-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Status</th><th>Marked</th></tr></thead><tbody>' +
         hist.map(function (a) {
           var stu = list.find(function (s) { return String(s.id) === String(a.student_id); });
-          return "<tr><td>" + esc(a.studentName || a.student_name || (stu ? stu.name : "")) + '</td><td><span class="status-' + esc(a.status) + '">' + esc(a.status) + "</span></td><td>" + markedLineHtml(a) + "</td></tr>";
-        }).join("") + "</tbody></table></div>" : "<p class='muted'>" + esc(t("noAttendanceRows")) + "</p>";
+          return "<tr><td>" + esc(a.studentName || a.student_name || (stu ? stu.name : "")) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>";
+        }).join("") + "</tbody></table></div>" : emptyStateHtml(t("noAttendanceRows"));
     }
     $("#attLoad").addEventListener("click", function () { loadStudents().catch(function (e) { fieldError($("#attMsg"), e); }); });
     $("#attAllPresent").addEventListener("click", async function () {
       var classId = $("#attClass").value;
-      if (!classId) { fieldError($("#attMsg"), new Error("Pick a class first.")); return; }
+      if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
       try { await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, markAllPresent: true } }); fieldSuccess($("#attMsg"), "All students marked present."); loadStudents(); }
       catch (e) { fieldError($("#attMsg"), e); }
     });
     $("#attSave").addEventListener("click", async function () {
       var classId = $("#attClass").value;
-      if (!classId) { fieldError($("#attMsg"), new Error("Pick a class first.")); return; }
+      if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var entries = Object.keys(marks).map(function (sid) { return { studentId: Number(sid), status: marks[sid] }; });
-      if (!entries.length) { fieldError($("#attMsg"), new Error("Load the students first.")); return; }
+      if (!entries.length) { fieldError($("#attMsg"), new Error(t("tch_loadFirst"))); return; }
       try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, entries: entries } }); fieldSuccess($("#attMsg"), "Attendance saved for " + (r.marked || entries.length) + " students."); }
       catch (e) { fieldError($("#attMsg"), e); }
     });
     $("#attMonthBtn").addEventListener("click", async function () {
       var classId = $("#attClass").value;
-      if (!classId) { fieldError($("#attMsg"), new Error("Pick a class first.")); return; }
+      if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var d = await api("/api/attendance/monthly?classId=" + classId + "&month=" + $("#attMonth").value);
       $("#attMonthResult").innerHTML = (d.summary || []).length
         ? '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th><th>Total</th></tr></thead><tbody>' +
           d.summary.map(function (s) { return "<tr><td>" + esc(s.name) + "</td><td>" + s.Present + "</td><td>" + s.Absent + "</td><td>" + s.Late + "</td><td>" + s.Leave + "</td><td>" + s.total + "</td></tr>"; }).join("") + "</tbody></table></div>"
-        : "<p>No attendance in this month yet.</p>";
+        : emptyStateHtml(t("tch_noAttMonth"));
     });
     if (myClasses.length === 1) { $("#attClass").value = String(myClasses[0].id); loadStudents().catch(function () {}); }
   }
@@ -2403,11 +2972,11 @@
   async function teacherFees(body) {
     var period = monthStr();
     var teacherFeeClasses = [];
-    body.innerHTML = '<div class="card"><h3>' + esc(t("fees")) + '</h3><p class="hint">' + esc(t("feeSetHint")) + '</p><div id="teacherFeeMsg"></div>' +
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("fees"), t("feeSetHint")) + '<div id="teacherFeeMsg"></div>' +
       '<label for="teacherFeePeriod">' + esc(t("feePeriod")) + '</label><input id="teacherFeePeriod" type="month" value="' + esc(period) + '">' +
       '<div id="teacherFeeBox">' + loadingHtml() + "</div></div>" +
-      '<div class="card"><h3>' + esc(t("recordPayment")) + '</h3><p class="hint">' + esc(t("feeTeacherPayHint")) + '</p><div id="teacherFeePayMsg"></div>' +
-      '<form id="teacherFeePayForm" class="fee-form"><label for="teacherFeePayClass">' + esc(t("classLabel")) + '</label><select id="teacherFeePayClass"><option value="">' + esc(t("feeSelectClass")) + "</option></select>" +
+      '<div class="card">' + sectionHeadHtml(t("recordPayment"), t("feeTeacherPayHint")) + '<div id="teacherFeePayMsg"></div>' +
+      '<form id="teacherFeePayForm" class="fee-form form-grid"><label for="teacherFeePayClass">' + esc(t("classLabel")) + '</label><select id="teacherFeePayClass"><option value="">' + esc(t("feeSelectClass")) + "</option></select>" +
       '<label for="teacherFeePayStudent">' + esc(t("feeStudent")) + '</label><select id="teacherFeePayStudent"><option value="">' + esc(t("feeSelectStudent")) + "</option></select>" +
       '<label for="teacherFeePayPeriod">' + esc(t("feePeriod")) + '</label><input id="teacherFeePayPeriod" type="month" value="' + esc(period) + '" required>' +
       '<label for="teacherFeePayAmount">' + esc(t("feeAmountPaid")) + '</label><input id="teacherFeePayAmount" type="number" min="1" step="1" required>' +
@@ -2455,7 +3024,7 @@
           var totals = c.totals || {};
           var students = c.students || [];
           var feeSetAny = students.some(function (s) { return s.feeSet !== false; });
-          var head = '<div class="card"><h3>' + esc(c.className || "") + '</h3>';
+          var head = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(c.className || "") + '</h3></div>';
           if (!feeSetAny && students.length && students.every(function (s) { return s.feeSet === false; })) {
             return head + '<p class="empty-state">' + esc(t("feeNotSet")) + ". " + esc(t("feeNotSetHint")) + "</p></div>";
           }
@@ -2521,13 +3090,13 @@
     var classes = await api("/api/classes");
     var data = await api("/api/homework");
     var me = getUser();
-    body.innerHTML = '<div class="card"><h3>Add homework</h3><div id="hwMsg"></div>' +
-      '<form id="hwForm"><label for="hwClass">Class</label><select id="hwClass">' + classOptions(null, classes.classes) + "</select>" +
-      '<label for="hwTitle">Title</label><input id="hwTitle" required>' +
-      '<label for="hwDetails">Details</label><textarea id="hwDetails"></textarea>' +
-      '<label for="hwDue">Due date</label><input id="hwDue" type="date">' +
-      '<p><button class="btn" type="submit">Add homework</button></p></form></div>' +
-      '<div class="card"><h3>My homework</h3>' + homeworkRows(data.homework || [], me.id) + "</div>";
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_addHomework")) + '<div id="hwMsg"></div>' +
+      '<form id="hwForm" class="form-grid"><label for="hwClass">' + esc(t("classLabel")) + '</label><select id="hwClass">' + classOptions(null, classes.classes) + "</select>" +
+      '<label for="hwTitle">' + esc(t("tch_title")) + '</label><input id="hwTitle" required>' +
+      '<label for="hwDetails">' + esc(t("tch_details")) + '</label><textarea id="hwDetails"></textarea>' +
+      '<label for="hwDue">' + esc(t("tch_dueDate")) + '</label><input id="hwDue" type="date">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_addHomework")) + '</button></p></form></div>' +
+      '<div class="card">' + sectionHeadHtml(t("tch_myHomework")) + homeworkRows(data.homework || [], me.id) + "</div>";
     $("#hwForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/homework", { method: "POST", body: { classId: Number($("#hwClass").value), title: $("#hwTitle").value.trim(), details: $("#hwDetails").value.trim(), dueDate: $("#hwDue").value || undefined } }); toast("Homework added."); renderTeacher("homework"); }
@@ -2536,12 +3105,12 @@
     bindHomeworkDelete(body);
   }
   function homeworkRows(list, myId) {
-    if (!list.length) return "<p>No homework yet.</p>";
+    if (!list.length) return emptyStateHtml(t("tch_noHomework"), t("tch_noHwNext"));
     var today = todayStr();
     return list.map(function (h) {
       var overdue = h.due_date && h.due_date < today;
-      return '<div class="list-row' + (overdue ? " homework-overdue" : "") + '"><div><strong>' + esc(h.title) + "</strong>" + (overdue ? ' <span class="badge badge-overdue">' + esc(t("overdue")) + "</span>" : "") + '<br>' + esc(h.details || "") + '<br><span class="muted">Due ' + (h.due_date ? fmtDate(h.due_date) : "no due date") + " | " + fmtDateTime(h.created_at) + "</span></div>" +
-        (myId === undefined || h.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-hw="' + h.id + '">Delete</button></div>' : "") + "</div>";
+      return '<div class="list-row' + (overdue ? " homework-overdue" : "") + '"><div><strong>' + esc(h.title) + "</strong>" + (overdue ? ' <span class="pill pill-red">' + esc(t("overdue")) + "</span>" : "") + '<br>' + esc(h.details || "") + '<br><span class="muted">' + esc(t("tch_due")) + " " + (h.due_date ? fmtDate(h.due_date) : esc(t("tch_noDueDate"))) + " | " + fmtDateTime(h.created_at) + "</span></div>" +
+        (myId === undefined || h.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-hw="' + h.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
     }).join("");
   }
   function bindHomeworkDelete(root) {
@@ -2558,19 +3127,19 @@
     var classes = await api("/api/classes");
     var data = await api("/api/exams");
     var me = getUser();
-    body.innerHTML = '<div class="card"><h3>Create an exam</h3><div id="examMsg"></div>' +
-      '<form id="examForm"><label for="examClass">Class</label><select id="examClass">' + classOptions(null, classes.classes) + "</select>" +
-      '<label for="examTitle">Title</label><input id="examTitle" required placeholder="For example, English Test 1">' +
-      '<label for="examTotal">Total marks</label><input id="examTotal" type="number" min="1" required value="50">' +
-      '<label for="examDate">Date</label><input id="examDate" type="date" value="' + todayStr() + '">' +
-      '<p><button class="btn" type="submit">Create exam</button></p></form></div>' +
-      '<div class="card"><h3>Exams</h3><div id="examList">' + (data.exams || []).map(function (ex) {
-        return '<div class="list-row"><div><strong>' + esc(ex.title) + '</strong><br><span class="muted">Total ' + esc(ex.total_marks) + " | " + esc(ex.date) + "</span></div>" +
-          '<div class="actions"><button class="btn btn-small" data-marks="' + ex.id + '" data-total="' + ex.total_marks + '" data-class="' + ex.class_id + '">Enter marks</button>' +
-          '<button class="btn btn-danger btn-small" data-del-exam="' + ex.id + '">Delete exam</button></div></div>';
-      }).join("") + "</div><div id=\"marksBox\"></div></div>" +
-      '<div class="card"><h3>View a report card</h3><p class="hint">Pick a student to see their report card with percentage and grade.</p><div id="rcMsg"></div>' +
-      '<div class="field-row"><select id="rcStudent"><option value="">Select a student</option></select><button class="btn" type="button" id="rcBtn">View report card</button></div><div id="rcResult"></div></div>';
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_createExam")) + '<div id="examMsg"></div>' +
+      '<form id="examForm" class="form-grid"><label for="examClass">' + esc(t("classLabel")) + '</label><select id="examClass">' + classOptions(null, classes.classes) + "</select>" +
+      '<label for="examTitle">' + esc(t("tch_title")) + '</label><input id="examTitle" required placeholder="' + esc(t("tch_examExample")) + '">' +
+      '<label for="examTotal">' + esc(t("tch_totalMarks")) + '</label><input id="examTotal" type="number" min="1" required value="50">' +
+      '<label for="examDate">' + esc(t("tch_date")) + '</label><input id="examDate" type="date" value="' + todayStr() + '">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_createExam")) + '</button></p></form></div>' +
+      '<div class="card">' + sectionHeadHtml(t("tch_exams")) + '<div id="examList">' + ((data.exams || []).length ? (data.exams || []).map(function (ex) {
+        return '<div class="list-row"><div><strong>' + esc(ex.title) + '</strong><br><span class="muted">' + esc(t("tch_totalMarks")) + " " + esc(ex.total_marks) + " | " + esc(ex.date) + "</span></div>" +
+          '<div class="actions"><button class="btn btn-small" data-marks="' + ex.id + '" data-total="' + ex.total_marks + '" data-class="' + ex.class_id + '">' + esc(t("tch_enterMarks")) + "</button>" +
+          '<button class="btn btn-danger btn-small" data-del-exam="' + ex.id + '">' + esc(t("tch_deleteExam")) + "</button></div></div>";
+      }).join("") : emptyStateHtml(t("tch_noExams"), t("tch_noExamsNext"))) + '</div><div id="marksBox"></div></div>' +
+      '<div class="card">' + sectionHeadHtml(t("tch_viewReportCard"), t("tch_reportHint")) + '<div id="rcMsg"></div>' +
+      '<div class="field-row"><select id="rcStudent"><option value="">' + esc(t("tch_selectStudent")) + '</option></select><button class="btn" type="button" id="rcBtn">' + esc(t("tch_viewReportCard")) + '</button></div><div id="rcResult"></div></div>';
     $("#examForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/exams", { method: "POST", body: { classId: Number($("#examClass").value), title: $("#examTitle").value.trim(), totalMarks: Number($("#examTotal").value), date: $("#examDate").value } }); toast("Exam created."); renderTeacher("exams"); }
@@ -2583,10 +3152,10 @@
         var classId = btn.getAttribute("data-class");
         var students = await api("/api/students?classId=" + classId);
         var box = $("#marksBox");
-        box.innerHTML = '<h3>Enter marks, total ' + total + '</h3><div id="marksMsg"></div>' +
+        box.innerHTML = '<h3 class="card-title">' + esc(t("tch_enterMarksHead")) + " " + total + '</h3><div id="marksMsg"></div>' +
           '<form id="marksForm">' + (students.students || []).map(function (s) {
             return '<label>' + esc(s.name) + ' (0 to ' + total + ')</label><input type="number" min="0" max="' + total + '" data-marks-for="' + s.id + '" required>';
-          }).join("") + '<p><button class="btn btn-gold" type="submit">Save marks</button></p></form>';
+          }).join("") + '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_saveMarks")) + "</button></p></form>";
         $("#marksForm").addEventListener("submit", async function (e) {
           e.preventDefault();
           var marks = [];
@@ -2604,7 +3173,7 @@
       });
     });
     var rcStudents = await api("/api/students").catch(function () { return { students: [] }; });
-    $("#rcStudent").innerHTML = '<option value="">Select a student</option>' + (rcStudents.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("");
+    $("#rcStudent").innerHTML = '<option value="">' + esc(t("tch_selectStudent")) + "</option>" + (rcStudents.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("");
     $("#rcBtn").addEventListener("click", async function () {
       var sid = $("#rcStudent").value;
       if (!sid) { fieldError($("#rcMsg"), new Error("Pick a student first.")); return; }
@@ -2620,12 +3189,12 @@
     var classes = await api("/api/classes");
     var data = await api("/api/diary");
     var me = getUser();
-    body.innerHTML = '<div class="card"><h3>Daily diary</h3><div id="diaryMsg"></div>' +
-      '<form id="diaryForm"><label for="diaryClass">Class</label><select id="diaryClass">' + classOptions(null, classes.classes) + "</select>" +
-      '<label for="diaryText">Note</label><textarea id="diaryText" required></textarea>' +
-      '<label for="diaryDate">Date</label><input id="diaryDate" type="date" value="' + todayStr() + '">' +
-      '<p><button class="btn" type="submit">Add note</button></p></form></div>' +
-      '<div class="card"><h3>My diary notes</h3>' + diaryRows(data.diary || [], me.id) + "</div>";
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_diaryTitle")) + '<div id="diaryMsg"></div>' +
+      '<form id="diaryForm" class="form-grid"><label for="diaryClass">' + esc(t("classLabel")) + '</label><select id="diaryClass">' + classOptions(null, classes.classes) + "</select>" +
+      '<label for="diaryText">' + esc(t("tch_note")) + '</label><textarea id="diaryText" required></textarea>' +
+      '<label for="diaryDate">' + esc(t("tch_date")) + '</label><input id="diaryDate" type="date" value="' + todayStr() + '">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_addNote")) + '</button></p></form></div>' +
+      '<div class="card">' + sectionHeadHtml(t("tch_myDiary")) + diaryRows(data.diary || [], me.id) + "</div>";
     $("#diaryForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/diary", { method: "POST", body: { classId: Number($("#diaryClass").value), text: $("#diaryText").value.trim(), date: $("#diaryDate").value } }); toast("Diary note added."); renderTeacher("diary"); }
@@ -2640,10 +3209,10 @@
     });
   }
   function diaryRows(list, myId) {
-    if (!list.length) return "<p>No diary notes yet.</p>";
+    if (!list.length) return emptyStateHtml(t("tch_noDiary"), t("tch_noDiaryNext"));
     return list.map(function (d) {
       return '<div class="list-row"><div>' + esc(d.text) + '<br><span class="muted">' + fmtDate(d.date) + " | " + fmtDateTime(d.created_at) + "</span></div>" +
-        (myId === undefined || d.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-diary="' + d.id + '">Delete</button></div>' : "") + "</div>";
+        (myId === undefined || d.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-diary="' + d.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
     }).join("");
   }
 
@@ -2655,16 +3224,16 @@
     var myCourses = (coursesData.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
     var data = await api("/api/teaching-logs?teacherId=" + me.id).catch(function () { return { teachingLogs: [] }; });
     var logs = data.teachingLogs || data.teaching_logs || data.logs || [];
-    body.innerHTML = '<div class="card"><h3>' + esc(t("whatITaught")) + '</h3><p class="hint">Log what you taught each day, so the office and the principal can see the classwork.</p><div id="logMsg"></div>' +
-      '<form id="logForm"><div class="grid grid-2">' +
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("whatITaught"), t("tch_logHint")) + '<div id="logMsg"></div>' +
+      '<form id="logForm" class="form-grid"><div class="grid grid-2">' +
       '<div><label for="logDate">' + esc(t("teachingDate")) + '</label><input id="logDate" type="date" value="' + todayStr() + '" required></div>' +
       '<div><label for="logClass">' + esc(t("classLabel")) + '</label><select id="logClass">' + classOptions(null, classes.classes) + '</select></div>' +
       '<div><label for="logCourse">' + esc(t("courses")) + '</label><select id="logCourse">' + courseOptions(myCourses, null) + '</select></div>' +
-      '<div><label for="logSubject">' + esc(t("subjectLabel")) + '</label><input id="logSubject" required placeholder="For example, English"></div></div>' +
-      '<label for="logTopic">' + esc(t("topicLabel")) + '</label><input id="logTopic" required placeholder="For example, Alphabet sounds">' +
-      '<label for="logNotes">' + esc(t("whatWasTaught")) + '</label><textarea id="logNotes" placeholder="What was taught in this lesson"></textarea>' +
+      '<div><label for="logSubject">' + esc(t("subjectLabel")) + '</label><input id="logSubject" required placeholder="' + esc(t("tch_subjectExample")) + '"></div></div>' +
+      '<label for="logTopic">' + esc(t("topicLabel")) + '</label><input id="logTopic" required placeholder="' + esc(t("tch_topicExample")) + '">' +
+      '<label for="logNotes">' + esc(t("whatWasTaught")) + '</label><textarea id="logNotes" placeholder="' + esc(t("tch_taughtPlaceholder")) + '"></textarea>' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("addLog")) + '</button></p></form></div>' +
-      '<div class="card"><h3>Past entries</h3>' + searchBoxHtml("logSearch", "searchLogs") + '<div id="logList">' + teachingLogRows(logs, true) + "</div></div>";
+      '<div class="card">' + sectionHeadHtml(t("tch_pastEntries")) + searchBoxHtml("logSearch", "searchLogs") + '<div id="logList">' + teachingLogRows(logs, true) + "</div></div>";
     attachListSearch($("#logSearch"), $("#logList"));
     $("#logForm").addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -2685,7 +3254,7 @@
     });
   }
   function teachingLogRows(list, canDelete) {
-    if (!list.length) return "<p class='muted'>" + esc(t("noLogsYet")) + "</p>";
+    if (!list.length) return emptyStateHtml(t("noLogsYet"));
     return list.map(function (l) {
       return '<div class="list-row"><div><strong>' + esc(l.topic || "") + '</strong> ' + esc(l.subject || "") + '<br>' + esc(l.notes || "") +
         '<br><span class="muted">' + esc(l.date || "") + " | " + esc(l.className || l.class_name || "") + (l.courseName ? " | " + esc(l.courseName) : "") + "</span></div>" +
@@ -2701,13 +3270,13 @@
     var myCourses = (coursesData.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
     var data = await api("/api/notes-files?teacherId=" + me.id).catch(function () { return { files: [] }; });
     var files = data.files || data.notesFiles || data.notes_files || [];
-    body.innerHTML = '<div class="card"><h3>' + esc(t("myNotes")) + '</h3><p class="hint">Upload notes for your class, PDF, image or Word document, maximum 10 MB.</p><div id="fileMsg"></div>' +
-      '<form id="fileForm"><label for="fileTitle">' + esc(t("fileTitle")) + '</label><input id="fileTitle" required placeholder="For example, English notes, week 1">' +
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("myNotes"), t("tch_notesHint")) + '<div id="fileMsg"></div>' +
+      '<form id="fileForm" class="form-grid"><label for="fileTitle">' + esc(t("fileTitle")) + '</label><input id="fileTitle" required placeholder="' + esc(t("tch_fileExample")) + '">' +
       '<label for="fileClass">' + esc(t("classLabel")) + '</label><select id="fileClass">' + classOptions(null, classes.classes) + '</select>' +
       '<label for="fileCourse">' + esc(t("courses")) + '</label><select id="fileCourse">' + courseOptions(myCourses, null) + '</select>' +
       '<label for="fileInput">' + esc(t("chooseFile")) + '</label><input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" required>' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("uploadNotes")) + '</button></p></form></div>' +
-      '<div class="card"><h3>Uploaded notes</h3>' + notesFileRows(files, true) + "</div>";
+      '<div class="card">' + sectionHeadHtml(t("tch_uploadedNotes")) + notesFileRows(files, true) + "</div>";
     $("#fileForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var file = $("#fileInput").files[0];
@@ -2727,7 +3296,7 @@
     bindNotesFileButtons(body, function () { renderTeacher("notes"); });
   }
   function notesFileRows(list, canDelete) {
-    if (!list.length) return "<p class='muted'>" + esc(t("noFilesYet")) + "</p>";
+    if (!list.length) return emptyStateHtml(t("noFilesYet"));
     return list.map(function (f) {
       var size = f.size ? " (" + Math.round(f.size / 1024) + " KB)" : "";
       return '<div class="list-row"><div><strong>' + esc(f.title || f.filename || "") + '</strong><br><span class="muted">' + esc(f.filename || "") + size + " | " + fmtDateTime(f.createdAt || f.created_at) + "</span></div>" +
@@ -2751,24 +3320,24 @@
     var me = getUser();
     var data = await api("/api/courses").catch(function () { return { courses: [] }; });
     var mine = (data.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
-    body.innerHTML = '<div class="card"><h3>' + esc(t("myCourses")) + '</h3><p class="hint">Courses assigned to you, with their syllabus topics in order.</p></div>' +
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("myCourses"), t("tch_coursesHint")) + "</div>" +
       (mine.length ? mine.map(function (c) {
         var topics = (c.topics || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
-        return '<div class="card course-card"><h3>' + esc(c.name) + '</h3><p class="muted">' + esc(c.subject || "") + " | " + esc(c.className || "") + "</p>" +
+        return '<div class="card course-card"><div class="card-head"><h3 class="card-title">' + esc(c.name) + '</h3><p class="card-sub">' + esc(c.subject || "") + " | " + esc(c.className || "") + "</p></div>" +
           (c.description ? "<p>" + esc(c.description) + "</p>" : "") +
-          '<h4>' + esc(t("topicsLabel")) + " (" + topics.length + ")</h4>" +
-          (topics.length ? '<ol class="topic-list">' + topics.map(function (tp) { return "<li><strong>" + esc(tp.title) + "</strong>" + (tp.details ? "<br>" + esc(tp.details) : "") + "</li>"; }).join("") + "</ol>" : "<p class='muted'>" + esc(t("noTopicsYet")) + "</p>") + "</div>";
-      }).join("") : '<div class="card"><p>' + esc(t("noCoursesYet")) + "</p></div>");
+          '<h4 class="card-title">' + esc(t("topicsLabel")) + " (" + topics.length + ")</h4>" +
+          (topics.length ? '<ol class="topic-list">' + topics.map(function (tp) { return "<li><strong>" + esc(tp.title) + "</strong>" + (tp.details ? "<br>" + esc(tp.details) : "") + "</li>"; }).join("") + "</ol>" : emptyStateHtml(t("noTopicsYet"))) + "</div>";
+      }).join("") : '<div class="card">' + emptyStateHtml(t("noCoursesYet")) + "</div>");
   }
 
   async function teacherNotices(body) {
     var data = await api("/api/notices");
-    body.innerHTML = '<div class="card"><h3>Notices</h3><div id="tnMsg"></div>' +
-      '<form id="tnForm"><label for="tnTitle">Title</label><input id="tnTitle" required>' +
-      '<label for="tnBody">Notice</label><textarea id="tnBody" required></textarea>' +
-      '<label for="tnScope">Show to</label><select id="tnScope"><option value="all">Everyone</option><option value="teachers">Teachers only</option><option value="parents">Parents only</option></select>' +
-      '<p><button class="btn" type="submit">Post notice</button></p></form></div>' +
-      '<div class="card">' + noticeRows(data.notices || []) + "</div>";
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_noticesTitle")) + '<div id="tnMsg"></div>' +
+      '<form id="tnForm" class="form-grid"><label for="tnTitle">' + esc(t("tch_title")) + '</label><input id="tnTitle" required>' +
+      '<label for="tnBody">' + esc(t("tch_noticeBody")) + '</label><textarea id="tnBody" required></textarea>' +
+      '<label for="tnScope">' + esc(t("tch_showTo")) + '</label><select id="tnScope"><option value="all">' + esc(t("tch_everyone")) + '</option><option value="teachers">' + esc(t("tch_teachersOnly")) + '</option><option value="parents">' + esc(t("tch_parentsOnly")) + "</option></select>" +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_postNotice")) + '</button></p></form></div>' +
+      '<div class="card">' + sectionHeadHtml(t("tch_allNotices")) + noticeRows(data.notices || []) + "</div>";
     $("#tnForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/notices", { method: "POST", body: { title: $("#tnTitle").value.trim(), body: $("#tnBody").value.trim(), scope: $("#tnScope").value } }); toast("Notice posted."); renderTeacher("notices"); }
@@ -2780,15 +3349,15 @@
     var me = getUser();
     var data = await api("/api/timetable/teacher/" + me.id);
     var classes = await api("/api/classes");
-    body.innerHTML = '<div class="card"><h3>My timetable, whole week</h3>' + byDayHtml(data.byDay || {}, data.timetable || []) + "</div>" +
-      '<div class="card"><h3>Add one of my lectures</h3><div id="ttMsg"></div>' +
-      '<form id="myTtForm"><label for="myTtClass">Class</label><select id="myTtClass">' + classOptions(null, classes.classes) + "</select>" +
-      '<label for="myTtDay">Day</label><select id="myTtDay">' + dayOptions("Monday") + "</select>" +
-      '<label for="myTtSubject">Subject</label><input id="myTtSubject" required>' +
-      '<div class="grid grid-2"><div><label for="myTtStart">Start time</label><input id="myTtStart" type="time" value="08:00" required></div>' +
-      '<div><label for="myTtEnd">End time</label><input id="myTtEnd" type="time" value="08:45" required></div></div>' +
-      '<p><button class="btn" type="submit">Add lecture</button></p></form>' +
-      '<h3>My lectures</h3>' + timetableRows(data.timetable || [], true) + "</div>";
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_myTimetable")) + byDayHtml(data.byDay || {}, data.timetable || []) + "</div>" +
+      '<div class="card">' + sectionHeadHtml(t("tch_addLecture")) + '<div id="ttMsg"></div>' +
+      '<form id="myTtForm" class="form-grid"><label for="myTtClass">' + esc(t("classLabel")) + '</label><select id="myTtClass">' + classOptions(null, classes.classes) + "</select>" +
+      '<label for="myTtDay">' + esc(t("tch_day")) + '</label><select id="myTtDay">' + dayOptions("Monday") + "</select>" +
+      '<label for="myTtSubject">' + esc(t("subjectLabel")) + '</label><input id="myTtSubject" required>' +
+      '<div class="grid grid-2"><div><label for="myTtStart">' + esc(t("tch_startTime")) + '</label><input id="myTtStart" type="time" value="08:00" required></div>' +
+      '<div><label for="myTtEnd">' + esc(t("tch_endTime")) + '</label><input id="myTtEnd" type="time" value="08:45" required></div></div>' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_addLectureBtn")) + '</button></p></form>' +
+      '<h3 class="card-title">' + esc(t("tch_myLectures")) + "</h3>" + timetableRows(data.timetable || [], true) + "</div>";
     $("#myTtForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/timetable", { method: "POST", body: { classId: Number($("#myTtClass").value), teacherId: me.id, day: $("#myTtDay").value, subject: $("#myTtSubject").value.trim(), startTime: $("#myTtStart").value, endTime: $("#myTtEnd").value } }); toast("Lecture added."); renderTeacher("timetable"); }
@@ -2799,7 +3368,7 @@
 
   async function teacherInstructions(body) {
     var data = await api("/api/instructions");
-    body.innerHTML = '<div class="card"><h3>Instructions from the office</h3><div id="tiMsg"></div>' + instructionRows(data.instructions || [], [], false) + "</div>";
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_instructions")) + '<div id="tiMsg"></div>' + instructionRows(data.instructions || [], [], false) + "</div>";
     body.querySelectorAll("[data-ack]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         try { await api("/api/instructions/" + btn.getAttribute("data-ack") + "/ack", { method: "POST" }); toast("Acknowledged."); renderTeacher("instructions"); }
@@ -2810,11 +3379,11 @@
 
   async function teacherMessages(body) {
     var threads = await api("/api/messages/threads");
-    body.innerHTML = '<div class="card"><h3>Messages with parents of my class</h3><p class="hint">Two way thread with the parent of each child in your class.</p>' +
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_messages"), t("tch_msgHint")) +
       searchBoxHtml("teacherThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">Open</button></div></div>';
-      }).join("") : "<p>No conversations yet. Parents appear here once they message you, or after the admin links them.</p>") +
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("tch_open")) + "</button></div></div>";
+      }).join("") : emptyStateHtml(t("tch_noThreads"))) +
       '</div><div id="threadBox"></div></div>';
     attachListSearch($("#teacherThreadSearch"), $("#threadList"));
     body.querySelectorAll("[data-open-thread]").forEach(function (btn) {
@@ -2824,22 +3393,22 @@
 
   /* Parent fees card: current month status per child plus payment history. */
   function parentFeesCardHtml(list, month) {
-    if (!list || !list.length) return '<div class="card" id="fees"><h3>' + esc(t("fees")) + '</h3><p class="empty-state">' + esc(t("feeNoFeeInfo")) + "</p></div>";
-    return '<div class="card" id="fees"><h3>' + esc(t("fees")) + " (" + esc(month) + ")</h3>" + list.map(function (c) {
+    if (!list || !list.length) return '<div class="card" id="fees">' + sectionHeadHtml(t("fees")) + emptyStateHtml(t("feeNoFeeInfo")) + "</div>";
+    return '<div class="card" id="fees">' + sectionHeadHtml(t("fees") + " (" + month + ")") + list.map(function (c) {
       var history = c.history || [];
-      var head = "<p><strong>" + esc(c.name || "") + "</strong> " + esc(c.className || "") + "<br>" +
+      var head = '<div class="card-head"><h4 class="card-title">' + esc(c.name || "") + '</h4><p class="card-sub">' + esc(c.className || "") + "</p></div><p>" +
         (c.feeSet === false ? esc(t("feeNotSet")) + ". " + esc(t("feeNotSetHint")) : esc(t("feeDue")) + " " + formatRs(c.due || 0) + " | " + esc(t("feePaidAmount")) + " " + formatRs(c.paid || 0) + " " + feeStatusBadge(c.status)) + "</p>";
       var hist = history.length
-        ? '<h4>' + esc(t("feeHistory")) + '</h4><div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feePeriod")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th>' + esc(t("feeStatus")) + '</th></tr></thead><tbody>' +
+        ? '<h4 class="card-title">' + esc(t("feeHistory")) + '</h4><div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feePeriod")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th>' + esc(t("feeStatus")) + '</th></tr></thead><tbody>' +
           history.map(function (h) { return "<tr><td>" + esc(h.period || "") + "</td><td>" + formatRs(h.paid || 0) + "</td><td>" + esc(feeMethodLabel(h.method)) + "</td><td>" + esc(h.receiptNo || h.receipt_no || "") + "</td><td>" + (h.paidAt ? fmtDateTime(h.paidAt) : "") + "</td><td>" + feeStatusBadge(h.status) + "</td></tr>"; }).join("") + "</tbody></table></div>"
-        : '<p class="empty-state">' + esc(t("feeNoHistory")) + "</p>";
+        : emptyStateHtml(t("feeNoHistory"));
       return head + hist;
     }).join("") + "</div>";
   }
 
   /* PARENT DASHBOARD, one screen, sticky quick jump chips. This is the child portal. */
   async function renderParent(month) {
-    viewEl.innerHTML = dashHead("Parent dashboard", "This is your child portal. You only ever see your own linked child.") +
+    viewEl.innerHTML = dashHead(t("par_dashTitle"), t("par_dashSub")) +
       '<div id="parentBody">' + loadingHtml() + "</div>" + changePasswordCard();
     bindChangePassword();
     var body = $("#parentBody");
@@ -2852,7 +3421,7 @@
       var feeChildren = feeData.children || [];
       var feeCard = parentFeesCardHtml(feeChildren, month);
       if (!children.length) {
-        body.innerHTML = '<div class="card"><h3>No child linked yet</h3><p>Your account is approved, but no child is linked to it yet. Please contact the school office, phone <span class="nowrap">0346-7969310</span>, and the admin will link your child.</p></div>';
+        body.innerHTML = '<div class="card">' + sectionHeadHtml(t("par_noChild")) + '<p>' + esc(t("par_noChildText")) + ' <span class="nowrap">0346-7969310</span>, ' + esc(t("par_noChildText2")) + "</p></div>";
         return;
       }
       var child = children[0];
@@ -2862,23 +3431,29 @@
       /* reportCard may be nested once more, handle both shapes from API.md. */
       var reportData = report && report.reportCard ? report.reportCard : report;
       var counts = child.attendanceCounts || {};
+      var monogram = (student.name || "?").trim().charAt(0).toUpperCase();
       body.innerHTML =
-        '<div class="chips" role="navigation" aria-label="Quick jump">' +
-        '<button type="button" data-jump="fees">' + esc(t("fees")) + '</button><button type="button" data-jump="attendance">Attendance</button><button type="button" data-jump="homework">Homework</button><button type="button" data-jump="report">Report Card</button><button type="button" data-jump="diary">Diary</button><button type="button" data-jump="notices">Notices</button><button type="button" data-jump="timings">Timings</button><button type="button" data-jump="messages">Messages</button></div>' +
-        '<div class="card"><h2>' + esc(student.name || "") + '</h2><p class="muted">Class: ' + esc(student.className || student.class_name || child.className || "") + ' | Month: ' + esc(child.month || month) + '</p>' +
-        '<p><label for="parentMonth">Change month</label> <input id="parentMonth" type="month" value="' + esc(child.month || month) + '"> <button class="btn btn-small" type="button" id="parentMonthBtn">View</button></p></div>' +
+        '<div class="chips quick-chips" role="navigation" aria-label="Quick jump">' +
+        '<button type="button" class="chip" data-jump="fees">' + esc(t("fees")) + '</button><button type="button" class="chip" data-jump="attendance">' + esc(t("par_attendance")) + '</button><button type="button" class="chip" data-jump="homework">' + esc(t("par_homework")) + '</button><button type="button" class="chip" data-jump="report">' + esc(t("par_report")) + '</button><button type="button" class="chip" data-jump="diary">' + esc(t("par_diary")) + '</button><button type="button" class="chip" data-jump="notices">' + esc(t("par_notices")) + '</button><button type="button" class="chip" data-jump="timings">' + esc(t("par_timings")) + '</button><button type="button" class="chip" data-jump="messages">' + esc(t("par_messages")) + "</button></div>" +
+        '<div class="child-hero"><div class="child-monogram" aria-hidden="true">' + esc(monogram) + '</div><div><h2 class="child-name">' + esc(student.name || "") + '</h2><p class="card-sub">' + esc(t("classLabel")) + ": " + esc(student.className || student.class_name || child.className || "") + " | " + esc(t("par_month")) + ": " + esc(child.month || month) + "</p></div></div>" +
+        '<div class="card"><div class="field-row"><label for="parentMonth">' + esc(t("par_changeMonth")) + '</label> <input id="parentMonth" type="month" value="' + esc(child.month || month) + '"> <button class="btn btn-small" type="button" id="parentMonthBtn">' + esc(t("par_view")) + "</button></div></div>" +
         feeCard +
-        '<div class="card" id="attendance"><h3>Attendance</h3>' +
-        '<p>Today, ' + esc(child.todayDate || todayStr()) + ': ' + (child.todayAttendance ? '<span class="status-' + esc(child.todayAttendance.status) + '">' + esc(child.todayAttendance.status) + "</span> " + markedLineHtml(child.todayAttendance) : "Not marked yet.") + '</p>' +
-        '<p>Monthly: Present ' + (counts.Present || 0) + ", Absent " + (counts.Absent || 0) + ", Late " + (counts.Late || 0) + ", Leave " + (counts.Leave || 0) + ", total " + (counts.total || 0) + ".</p>" +
-        ((child.monthlyAttendance || []).length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Marked</th></tr></thead><tbody>' + (child.monthlyAttendance || []).map(function (a) { return "<tr><td>" + fmtDate(a.date) + '</td><td><span class="status-' + esc(a.status) + '">' + esc(a.status) + "</span></td><td>" + markedLineHtml(a) + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="muted">No attendance rows for this month yet.</p>') + "</div>" +
-        '<div class="card" id="homework"><h3>Homework</h3>' + homeworkRows(child.homework || []) + "</div>" +
-        '<div class="card" id="report"><h3>Report Card</h3>' + (reportData && reportData.exams ? reportCardHtml(reportData) : '<p class="muted">No report card yet. Marks appear here once the teacher enters them.</p>') + "</div>" +
-        '<div class="card" id="diary"><h3>Diary</h3>' + diaryRows(child.diary || []) + "</div>" +
-        '<div class="card" id="notices"><h3>Notices</h3>' + noticeRows(notices) + "</div>" +
-        '<div class="card" id="timings"><h3>Class timings</h3><p>' + esc(child.timings || overview.timings || "8:00-1:30, Friday 8:00-12:00") + '</p>' +
-        '<h3>Class timetable</h3>' + timetableRows(child.timetable || [], false) + "</div>" +
-        '<div class="card" id="messages"><h3>Messages with the class teacher</h3><p class="hint">Send a message to the class teacher and read their replies here.</p><div id="parentThreads"></div><div id="parentThreadBox"></div></div>';
+        '<div class="card" id="attendance">' + sectionHeadHtml(t("par_attendance")) +
+        '<p>' + esc(t("par_today")) + ", " + esc(child.todayDate || todayStr()) + ": " + (child.todayAttendance ? attPill(child.todayAttendance.status) + " " + markedLineHtml(child.todayAttendance) : esc(t("par_notMarked"))) + '</p>' +
+        '<div class="section-head"><h3 class="card-title">' + esc(t("par_monthly")) + '</h3></div><div class="stat-grid">' +
+        '<div class="stat-card"><span class="stat-num">' + (counts.Present || 0) + '</span><span class="stat-label">' + esc(t("attPresent")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (counts.Absent || 0) + '</span><span class="stat-label">' + esc(t("attAbsent")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (counts.Late || 0) + '</span><span class="stat-label">' + esc(t("attLate")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div>" +
+        '<div class="stat-card"><span class="stat-num">' + (counts.total || 0) + '</span><span class="stat-label">' + esc(t("par_totalWord")) + "</span></div></div>" +
+        ((child.monthlyAttendance || []).length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Marked</th></tr></thead><tbody>' + (child.monthlyAttendance || []).map(function (a) { return "<tr><td>" + fmtDate(a.date) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>"; }).join("") + "</tbody></table></div>" : emptyStateHtml(t("par_noAttRows"))) + "</div>" +
+        '<div class="card" id="homework">' + sectionHeadHtml(t("par_homework")) + homeworkRows(child.homework || []) + "</div>" +
+        '<div class="card" id="report">' + sectionHeadHtml(t("par_report")) + (reportData && reportData.exams ? reportCardHtml(reportData) : emptyStateHtml(t("par_noReport"))) + "</div>" +
+        '<div class="card" id="diary">' + sectionHeadHtml(t("par_diary")) + diaryRows(child.diary || []) + "</div>" +
+        '<div class="card" id="notices">' + sectionHeadHtml(t("par_notices")) + noticeRows(notices) + "</div>" +
+        '<div class="card" id="timings">' + sectionHeadHtml(t("par_timings")) + '<p>' + esc(child.timings || overview.timings || "8:00-1:30, Friday 8:00-12:00") + '</p>' +
+        '<h3 class="card-title">' + esc(t("par_timetable")) + "</h3>" + timetableRows(child.timetable || [], false) + "</div>" +
+        '<div class="card" id="messages">' + sectionHeadHtml(t("par_messages"), t("par_msgHint")) + '<div id="parentThreads"></div><div id="parentThreadBox"></div></div>';
       $("#parentMonthBtn").addEventListener("click", function () { go("#/parent?month=" + $("#parentMonth").value); });
       /* Message thread: use the threads list to find the class teacher, or fall back to the teacher list. */
       var threads = await api("/api/messages/threads").catch(function () { return { threads: [] }; });
@@ -2891,14 +3466,14 @@
       }
       if ((threads.threads || []).length) {
         threadBox.innerHTML = searchBoxHtml("parentThreadSearch", "searchThreads") + '<div id="parentThreadList">' + (threads.threads || []).map(function (th) {
-          return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + "</span></div><div class=\"actions\"><button class=\"btn btn-small\" data-open-thread=\"" + th.userId + '" data-thread-name="' + esc(th.name) + '">Open</button></div></div>';
+          return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + "</span></div><div class=\"actions\"><button class=\"btn btn-small\" data-open-thread=\"" + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("par_open")) + "</button></div></div>";
         }).join("") + "</div>";
         attachListSearch($("#parentThreadSearch"), $("#parentThreadList"));
         threadBox.querySelectorAll("[data-open-thread]").forEach(function (btn) {
           btn.addEventListener("click", function () { openThread($("#parentThreadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name")); });
         });
       } else {
-        threadBox.innerHTML = '<p class="muted">No conversation yet. Ask the school office for the class teacher name, or wait for the teacher first message. The admin can also start the thread.</p>';
+        threadBox.innerHTML = emptyStateHtml(t("par_noThread"));
       }
     } catch (e) {
       body.innerHTML = '<div class="error">' + esc(e.message) + "</div>";
@@ -2908,17 +3483,17 @@
     var exams = rc.exams || [];
     var attempted = exams.filter(function (x) { return x.marksObtained !== null && x.marksObtained !== undefined; });
     if (!attempted.length) {
-      return '<p><strong>' + esc(rc.student ? rc.student.name : "") + '</strong>, ' + esc(rc.student ? (rc.student.className || rc.student.class_name || "") : "") + '</p>' +
-        '<p class="muted">No report card yet. Marks appear here once the teacher enters them.</p>';
+      return '<div class="report-card"><p><strong>' + esc(rc.student ? rc.student.name : "") + '</strong>, ' + esc(rc.student ? (rc.student.className || rc.student.class_name || "") : "") + "</p>" +
+        emptyStateHtml(t("par_noReport")) + "</div>";
     }
-    return '<div class="report-card-print">' +
+    return '<div class="report-card report-card-print">' +
       '<p class="muted">Dar-e-Ilm Credit Education System, Depalpur Campus. Nurturing Faith, Building Future.</p>' +
       '<p><button class="btn btn-outline no-print" type="button" data-print-report>' + esc(t("printReportCard")) + "</button></p>" +
       '<p><strong>' + esc(rc.student ? rc.student.name : "") + '</strong>, ' + esc(rc.student ? (rc.student.className || rc.student.class_name || "") : "") + '</p>' +
-      '<p class="report-grade">Grade: ' + esc(rc.grade || "") + ' (' + esc(rc.percentage === undefined ? "" : rc.percentage) + '%)</p>' +
-      '<p>Total obtained ' + esc(rc.totalObtained === undefined ? rc.total_obtained : rc.totalObtained) + ' out of ' + esc(rc.totalMarks === undefined ? rc.total_marks : rc.totalMarks) + '. Percentage is calculated over attempted exams only.</p>' +
-      (exams.length ? '<div class="table-wrap"><table><thead><tr><th>Exam</th><th>Date</th><th>Marks</th><th>Total</th></tr></thead><tbody>' +
-        exams.map(function (x) { return "<tr><td>" + esc(x.title) + "</td><td>" + fmtDate(x.date || "") + "</td><td>" + (x.marksObtained === null || x.marksObtained === undefined ? (x.marks_obtained === null || x.marks_obtained === undefined ? "Not marked" : esc(x.marks_obtained)) : esc(x.marksObtained)) + "</td><td>" + esc(x.totalMarks === undefined ? x.total_marks : x.totalMarks) + "</td></tr>"; }).join("") + "</tbody></table></div>" : "<p>No exams yet.</p>") +
+      '<p class="report-grade"><span class="grade-badge">' + esc(t("par_grade")) + " " + esc(rc.grade || "") + '</span> (' + esc(rc.percentage === undefined ? "" : rc.percentage) + '%)</p>' +
+      '<p>' + esc(t("par_totalObtained")) + " " + esc(rc.totalObtained === undefined ? rc.total_obtained : rc.totalObtained) + " " + esc(t("par_outOf")) + " " + esc(rc.totalMarks === undefined ? rc.total_marks : rc.totalMarks) + ". " + esc(t("par_pctNote")) + "</p>" +
+      (exams.length ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("par_exam")) + "</th><th>" + esc(t("par_date")) + "</th><th>" + esc(t("par_marks")) + "</th><th>" + esc(t("par_totalMarks")) + "</th></tr></thead><tbody>" +
+        exams.map(function (x) { return "<tr><td>" + esc(x.title) + "</td><td>" + fmtDate(x.date || "") + "</td><td>" + (x.marksObtained === null || x.marksObtained === undefined ? (x.marks_obtained === null || x.marks_obtained === undefined ? esc(t("par_notMarked")) : esc(x.marks_obtained)) : esc(x.marksObtained)) + "</td><td>" + esc(x.totalMarks === undefined ? x.total_marks : x.totalMarks) + "</td></tr>"; }).join("") + "</tbody></table></div>" : emptyStateHtml(t("par_noExams"))) +
       "</div>";
   }
 
