@@ -313,7 +313,311 @@ function toCsv(rows) {
   return lines.join("\n") + "\n";
 }
 
+// ---- Fees helpers: all money is PKR, integer rupees. ----
+function feeStatusFor(paid, due) {
+  if (paid <= 0) return "unpaid";
+  if (paid >= due) return "paid";
+  return "partial";
+}
+
+function feeRecordRow(r) {
+  if (!r) return null;
+  return {
+    id: r.id,
+    studentId: r.student_id, student_id: r.student_id,
+    period: r.period_key, period_key: r.period_key,
+    amountDue: r.amount_due, amount_due: r.amount_due,
+    amountPaid: r.amount_paid, amount_paid: r.amount_paid,
+    due: r.amount_due, paid: r.amount_paid,
+    status: r.status,
+    paidAt: r.paid_at || null, paid_at: r.paid_at || null,
+    method: r.method || null,
+    receiptNo: r.receipt_no || null, receipt_no: r.receipt_no || null,
+    note: r.note || null,
+    recordedBy: r.recorded_by || null, recorded_by: r.recorded_by || null,
+    createdAt: r.created_at, created_at: r.created_at,
+    updatedAt: r.updated_at, updated_at: r.updated_at,
+  };
+}
+
+function feeSettingRow(r) {
+  if (!r) return null;
+  return {
+    id: r.id,
+    classId: r.class_id, class_id: r.class_id,
+    className: r.class_name || null, class_name: r.class_name || null,
+    amount: r.amount,
+    periodLabel: r.period_label || "Monthly", period_label: r.period_label || "Monthly",
+    updatedBy: r.updated_by || null, updated_by: r.updated_by || null,
+    updatedAt: r.updated_at, updated_at: r.updated_at,
+  };
+}
+
+// One fee row per student for a period. due is the class fee setting when
+// set, else the existing record amount_due, else 0 with feeSet false.
+// Nothing here invents a fee amount: an unset class shows due 0.
+async function feeRowsForStudents(env, students, period) {
+  const studentIds = students.map((s) => s.id);
+  const recordsByStudent = {};
+  if (studentIds.length) {
+    const ph = studentIds.map(() => "?").join(",");
+    const recs = await env.DB.prepare(
+      "SELECT * FROM fee_records WHERE student_id IN (" + ph + ") AND period_key = ?"
+    ).bind(...studentIds, period).all();
+    for (const r of recs.results || []) recordsByStudent[r.student_id] = r;
+  }
+  const classIds = [...new Set(students.map((s) => s.class_id))];
+  const settingsByClass = {};
+  if (classIds.length) {
+    const ph = classIds.map(() => "?").join(",");
+    const sets = await env.DB.prepare(
+      "SELECT * FROM fee_settings WHERE class_id IN (" + ph + ")"
+    ).bind(...classIds).all();
+    for (const s of sets.results || []) settingsByClass[s.class_id] = s;
+  }
+  return students.map((s) => {
+    const setting = settingsByClass[s.class_id] || null;
+    const rec = recordsByStudent[s.id] || null;
+    const due = setting ? Number(setting.amount) : rec ? Number(rec.amount_due) : 0;
+    const paid = rec ? Number(rec.amount_paid) : 0;
+    return {
+      id: rec ? rec.id : null,
+      studentId: s.id,
+      studentName: s.name,
+      classId: s.class_id,
+      className: s.class_name || null,
+      period,
+      due,
+      paid,
+      status: rec ? rec.status : "unpaid",
+      paidAt: rec ? rec.paid_at || null : null,
+      method: rec ? rec.method || null : null,
+      receiptNo: rec ? rec.receipt_no || null : null,
+      feeSet: !!setting,
+    };
+  });
+}
+
+async function fetchFeeSetting(env, classId) {
+  return env.DB.prepare(
+    "SELECT fs.*, c.name AS class_name FROM fee_settings fs JOIN classes c ON c.id = fs.class_id WHERE fs.class_id = ?"
+  ).bind(classId).first();
+}
+
+// ---- Admissions helpers ----
+function normalizePhone(v) {
+  return String(v || "").replace(/[\s\-()]/g, "");
+}
+
+function admissionRow(r) {
+  if (!r) return null;
+  return {
+    id: r.id,
+    studentName: r.student_name || null, student_name: r.student_name || null,
+    fatherName: r.father_name || null, father_name: r.father_name || null,
+    dob: r.dob || null,
+    contact: r.contact || null,
+    className: r.class_name || null, class_name: r.class_name || null,
+    previousSchool: r.previous_school || null, previous_school: r.previous_school || null,
+    source: r.source,
+    status: r.status,
+    receivedAt: r.received_at, received_at: r.received_at,
+    decidedBy: r.decided_by || null, decided_by: r.decided_by || null,
+    decidedAt: r.decided_at || null, decided_at: r.decided_at || null,
+  };
+}
+
+// Stable fingerprint of a submission, so a re-send never duplicates it.
+async function admissionRowKey(row) {
+  const parts = [row.studentName, row.fatherName, row.dob, row.contact, row.className].map(
+    (v) => String(v || "").trim().toLowerCase()
+  );
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("|")));
+  return bytesToHex(new Uint8Array(digest));
+}
+
+// Insert a new pending row, refresh a pending row, or skip a decided row.
+async function upsertAdmission(env, row, source) {
+  const rowKey = (row.rowKey && String(row.rowKey).trim()) || (await admissionRowKey(row));
+  const existing = await env.DB.prepare("SELECT * FROM admissions WHERE row_key = ?").bind(rowKey).first();
+  const values = [
+    row.studentName ? String(row.studentName).trim() : null,
+    row.fatherName ? String(row.fatherName).trim() : null,
+    row.dob ? String(row.dob).trim() : null,
+    row.contact ? String(row.contact).trim() : null,
+    row.className ? String(row.className).trim() : null,
+    row.previousSchool ? String(row.previousSchool).trim() : null,
+  ];
+  if (!existing) {
+    await env.DB.prepare(
+      "INSERT INTO admissions (student_name, father_name, dob, contact, class_name, previous_school, source, row_key, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+    ).bind(...values, source, rowKey).run();
+    return "created";
+  }
+  if (existing.status !== "pending") return "skipped";
+  await env.DB.prepare(
+    "UPDATE admissions SET student_name = ?, father_name = ?, dob = ?, contact = ?, class_name = ?, previous_school = ?, source = ? WHERE id = ?"
+  ).bind(...values, source, existing.id).run();
+  return "updated";
+}
+
+// Minimal CSV parser: quoted fields, embedded commas and quotes, CRLF.
+function parseCsvText(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  let i = 0;
+  const s = String(text || "").replace(/^\uFEFF/, "");
+  while (i < s.length) {
+    const ch = s[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (s[i + 1] === '"') { field += '"'; i += 2; continue; }
+        inQuotes = false; i += 1; continue;
+      }
+      field += ch; i += 1; continue;
+    }
+    if (ch === '"') { inQuotes = true; i += 1; continue; }
+    if (ch === ",") { row.push(field); field = ""; i += 1; continue; }
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && s[i + 1] === "\n") i += 1;
+      row.push(field); field = "";
+      rows.push(row); row = [];
+      i += 1; continue;
+    }
+    field += ch; i += 1;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+}
+
+function csvHeaderIndex(headerCells) {
+  const norm = (v) => String(v || "").trim().toLowerCase().replace(/['"]/g, "").replace(/\s+/g, " ");
+  const wanted = {
+    studentName: "student name",
+    fatherName: "fathers name",
+    dob: "date of birth",
+    contact: "contact number",
+    className: "class",
+    previousSchool: "previous school",
+  };
+  const idx = {};
+  headerCells.forEach((cell, i) => {
+    const n = norm(cell);
+    for (const [key, label] of Object.entries(wanted)) {
+      if (n === label && idx[key] === undefined) idx[key] = i;
+    }
+  });
+  return idx;
+}
+
+// ---- Automated daily backups (D1 snapshots) ----
+// One snapshot holds the full contents of every table as
+// {tableName: [rows]}. Password hashes and salts are stripped from
+// users and access_requests rows before storing, so no credential
+// material ever lands in a snapshot. Only the newest 30 snapshots
+// are kept; older ones are pruned on every run.
+const BACKUP_TABLES = ["users", "access_requests", "classes", "students", "teacher_classes", "parent_links", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "instructions", "instruction_acks", "messages", "sessions", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
+
+// Restore order: parents first, so foreign keys always point at rows
+// that already exist. sessions and backups are never restored:
+// sessions are live logins and must survive a restore, and backups
+// is the snapshot store itself, which a restore must never wipe.
+const RESTORE_INSERT_ORDER = ["users", "classes", "access_requests", "students", "courses", "teacher_classes", "parent_links", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "instructions", "instruction_acks", "messages", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
+const RESTORE_DELETE_ORDER = [...RESTORE_INSERT_ORDER].reverse();
+
+function backupSummary(id, createdAt, tables) {
+  const counts = {};
+  for (const t of Object.keys(tables)) counts[t] = (tables[t] || []).length;
+  return { id, createdAt, tables: counts };
+}
+
+async function createSnapshot(env) {
+  const tables = {};
+  for (const t of BACKUP_TABLES) {
+    const rows = await env.DB.prepare("SELECT * FROM " + t).all();
+    let list = rows.results || [];
+    if (t === "users" || t === "access_requests") {
+      list = list.map((r) => {
+        const copy = { ...r };
+        delete copy.password_hash;
+        delete copy.salt;
+        return copy;
+      });
+    }
+    tables[t] = list;
+  }
+  const createdAt = new Date().toISOString();
+  const res = await env.DB.prepare(
+    "INSERT INTO backups (created_at, tables_json) VALUES (?, ?)"
+  ).bind(createdAt, JSON.stringify(tables)).run();
+  const keep = await env.DB.prepare("SELECT id FROM backups ORDER BY id DESC LIMIT 30").all();
+  const keepIds = (keep.results || []).map((r) => r.id);
+  if (keepIds.length) {
+    const placeholders = keepIds.map(() => "?").join(", ");
+    await env.DB.prepare("DELETE FROM backups WHERE id NOT IN (" + placeholders + ")").bind(...keepIds).run();
+  }
+  return backupSummary(res.meta.last_row_id, createdAt, tables);
+}
+
+async function restoreSnapshot(env, snapshot) {
+  const tables = JSON.parse(snapshot.tables_json);
+  // Users and access_requests snapshots carry no password material,
+  // so keep the live hash and salt for each row id. A row that no
+  // longer exists live gets an unusable placeholder and cannot log
+  // in until an admin resets its password.
+  const liveUsers = await env.DB.prepare("SELECT id, password_hash, salt FROM users").all();
+  const liveUserSecrets = new Map((liveUsers.results || []).map((r) => [r.id, r]));
+  const liveRequests = await env.DB.prepare("SELECT id, password_hash, salt FROM access_requests").all();
+  const liveRequestSecrets = new Map((liveRequests.results || []).map((r) => [r.id, r]));
+  // Live sessions must survive the restore, but deleting users cascades
+  // into sessions (D1 enforces foreign keys), so hold the live rows
+  // here and put them back after the restore. Snapshot sessions are
+  // never used: the live logins win.
+  const liveSessions = await env.DB.prepare("SELECT * FROM sessions").all();
+  const liveSessionRows = liveSessions.results || [];
+  for (const t of RESTORE_DELETE_ORDER) {
+    if (tables[t] !== undefined) await env.DB.prepare("DELETE FROM " + t).run();
+  }
+  const restored = {};
+  for (const t of RESTORE_INSERT_ORDER) {
+    const rows = tables[t] || [];
+    for (const row of rows) {
+      const r = { ...row };
+      if (t === "users") {
+        const live = liveUserSecrets.get(r.id);
+        r.password_hash = live ? live.password_hash : "RESTORED-NO-PASSWORD";
+        r.salt = live ? live.salt : "RESTORED-NO-PASSWORD";
+      }
+      if (t === "access_requests") {
+        const live = liveRequestSecrets.get(r.id);
+        r.password_hash = live ? live.password_hash : "RESTORED-NO-PASSWORD";
+        r.salt = live ? live.salt : "RESTORED-NO-PASSWORD";
+      }
+      const cols = Object.keys(r);
+      const placeholders = cols.map(() => "?").join(", ");
+      await env.DB.prepare(
+        "INSERT INTO " + t + " (" + cols.join(", ") + ") VALUES (" + placeholders + ")"
+      ).bind(...cols.map((c) => r[c])).run();
+    }
+    restored[t] = rows.length;
+  }
+  for (const s of liveSessionRows) {
+    const cols = Object.keys(s);
+    const placeholders = cols.map(() => "?").join(", ");
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO sessions (" + cols.join(", ") + ") VALUES (" + placeholders + ")"
+    ).bind(...cols.map((c) => s[c])).run();
+  }
+  return restored;
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(createSnapshot(env));
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, "") || "/";
@@ -443,6 +747,32 @@ export default {
       const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       await env.DB.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").bind(token, user.id, expires).run();
       return json({ token, user: publicUser(user), expires_at: expires });
+    }
+
+    // Admissions sync from the Google Admission Form sheet.
+    // No user login. Auth is the shared secret in X-Sync-Secret.
+    // The secret is set with: wrangler secret put ADMISSIONS_SYNC_SECRET
+    if (method === "POST" && path === "/api/admissions/sync") {
+      const secret = env.ADMISSIONS_SYNC_SECRET;
+      if (!secret) return err("Admissions sync is not configured yet.", 503);
+      const provided = request.headers.get("X-Sync-Secret") || "";
+      if (provided !== secret) return err("Unauthorized.", 401);
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      let rows = null;
+      if (Array.isArray(body.rows)) rows = body.rows;
+      else if (body && typeof body === "object" && (body.studentName || body.contact)) rows = [body];
+      if (!rows) return err("rows is required.", 400);
+      let created = 0, updated = 0, skipped = 0;
+      for (const row of rows) {
+        if (!row || typeof row !== "object") { skipped += 1; continue; }
+        if (!isNonEmptyString(row.studentName) && !isNonEmptyString(row.contact)) { skipped += 1; continue; }
+        const outcome = await upsertAdmission(env, row, "sheet");
+        if (outcome === "created") created += 1;
+        else if (outcome === "updated") updated += 1;
+        else skipped += 1;
+      }
+      return json({ received: rows.length, created, updated, skipped });
     }
 
     // Authenticated routes below.
@@ -2100,7 +2430,7 @@ export default {
     if (method === "GET" && path === "/api/admin/backup") {
       const roleErr = requireRole(user, ["admin"]);
       if (roleErr) return roleErr;
-      const tables = ["users", "access_requests", "classes", "students", "teacher_classes", "parent_links", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "instructions", "instruction_acks", "messages", "sessions", "courses", "syllabus_topics", "teaching_logs", "notes_files"];
+      const tables = ["users", "access_requests", "classes", "students", "teacher_classes", "parent_links", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "instructions", "instruction_acks", "messages", "sessions", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
       const dump = { school: SCHOOL, exported_at: new Date().toISOString() };
       for (const t of tables) {
         const rows = await env.DB.prepare("SELECT * FROM " + t).all();
@@ -2131,7 +2461,7 @@ export default {
       const file = seg[3];
       if (!file.endsWith(".csv")) return err("Register not found.", 404);
       const register = file.slice(0, -4);
-      const allowed = ["users", "students", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "courses", "syllabus_topics", "teaching_logs", "notes_files"];
+      const allowed = ["users", "students", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
       if (!allowed.includes(register)) return err("Register not found.", 404);
       let rows;
       if (register === "users") {
@@ -2144,6 +2474,417 @@ export default {
       const list = rows.results || [];
       if (!list.length) return textResponse("", 200);
       return textResponse(toCsv(list), 200);
+    }
+
+    // ---- Automated daily snapshots (admin only) ----
+    // Stored in the backups table by the daily cron and by a manual run.
+    // A restore replaces table contents from a snapshot. sessions is
+    // never restored, so nobody is logged out by a restore, and the
+    // backups table itself is never wiped by a restore.
+    if (method === "GET" && path === "/api/admin/backups") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const rows = await env.DB.prepare("SELECT id, created_at, tables_json FROM backups ORDER BY id DESC").all();
+      const backups = (rows.results || []).map((r) => {
+        let tables = {};
+        try { tables = JSON.parse(r.tables_json || "{}"); } catch { tables = {}; }
+        return backupSummary(r.id, r.created_at, tables);
+      });
+      return json({ backups });
+    }
+
+    if (method === "POST" && path === "/api/admin/backups/run") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const backup = await createSnapshot(env);
+      return json({ backup }, 201);
+    }
+
+    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "backups" && seg[4] === "restore") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const id = Number(seg[3]);
+      if (!Number.isInteger(id)) return err("Snapshot not found.", 404);
+      const snapshot = await env.DB.prepare("SELECT * FROM backups WHERE id = ?").bind(id).first();
+      if (!snapshot) return err("Snapshot not found.", 404);
+      const restored = await restoreSnapshot(env, snapshot);
+      return json({ ok: true, restored });
+    }
+
+    // ---- Fees: admin settings, report, payments, export ----
+    if (method === "GET" && path === "/api/admin/fees/settings") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const rows = await env.DB.prepare(
+        "SELECT fs.*, c.name AS class_name FROM fee_settings fs JOIN classes c ON c.id = fs.class_id ORDER BY c.name ASC"
+      ).all();
+      return json({ settings: (rows.results || []).map(feeSettingRow) });
+    }
+
+    if (method === "PUT" && path === "/api/admin/fees/settings") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      const classId = Number(body.classId);
+      const amount = body.amount;
+      const periodLabel = body.periodLabel ? String(body.periodLabel).trim() : "Monthly";
+      if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
+      if (!Number.isInteger(amount) || amount <= 0) return err("Amount must be a whole number of rupees greater than 0.", 400);
+      if (!isNonEmptyString(periodLabel)) return err("Period label is required.", 400);
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+      if (!cls) return err("Class not found.", 404);
+      await env.DB.prepare(
+        "INSERT INTO fee_settings (class_id, amount, period_label, updated_by, updated_at) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(class_id) DO UPDATE SET amount = excluded.amount, period_label = excluded.period_label, updated_by = excluded.updated_by, updated_at = datetime('now')"
+      ).bind(classId, amount, periodLabel, user.id).run();
+      const setting = await fetchFeeSetting(env, classId);
+      return json({ setting: feeSettingRow(setting) });
+    }
+
+    if (method === "GET" && path === "/api/admin/fees/report") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const period = url.searchParams.get("period") || currentMonthInPKT();
+      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+      const classIdParam = url.searchParams.get("classId");
+      const classId = classIdParam ? Number(classIdParam) : null;
+      if (classIdParam && (!Number.isInteger(classId) || classId <= 0)) return err("Class not found.", 404);
+      if (classId) {
+        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+        if (!cls) return err("Class not found.", 404);
+      }
+      const studentRows = classId
+        ? await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY c.name ASC, s.name ASC").bind(classId).all()
+        : await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC").all();
+      const rows = await feeRowsForStudents(env, studentRows.results || [], period);
+      const totals = {
+        due: 0, collected: 0, pending: 0, students: rows.length,
+        paidCount: 0, partialCount: 0, unpaidCount: 0,
+      };
+      for (const r of rows) {
+        totals.due += r.due;
+        totals.collected += r.paid;
+        if (r.status === "paid") totals.paidCount += 1;
+        else if (r.status === "partial") totals.partialCount += 1;
+        else totals.unpaidCount += 1;
+      }
+      totals.pending = totals.due - totals.collected;
+      return json({ period, totals, rows });
+    }
+
+    if (method === "POST" && path === "/api/admin/fees/payments") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      const studentId = Number(body.studentId);
+      const period = body.period ? String(body.period).trim() : currentMonthInPKT();
+      const amountPaid = body.amountPaid;
+      const method = body.method ? String(body.method).trim() : "";
+      if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
+      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+      if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
+      if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
+      const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
+      if (!student) return err("Student not found.", 404);
+      const setting = await fetchFeeSetting(env, student.class_id);
+      const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+      const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
+      if (due === null) return err("Fee not set for this class", 400);
+      const status = feeStatusFor(amountPaid, due);
+      const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
+      const note = body.note ? String(body.note).trim() : null;
+      await env.DB.prepare(
+        "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
+      ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
+      const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+      return json({ record: feeRecordRow(record) }, 201);
+    }
+
+    if (method === "PUT" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "records") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const recordId = Number(seg[4]);
+      if (!Number.isInteger(recordId)) return err("Fee record not found.", 404);
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      const record = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
+      if (!record) return err("Fee record not found.", 404);
+      const amountPaid = body.amountPaid === undefined ? Number(record.amount_paid) : body.amountPaid;
+      if (!Number.isInteger(amountPaid) || amountPaid < 0) return err("Amount paid must be a whole number of rupees, 0 or more.", 400);
+      const method = body.method === undefined ? record.method : (body.method ? String(body.method).trim() : null);
+      if (method !== null && !["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
+      const receiptNo = body.receiptNo === undefined ? record.receipt_no : (body.receiptNo ? String(body.receiptNo).trim() : null);
+      const note = body.note === undefined ? record.note : (body.note ? String(body.note).trim() : null);
+      const status = feeStatusFor(amountPaid, Number(record.amount_due));
+      await env.DB.prepare(
+        "UPDATE fee_records SET amount_paid = ?, status = ?, paid_at = CASE WHEN ? > 0 THEN COALESCE(paid_at, datetime('now')) ELSE NULL END, method = ?, receipt_no = ?, note = ?, recorded_by = ?, updated_at = datetime('now') WHERE id = ?"
+      ).bind(amountPaid, status, amountPaid, method, receiptNo, note, user.id, recordId).run();
+      const updated = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
+      return json({ record: feeRecordRow(updated) });
+    }
+
+    if (method === "DELETE" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "records") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const recordId = Number(seg[4]);
+      if (!Number.isInteger(recordId)) return err("Fee record not found.", 404);
+      const record = await env.DB.prepare("SELECT id FROM fee_records WHERE id = ?").bind(recordId).first();
+      if (!record) return err("Fee record not found.", 404);
+      await env.DB.prepare("DELETE FROM fee_records WHERE id = ?").bind(recordId).run();
+      return json({ ok: true });
+    }
+
+    if (method === "GET" && path === "/api/admin/fees/export") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const period = url.searchParams.get("period") || currentMonthInPKT();
+      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+      const studentRows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC"
+      ).all();
+      const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
+      const csvRows = feeRows.map((r) => ({
+        student: r.studentName,
+        class: r.className,
+        period: r.period,
+        due: r.due,
+        paid: r.paid,
+        status: r.status,
+        method: r.method || "",
+        receipt_no: r.receiptNo || "",
+        paid_at: r.paidAt || "",
+      }));
+      const header = "student,class,period,due,paid,status,method,receipt_no,paid_at\n";
+      return textResponse(csvRows.length ? toCsv(csvRows) : header, 200);
+    }
+
+    // ---- Fees: teacher view (own classes only) ----
+    if (method === "GET" && path === "/api/teacher/fees") {
+      const roleErr = requireRole(user, ["teacher"]);
+      if (roleErr) return roleErr;
+      const period = url.searchParams.get("period") || currentMonthInPKT();
+      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+      const classIds = await teacherClassIds(env, user.id);
+      const classes = [];
+      for (const classId of classIds) {
+        const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+        if (!cls) continue;
+        const studentRows = await env.DB.prepare(
+          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY s.name ASC"
+        ).bind(classId).all();
+        const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
+        const totals = { due: 0, collected: 0, pending: 0, students: feeRows.length };
+        for (const r of feeRows) { totals.due += r.due; totals.collected += r.paid; }
+        totals.pending = totals.due - totals.collected;
+        classes.push({
+          classId: cls.id, class_id: cls.id,
+          className: cls.name, class_name: cls.name,
+          totals,
+          students: feeRows.map((r) => ({
+            studentId: r.studentId, student_id: r.studentId,
+            name: r.studentName,
+            due: r.due, paid: r.paid, status: r.status, feeSet: r.feeSet,
+          })),
+        });
+      }
+      return json({ period, classes });
+    }
+
+    // ---- Fees: teacher records a payment (own classes only) ----
+    // Same payment logic as the admin endpoint, plus the student must belong
+    // to one of the calling teacher's own classes. Teachers do not get
+    // edit or delete of fee records, that stays admin only.
+    if (method === "POST" && path === "/api/teacher/fees/payments") {
+      const roleErr = requireRole(user, ["teacher"]);
+      if (roleErr) return roleErr;
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      const studentId = Number(body.studentId);
+      const period = body.period ? String(body.period).trim() : currentMonthInPKT();
+      const amountPaid = body.amountPaid;
+      const method = body.method ? String(body.method).trim() : "";
+      if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
+      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+      if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
+      if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
+      const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
+      if (!student) return err("Student not found.", 404);
+      const own = await env.DB.prepare(
+        "SELECT 1 AS ok FROM teacher_classes tc JOIN students s ON s.class_id = tc.class_id WHERE tc.teacher_id = ? AND s.id = ?"
+      ).bind(user.id, studentId).first();
+      if (!own) return err("You can only record fees for students in your own classes.", 403);
+      const setting = await fetchFeeSetting(env, student.class_id);
+      const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+      const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
+      if (due === null) return err("Fee not set for this class", 400);
+      const status = feeStatusFor(amountPaid, due);
+      const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
+      const note = body.note ? String(body.note).trim() : null;
+      await env.DB.prepare(
+        "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
+      ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
+      const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+      return json({ record: feeRecordRow(record) }, 201);
+    }
+
+    // ---- Fees: parent view (own children only) ----
+    if (method === "GET" && path === "/api/parent/fees") {
+      const roleErr = requireRole(user, ["parent"]);
+      if (roleErr) return roleErr;
+      const period = currentMonthInPKT();
+      const studentIds = await parentStudentIds(env, user.id);
+      const children = [];
+      for (const studentId of studentIds) {
+        const student = await env.DB.prepare(
+          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
+        ).bind(studentId).first();
+        if (!student) continue;
+        const current = (await feeRowsForStudents(env, [student], period))[0];
+        const historyRows = await env.DB.prepare(
+          "SELECT * FROM fee_records WHERE student_id = ? ORDER BY period_key DESC, id DESC"
+        ).bind(studentId).all();
+        children.push({
+          studentId: student.id, student_id: student.id,
+          name: student.name,
+          className: student.class_name, class_name: student.class_name,
+          period,
+          due: current.due,
+          paid: current.paid,
+          status: current.status,
+          feeSet: current.feeSet,
+          history: (historyRows.results || []).map((r) => ({
+            period: r.period_key, period_key: r.period_key,
+            due: r.amount_due, paid: r.amount_paid,
+            status: r.status,
+            paidAt: r.paid_at || null, paid_at: r.paid_at || null,
+            method: r.method || null,
+            receiptNo: r.receipt_no || null, receipt_no: r.receipt_no || null,
+          })),
+        });
+      }
+      return json({ children });
+    }
+
+    // ---- Admissions: admin list, add as student, dismiss, CSV import ----
+    if (method === "GET" && path === "/api/admin/admissions") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const status = url.searchParams.get("status") || "";
+      const q = (url.searchParams.get("q") || "").trim();
+      const conditions = [];
+      const binds = [];
+      if (["pending", "added", "dismissed"].includes(status)) {
+        conditions.push("status = ?");
+        binds.push(status);
+      }
+      if (q) {
+        conditions.push("(student_name LIKE ? OR father_name LIKE ? OR contact LIKE ?)");
+        binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%");
+      }
+      const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
+      const rows = await env.DB.prepare(
+        "SELECT * FROM admissions" + where + " ORDER BY received_at DESC, id DESC"
+      ).bind(...binds).all();
+      return json({ admissions: (rows.results || []).map(admissionRow) });
+    }
+
+    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "admissions" && seg[4] === "add-student") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const admissionId = Number(seg[3]);
+      if (!Number.isInteger(admissionId)) return err("Admission not found.", 404);
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      const classId = Number(body.classId);
+      if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
+      const admission = await env.DB.prepare("SELECT * FROM admissions WHERE id = ?").bind(admissionId).first();
+      if (!admission) return err("Admission not found.", 404);
+      if (admission.status !== "pending") return err("This admission has already been decided.", 400);
+      const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+      if (!cls) return err("Class not found.", 404);
+      const studentName = (admission.student_name || "").trim() || "Unnamed";
+      const res = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)").bind(studentName, classId).run();
+      const student = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
+      ).bind(res.meta.last_row_id).first();
+      let parentLinked = false;
+      let parentName = null;
+      const contactDigits = normalizePhone(admission.contact);
+      if (contactDigits) {
+        const parents = await env.DB.prepare("SELECT * FROM users WHERE role = 'parent'").all();
+        for (const p of parents.results || []) {
+          if (normalizePhone(p.phone) === contactDigits) {
+            await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)").bind(p.id, student.id).run();
+            parentLinked = true;
+            parentName = p.name;
+            break;
+          }
+        }
+      }
+      await env.DB.prepare(
+        "UPDATE admissions SET status = 'added', decided_by = ?, decided_at = datetime('now') WHERE id = ?"
+      ).bind(user.id, admissionId).run();
+      return json({
+        student: { id: student.id, name: student.name, classId: student.class_id, class_id: student.class_id, className: student.class_name, class_name: student.class_name },
+        parentLinked,
+        parentName,
+      }, 201);
+    }
+
+    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "admissions" && seg[4] === "dismiss") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const admissionId = Number(seg[3]);
+      if (!Number.isInteger(admissionId)) return err("Admission not found.", 404);
+      const admission = await env.DB.prepare("SELECT * FROM admissions WHERE id = ?").bind(admissionId).first();
+      if (!admission) return err("Admission not found.", 404);
+      if (admission.status !== "pending") return err("This admission has already been decided.", 400);
+      await env.DB.prepare(
+        "UPDATE admissions SET status = 'dismissed', decided_by = ?, decided_at = datetime('now') WHERE id = ?"
+      ).bind(user.id, admissionId).run();
+      return json({ ok: true });
+    }
+
+    if (method === "POST" && path === "/api/admin/admissions/import") {
+      const roleErr = requireRole(user, ["admin"]);
+      if (roleErr) return roleErr;
+      const rawText = await request.text();
+      let csvText = rawText;
+      const contentType = request.headers.get("Content-Type") || "";
+      if (contentType.includes("application/json")) {
+        try {
+          const parsed = JSON.parse(rawText);
+          csvText = parsed.csv || "";
+        } catch {
+          return err("Invalid JSON.", 400);
+        }
+      }
+      if (!csvText || !String(csvText).trim()) return err("CSV text is required.", 400);
+      const parsedRows = parseCsvText(csvText);
+      if (parsedRows.length < 2) return err("CSV must have a header row and at least one data row.", 400);
+      const headerIdx = csvHeaderIndex(parsedRows[0]);
+      if (headerIdx.studentName === undefined) return err("CSV header is missing: Student Name.", 400);
+      let created = 0, updated = 0, skipped = 0;
+      let received = 0;
+      for (const dataRow of parsedRows.slice(1)) {
+        const cell = (key) => (dataRow[headerIdx[key]] || "").trim();
+        const row = {
+          studentName: cell("studentName"),
+          fatherName: cell("fatherName"),
+          dob: cell("dob"),
+          contact: cell("contact"),
+          className: cell("className"),
+          previousSchool: cell("previousSchool"),
+        };
+        received += 1;
+        if (!row.studentName && !row.contact) { skipped += 1; continue; }
+        const outcome = await upsertAdmission(env, row, "csv");
+        if (outcome === "created") created += 1;
+        else if (outcome === "updated") updated += 1;
+        else skipped += 1;
+      }
+      return json({ received, created, updated, skipped });
     }
 
     // ---- Parent view ----

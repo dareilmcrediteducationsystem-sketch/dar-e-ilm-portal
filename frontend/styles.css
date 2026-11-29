@@ -15,6 +15,11 @@
   --red: #a61e1e;
   --amber: #8a5a00;
   --radius: 12px;
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
 }
 * { box-sizing: border-box; }
 html { font-size: 16px; }
@@ -28,6 +33,7 @@ body {
 }
 [dir="rtl"] body { font-family: "Noto Nastaliq Urdu", system-ui, sans-serif; }
 a { color: var(--navy-3); }
+img, svg { max-width: 100%; height: auto; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 .hidden { display: none !important; }
 
@@ -99,7 +105,7 @@ textarea { min-height: 84px; resize: vertical; }
 
 /* Tabs and chips */
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
-.tab { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 8px 14px; font-size: 1rem; cursor: pointer; min-height: 40px; }
+.tab { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 8px 14px; font-size: 1rem; cursor: pointer; min-height: 44px; }
 .tab.active { background: var(--navy); color: #fff; }
 .tab .badge { margin-left: 4px; }
 .chips { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; border-bottom: 2px solid var(--gold); }
@@ -108,8 +114,9 @@ textarea { min-height: 84px; resize: vertical; }
 
 /* Tables and lists */
 table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
-.table-wrap { overflow-x: auto; margin: 12px 0; }
-th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin: 12px 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.table-wrap table { margin: 0; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; }
 th { background: var(--navy); color: #fff; }
 tr:nth-child(even) td { background: #f8f6ee; }
 .list-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
@@ -156,8 +163,8 @@ tr:nth-child(even) td { background: #f8f6ee; }
 }
 
 /* v5 polish: search, overdue homework, report card print */
-.search-box { margin: 12px 0 4px; min-height: 44px; }
-.badge-overdue { background: var(--red); }
+.search-box { display: block; width: 100%; max-width: 100%; padding: 11px 12px; margin: 12px 0 4px; min-height: 44px; font-size: 1rem; line-height: 1.4; border: 1px solid #9aa5b5; border-radius: 8px; background: #fff; color: var(--text); }
+.search-box:focus { outline: 3px solid var(--gold-light); border-color: var(--navy); }
 .homework-overdue { border-left: 4px solid var(--red); background: #fdf3f2; }
 .report-card-print { border-top: 4px solid var(--gold); padding-top: 8px; }
 @media print {
@@ -188,9 +195,64 @@ tr:nth-child(even) td { background: #f8f6ee; }
   .tabs { overflow-x: auto; flex-wrap: nowrap; }
   .tab { flex: 0 0 auto; }
   .field-row { flex-wrap: wrap; }
-  .btn-small { min-height: 40px; }
+  .btn-small { min-height: 44px; }
+  .attendance-btns .btn { min-height: 44px; padding: 8px 12px; }
   .list-row { flex-direction: column; }
   .list-row .actions { width: 100%; }
   .actions .btn { flex: 1 1 auto; }
-  table { font-size: 0.95rem; }
+  table { font-size: 1rem; }
+  .fee-cards { grid-template-columns: 1fr 1fr; }
+  .fee-total-card { padding: 14px; }
 }
+
+/* v6: Fees and Admissions screens. Navy and gold, same tokens as the rest of the portal. */
+
+/* Horizontal overflow guard: clip never creates a scroll container, so sticky tabs keep working. */
+body { overflow-x: clip; }
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+
+/* Fee totals row: responsive cards, 2 across on phones, more as space allows. */
+.fee-cards { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: var(--space-3) 0; }
+.fee-total-card { background: var(--navy); color: #fff; border: 1px solid var(--navy); border-bottom: 4px solid var(--gold); border-radius: var(--radius); padding: var(--space-3); box-shadow: 0 1px 4px rgba(11,37,69,.08); overflow-wrap: break-word; }
+.fee-total-card strong { display: block; font-size: 1.9rem; line-height: 1.1; color: var(--gold-light); font-weight: 800; }
+.fee-total-card span { display: block; margin-top: 4px; color: #dbe4f0; font-size: 1rem; }
+.fee-total-card.gold { background: var(--gold); border-color: var(--gold-dark); color: var(--navy); }
+.fee-total-card.gold strong { color: var(--navy); }
+.fee-total-card.gold span { color: var(--navy); }
+
+/* Fee and admissions tables: navy header with gold rule, zebra rows, 16px text on every screen.
+   Always render inside .table-wrap so wide tables scroll instead of cutting text. */
+.fee-table, .adm-table { width: 100%; border-collapse: collapse; font-size: 1rem; background: #fff; }
+.adm-table th, .fee-table th { background: var(--navy); color: #fff; padding: 10px 8px; border-bottom: 3px solid var(--gold); text-align: left; vertical-align: top; }
+.fee-table td, .adm-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.adm-table tbody tr:nth-child(even) td, .fee-table tbody tr:nth-child(even) td { background: #f8f6ee; }
+.fee-table td.amount, .adm-table td.amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Payment status badges: standalone, usable without the base .badge class. */
+.badge-paid, .badge-partial, .badge-unpaid, .badge-overdue, .badge-pending { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 0.88rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.badge-paid { background: var(--green); color: #fff; }
+.badge-partial { background: var(--amber); color: #fff; }
+.badge-unpaid { background: var(--red); color: #fff; }
+.badge-overdue { background: #7a1a14; color: #fff; border: 1px solid #5f0f0f; }
+.badge-pending { background: #e8eef5; color: var(--navy-2); border: 1px solid #b9c7d8; }
+
+/* Loading skeletons: pulsing placeholder blocks and lines in 3 sizes (sm, base, lg). */
+.skeleton { border-radius: var(--radius); background: #e8e6de; animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.skeleton-line { display: block; height: 16px; width: 100%; border-radius: 999px; background: #ddd9c9; margin: 10px 0; animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.skeleton-line--sm { height: 12px; width: 55%; }
+.skeleton-line--lg { height: 22px; width: 85%; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .skeleton-line { animation: none; } }
+
+/* Empty state: centred muted message with generous padding. */
+.empty-state { text-align: center; color: var(--muted); padding: var(--space-5) var(--space-3); margin: var(--space-3) 0; background: #fff; border: 1px dashed var(--border); border-radius: var(--radius); font-size: 1rem; }
+.empty-state strong { display: block; color: var(--navy); font-size: 1.1rem; margin-bottom: 4px; }
+
+/* Fee and payment forms: same card treatment as the rest of the portal. */
+.fee-form { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: var(--space-3) 0; box-shadow: 0 1px 4px rgba(11,37,69,.08); overflow-wrap: break-word; }
+.fee-form h3 { color: var(--navy); margin-top: 0; }
+.fee-form .field-row { margin-top: 4px; }
+
+/* Sticky tab bar for admin and teacher dashboards. .tabs already carries this
+   behaviour from v4; .tabs-sticky is the explicit class the JS can add to any tab bar. */
+.tabs-sticky { position: sticky; top: 0; z-index: 30; background: var(--bg); padding: 10px 0; border-bottom: 2px solid var(--gold); }

@@ -11,3 +11,6 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "FILES"
 bucket_name = "dar-e-ilm-portal-files"
+
+[triggers]
+crons = ["0 21 * * *"]

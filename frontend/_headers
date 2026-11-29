@@ -1,0 +1,22 @@
+# Dar-e-Ilm Portal cache rules (Cloudflare Pages _headers).
+# app.js, styles.css, config.js and index.html change on every deploy and their
+# filenames never change, so they must never get a long cache.
+# Only the version-stable favicons get a longer cache.
+
+/index.html
+  Cache-Control: no-cache
+
+/app.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/styles.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/config.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
+
+/favicon.png
+  Cache-Control: public, max-age=86400

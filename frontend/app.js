@@ -150,7 +150,110 @@
       setupCreated: "Admin account created. Please log in now.",
       requestDecisionApprovedTeacher: "Teacher approved.",
       requestDecisionApprovedParent: "Parent approved and linked to the child.",
-      requestDecisionRejected: "Request rejected."
+      requestDecisionRejected: "Request rejected.",
+      fees: "Fees",
+      admissions: "Admissions",
+      feePerClass: "Monthly fee per class",
+      feeSetHint: "Set the fee once per class. The amount is shown to teachers and parents. No fee is shown until you set it here.",
+      feeAmount: "Fee amount (PKR)",
+      feePeriodLabel: "Period label",
+      feePeriodLabelHint: "For example, Monthly",
+      feeSave: "Save fee",
+      feeSaved: "Fee saved.",
+      feeNotSet: "Fee not set",
+      feeNotSetHint: "The admin has not set a fee for this class yet.",
+      feeCurrent: "Current fees",
+      feeNoSettings: "No fee is set for any class yet.",
+      recordPayment: "Record a payment",
+      feeStudent: "Student",
+      feeSelectStudent: "Select a student",
+      feeSelectClass: "Select a class",
+      feePeriod: "Month",
+      feeAmountPaid: "Amount paid (PKR)",
+      feeMethod: "Payment method",
+      feeMethodCash: "Cash",
+      feeMethodBank: "Bank",
+      feeMethodOnline: "Online",
+      feeMethodOther: "Other",
+      feeReceiptNo: "Receipt number",
+      feeNote: "Note",
+      feeSavePayment: "Save payment",
+      feePaymentSaved: "Payment recorded.",
+      feeMarkPaidFull: "Mark paid in full",
+      feeTeacherPayHint: "Record a payment for a student in your own classes. The fee list updates right away.",
+      feeReport: "Fee report",
+      feeDue: "Due",
+      feeCollected: "Collected",
+      feePending: "Pending",
+      feePaid: "Paid",
+      feePartial: "Partial",
+      feeUnpaid: "Unpaid",
+      feeOverdue: "Overdue",
+      feeSearch: "Search fee records",
+      feeNoRows: "No fee records for this month yet.",
+      feeEditPayment: "Edit payment",
+      feeDeletePayment: "Delete payment",
+      feeDeleteConfirm: "Delete this payment record? This cannot be undone.",
+      feePaymentDeleted: "Payment deleted.",
+      feePaymentUpdated: "Payment updated.",
+      feeExport: "Export fees CSV",
+      feeExported: "Fees CSV downloaded.",
+      feePickClassFirst: "Pick a class first.",
+      feePickStudentFirst: "Pick a student first.",
+      feeEnterAmount: "Enter a fee amount greater than zero.",
+      feeAllClasses: "All classes",
+      feeStatus: "Status",
+      feePaidAmount: "Paid amount",
+      feePaidAt: "Paid on",
+      feeCancel: "Cancel",
+      feeHistory: "Payment history",
+      feeNoHistory: "No payment history yet.",
+      feeNoFeeInfo: "No fee information yet.",
+      feeClassTotals: "Fee totals by class",
+      feeThisMonth: "This month",
+      skeletonLoading: "Loading, please wait.",
+      admTitle: "Admissions",
+      admHint: "New admission form entries arrive here automatically once the Apps Script is installed in the school Google account. Until then, import the sheet as CSV below.",
+      admStudent: "Student",
+      admFather: "Father",
+      admDob: "Date of birth",
+      admContact: "Contact",
+      admPreviousSchool: "Previous school",
+      admSource: "Source",
+      admStatus: "Status",
+      admReceived: "Received",
+      admPending: "Pending",
+      admAdded: "Added",
+      admDismissed: "Dismissed",
+      admAddAsStudent: "Add as student",
+      admDismiss: "Dismiss",
+      admDismissConfirm: "Dismiss this admission? The application will be marked dismissed.",
+      admDismissedMsg: "Admission dismissed.",
+      admAddedParent: "Student added and parent linked.",
+      admAddedNoParent: "Student added. No parent was linked.",
+      admNoRows: "No admission applications yet.",
+      admSearch: "Search admissions",
+      admAllStatuses: "All statuses",
+      admImport: "Import CSV",
+      admImportHint: "Choose the admissions CSV file from the Google Sheet. The file is read in your browser and sent to the portal.",
+      admImportDone: "Import done.",
+      admCreated: "created",
+      admUpdated: "updated",
+      admSkipped: "skipped",
+      admChooseFile: "Choose a CSV file first.",
+      admPickClass: "Pick a class for the new student.",
+      autoBackupTitle: "Automatic daily backup",
+      autoBackupHint: "The portal saves a full copy of all records every day automatically at 2:00 AM PKT and keeps the last 30 days.",
+      autoBackupNow: "Back up now",
+      autoBackupNowDone: "Backup saved:",
+      autoBackupLatest: "Latest snapshot",
+      autoBackupNone: "No automatic backup yet.",
+      autoBackupNoneSub: "The first automatic backup runs at 2:00 AM PKT tonight, or press Back up now to save one right away.",
+      autoBackupList: "Saved snapshots",
+      autoBackupRecords: "records",
+      autoBackupRestore: "Restore",
+      autoBackupRestoreConfirm: "Restore this snapshot? All current data will be replaced by the snapshot. This cannot be undone.",
+      autoBackupRestored: "Snapshot restored."
     },
     ur: {
       schoolName: "دارالعلم کریڈٹ ایجوکیشن سسٹم",
@@ -275,7 +378,110 @@
       setupCreated: "ایڈمن اکاؤنٹ بن گیا ہے۔ براہ کرم اب لاگ ان کریں۔",
       requestDecisionApprovedTeacher: "استاد کی منظوری دے دی گئی۔",
       requestDecisionApprovedParent: "والدین کی منظوری دے دی گئی اور بچے سے منسلک کر دیا گیا۔",
-      requestDecisionRejected: "درخواست مسترد کر دی گئی۔"
+      requestDecisionRejected: "درخواست مسترد کر دی گئی۔",
+      fees: "فیس",
+      admissions: "داخلے",
+      feePerClass: "ہر کلاس کی ماہانہ فیس",
+      feeSetHint: "ہر کلاس کی فیس ایک بار مقرر کریں۔ رقم اساتذہ اور والدین کو دکھائی جائے گی۔ جب تک آپ یہاں فیس مقرر نہ کریں، کوئی فیس نہیں دکھائی جائے گی۔",
+      feeAmount: "فیس کی رقم (روپے)",
+      feePeriodLabel: "مدت کا لیبل",
+      feePeriodLabelHint: "مثال کے طور پر، ماہانہ",
+      feeSave: "فیس محفوظ کریں",
+      feeSaved: "فیس محفوظ ہو گئی۔",
+      feeNotSet: "فیس مقرر نہیں ہوئی",
+      feeNotSetHint: "ایڈمن نے ابھی اس کلاس کی فیس مقرر نہیں کی ہے۔",
+      feeCurrent: "موجودہ فیس",
+      feeNoSettings: "ابھی کسی کلاس کی فیس مقرر نہیں ہوئی ہے۔",
+      recordPayment: "ادائیگی درج کریں",
+      feeStudent: "طالب علم",
+      feeSelectStudent: "طالب علم منتخب کریں",
+      feeSelectClass: "کلاس منتخب کریں",
+      feePeriod: "مہینہ",
+      feeAmountPaid: "ادا شدہ رقم (روپے)",
+      feeMethod: "ادائیگی کا طریقہ",
+      feeMethodCash: "نقد",
+      feeMethodBank: "بینک",
+      feeMethodOnline: "آن لائن",
+      feeMethodOther: "دیگر",
+      feeReceiptNo: "رسید نمبر",
+      feeNote: "نوٹ",
+      feeSavePayment: "ادائیگی محفوظ کریں",
+      feePaymentSaved: "ادائیگی درج ہو گئی۔",
+      feeMarkPaidFull: "مکمل ادا شدہ نشان زد کریں",
+      feeTeacherPayHint: "اپنی کلاسوں کے کسی طالب علم کی ادائیگی درج کریں۔ فیس کی فہرست فورا اپ ڈیٹ ہو جائے گی۔",
+      feeReport: "فیس رپورٹ",
+      feeDue: "واجب الادا",
+      feeCollected: "وصول شدہ",
+      feePending: "باقی",
+      feePaid: "ادا شدہ",
+      feePartial: "جزوی",
+      feeUnpaid: "غیر ادا شدہ",
+      feeOverdue: "تاخیر شدہ",
+      feeSearch: "فیس ریکارڈ تلاش کریں",
+      feeNoRows: "اس مہینے کے لیے ابھی کوئی فیس ریکارڈ نہیں ہے۔",
+      feeEditPayment: "ادائیگی میں ترمیم کریں",
+      feeDeletePayment: "ادائیگی حذف کریں",
+      feeDeleteConfirm: "کیا یہ ادائیگی کا ریکارڈ حذف کر دیا جائے؟ یہ واپس نہیں ہوگا۔",
+      feePaymentDeleted: "ادائیگی حذف ہو گئی۔",
+      feePaymentUpdated: "ادائیگی اپ ڈیٹ ہو گئی۔",
+      feeExport: "فیس CSV ڈاؤن لوڈ کریں",
+      feeExported: "فیس CSV ڈاؤن لوڈ ہو گئی۔",
+      feePickClassFirst: "پہلے کلاس منتخب کریں۔",
+      feePickStudentFirst: "پہلے طالب علم منتخب کریں۔",
+      feeEnterAmount: "صفر سے زیادہ فیس کی رقم درج کریں۔",
+      feeAllClasses: "تمام کلاسیں",
+      feeStatus: "حالت",
+      feePaidAmount: "ادا شدہ رقم",
+      feePaidAt: "ادائیگی کی تاریخ",
+      feeCancel: "منسوخ کریں",
+      feeHistory: "ادائیگی کی تاریخ",
+      feeNoHistory: "ابھی کوئی ادائیگی کی تاریخ نہیں ہے۔",
+      feeNoFeeInfo: "ابھی فیس کی کوئی معلومات نہیں ہے۔",
+      feeClassTotals: "کلاس کے حساب سے فیس کا حساب",
+      feeThisMonth: "اس مہینے",
+      skeletonLoading: "لوڈ ہو رہا ہے، براہ کرم انتظار کریں۔",
+      admTitle: "داخلے",
+      admHint: "اسکول کے گوگل اکاؤنٹ میں ایپس اسکرپٹ انسٹال ہونے کے بعد نئے داخلہ فارم کی درخواستیں یہاں خود بخود آ جائیں گی۔ اس وقت تک شیٹ کو نیچے CSV کے طور پر درآمد کریں۔",
+      admStudent: "طالب علم",
+      admFather: "والد",
+      admDob: "تاریخ پیدائش",
+      admContact: "رابطہ",
+      admPreviousSchool: "پچھلا اسکول",
+      admSource: "ذریعہ",
+      admStatus: "حالت",
+      admReceived: "موصول ہوا",
+      admPending: "زیر التواء",
+      admAdded: "شامل کر دیا گیا",
+      admDismissed: "مسترد",
+      admAddAsStudent: "طالب علم کے طور پر شامل کریں",
+      admDismiss: "مسترد کریں",
+      admDismissConfirm: "کیا یہ داخلہ مسترد کر دیا جائے؟ درخواست مسترد نشان زد ہو جائے گی۔",
+      admDismissedMsg: "داخلہ مسترد کر دیا گیا۔",
+      admAddedParent: "طالب علم شامل کر دیا گیا اور والدین منسلک کر دیے گئے۔",
+      admAddedNoParent: "طالب علم شامل کر دیا گیا۔ کوئی والدین منسلک نہیں ہوئے۔",
+      admNoRows: "ابھی کوئی داخلہ درخواست نہیں ہے۔",
+      admSearch: "داخلے تلاش کریں",
+      admAllStatuses: "تمام حالتیں",
+      admImport: "CSV درآمد کریں",
+      admImportHint: "گوگل شیٹ سے داخلوں کی CSV فائل منتخب کریں۔ فائل آپ کے براؤزر میں پڑھی جاتی ہے اور پورٹل کو بھیجی جاتی ہے۔",
+      admImportDone: "درآمد مکمل ہو گئی۔",
+      admCreated: "بنائے گئے",
+      admUpdated: "اپ ڈیٹ ہوئے",
+      admSkipped: "چھوڑے گئے",
+      admChooseFile: "پہلے CSV فائل منتخب کریں۔",
+      admPickClass: "نئے طالب علم کے لیے کلاس منتخب کریں۔",
+      autoBackupTitle: "خودکار روزانہ بیک اپ",
+      autoBackupHint: "پورٹل ہر روز خود بخود صبح 2 بجے (PKT) تمام ریکارڈ کی مکمل کاپی محفوظ کرتا ہے اور پچھلے 30 دن کی کاپیاں رکھتا ہے۔",
+      autoBackupNow: "ابھی بیک اپ بنائیں",
+      autoBackupNowDone: "بیک اپ محفوظ ہو گیا:",
+      autoBackupLatest: "تازہ ترین کاپی",
+      autoBackupNone: "ابھی کوئی خودکار بیک اپ نہیں ہے۔",
+      autoBackupNoneSub: "پہلا خودکار بیک اپ آج رات 2 بجے (PKT) بنے گا، یا ابھی کاپی بنانے کے لیے 'ابھی بیک اپ بنائیں' دبائیں۔",
+      autoBackupList: "محفوظ کاپیاں",
+      autoBackupRecords: "ریکارڈ",
+      autoBackupRestore: "بحال کریں",
+      autoBackupRestoreConfirm: "کیا یہ کاپی بحال کر دی جائے؟ موجودہ تمام ڈیٹا اس کاپی سے بدل دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔",
+      autoBackupRestored: "کاپی بحال کر دی گئی۔"
     }
   };
   var lang = localStorage.getItem(LANG_KEY) || "en";
@@ -394,7 +600,38 @@
   function fieldSuccess(container, msg) {
     if (container) container.innerHTML = '<div class="success">' + esc(msg) + "</div>";
   }
-  function loadingHtml(msg) { return '<div class="loading">' + esc(msg || "Loading, please wait.") + "</div>"; }
+  function loadingHtml(msg) {
+    return '<div class="skeleton" role="status" aria-label="' + esc(msg || t("skeletonLoading")) + '">' +
+      '<div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div>' +
+      '<span class="muted">' + esc(msg || t("skeletonLoading")) + "</span></div>";
+  }
+  /* Money is integer PKR. Never invent a fee amount: callers show the
+     fee not set state instead of a number when feeSet is false. */
+  function formatRs(n) {
+    var v = Number(n);
+    if (isNaN(v)) return "Rs 0";
+    return "Rs " + v.toLocaleString("en-US");
+  }
+  function feeStatusBadge(status) {
+    var s = String(status || "unpaid").toLowerCase();
+    if (s === "paid") return '<span class="badge-paid">' + esc(t("feePaid")) + "</span>";
+    if (s === "partial") return '<span class="badge-partial">' + esc(t("feePartial")) + "</span>";
+    return '<span class="badge-unpaid">' + esc(t("feeUnpaid")) + "</span>";
+  }
+  function feeMethodLabel(method) {
+    var m = String(method || "").toLowerCase();
+    if (m === "cash") return t("feeMethodCash");
+    if (m === "bank") return t("feeMethodBank");
+    if (m === "online") return t("feeMethodOnline");
+    if (m === "other") return t("feeMethodOther");
+    return method || "";
+  }
+  function admStatusBadge(status) {
+    var s = String(status || "pending").toLowerCase();
+    if (s === "added") return '<span class="badge-paid">' + esc(t("admAdded")) + "</span>";
+    if (s === "dismissed") return '<span class="badge-unpaid">' + esc(t("admDismissed")) + "</span>";
+    return '<span class="badge-pending">' + esc(t("admPending")) + "</span>";
+  }
   function classOptions(selectedId, classes) {
     var opts = '<option value="">Select a class</option>';
     (classes || []).forEach(function (c) {
@@ -679,7 +916,7 @@
       '<p><button type="button" class="btn btn-outline btn-small" id="changePwLink">Change my password</button></p></div>';
   }
   function tabsHtml(base, tabs, active) {
-    return '<div class="tabs" role="tablist">' + tabs.map(function (tb) {
+    return '<div class="tabs tabs-sticky" role="tablist">' + tabs.map(function (tb) {
       return '<button type="button" class="tab' + (tb.id === active ? " active" : "") + '" data-tab="' + tb.id + '">' + esc(tb.label) + (tb.badge ? ' <span class="badge">' + esc(tb.badge) + "</span>" : "") + "</button>";
     }).join("") + "</div>";
   }
@@ -859,6 +1096,8 @@
         { id: "users", label: "Users" },
         { id: "classes", label: "Classes" },
         { id: "students", label: "Students" },
+        { id: "fees", label: t("fees") },
+        { id: "admissions", label: t("admissions") },
         { id: "courses", label: t("courses") },
         { id: "preview", label: t("teacherPreview") },
         { id: "staff", label: "Staff attendance" },
@@ -897,6 +1136,8 @@
       else if (tab === "users") await adminUsers(body);
       else if (tab === "classes") await adminClasses(body);
       else if (tab === "students") await adminStudents(body);
+      else if (tab === "fees") await adminFees(body);
+      else if (tab === "admissions") await adminAdmissions(body);
       else if (tab === "courses") await adminCourses(body);
       else if (tab === "preview") await adminTeacherPreview(body);
       else if (tab === "staff") await adminStaff(body);
@@ -904,7 +1145,7 @@
       else if (tab === "timetable") await adminTimetable(body);
       else if (tab === "notices") await adminNotices(body);
       else if (tab === "messages") await adminMessages(body);
-      else if (tab === "backup") adminBackup(body);
+      else if (tab === "backup") await adminBackup(body);
       else await adminOverview(body);
     } catch (e) {
       body.innerHTML = '<div class="error">' + esc(e.message) + "</div>";
@@ -1440,6 +1681,275 @@
     } catch (e) { box.innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
   }
 
+  /* ADMIN, Fees: fee per class, record payments, monthly report, CSV export. */
+  async function adminFees(body) {
+    var period = monthStr();
+    var classesData = await api("/api/classes");
+    var classes = classesData.classes || [];
+    var studentsData = await api("/api/students");
+    var allStudents = studentsData.students || [];
+    var settingsData = await api("/api/admin/fees/settings").catch(function () { return { settings: [] }; });
+    var settings = settingsData.settings || [];
+    var currentRows = [];
+    body.innerHTML =
+      '<div class="card"><h3>' + esc(t("feePerClass")) + '</h3><p class="hint">' + esc(t("feeSetHint")) + '</p><div id="feeSetMsg"></div>' +
+      '<form id="feeSetForm" class="fee-form"><label for="feeSetClass">' + esc(t("classLabel")) + '</label><select id="feeSetClass">' + classOptions(null, classes) + "</select>" +
+      '<label for="feeSetAmount">' + esc(t("feeAmount")) + '</label><input id="feeSetAmount" type="number" min="1" step="1" required>' +
+      '<label for="feeSetPeriodLabel">' + esc(t("feePeriodLabel")) + '</label><input id="feeSetPeriodLabel" placeholder="' + esc(t("feePeriodLabelHint")) + '">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("feeSave")) + '</button></p></form>' +
+      '<h3>' + esc(t("feeCurrent")) + '</h3><div id="feeSettingsList">' + feeSettingsHtml(settings) + "</div></div>" +
+      '<div class="card"><h3>' + esc(t("recordPayment")) + '</h3><div id="feePayMsg"></div>' +
+      '<form id="feePayForm" class="fee-form"><label for="feePayClass">' + esc(t("classLabel")) + '</label><select id="feePayClass">' + classOptions(null, classes) + "</select>" +
+      '<label for="feePayStudent">' + esc(t("feeStudent")) + '</label><select id="feePayStudent"><option value="">' + esc(t("feeSelectStudent")) + "</option></select>" +
+      '<label for="feePayPeriod">' + esc(t("feePeriod")) + '</label><input id="feePayPeriod" type="month" value="' + esc(period) + '" required>' +
+      '<label for="feePayAmount">' + esc(t("feeAmountPaid")) + '</label><input id="feePayAmount" type="number" min="1" step="1" required>' +
+      '<label for="feePayMethod">' + esc(t("feeMethod")) + '</label><select id="feePayMethod"><option value="cash">' + esc(t("feeMethodCash")) + '</option><option value="bank">' + esc(t("feeMethodBank")) + '</option><option value="online">' + esc(t("feeMethodOnline")) + '</option><option value="other">' + esc(t("feeMethodOther")) + "</option></select>" +
+      '<label for="feePayReceipt">' + esc(t("feeReceiptNo")) + '</label><input id="feePayReceipt">' +
+      '<label for="feePayNote">' + esc(t("feeNote")) + '</label><input id="feePayNote">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("feeSavePayment")) + '</button></p></form></div>' +
+      '<div class="card hidden" id="feeEditBox"><h3>' + esc(t("feeEditPayment")) + '</h3><div id="feeEditMsg"></div>' +
+      '<form id="feeEditForm" class="fee-form"><input type="hidden" id="feeEditId">' +
+      '<label for="feeEditAmount">' + esc(t("feeAmountPaid")) + '</label><input id="feeEditAmount" type="number" min="0" step="1">' +
+      '<label for="feeEditMethod">' + esc(t("feeMethod")) + '</label><select id="feeEditMethod"><option value="cash">' + esc(t("feeMethodCash")) + '</option><option value="bank">' + esc(t("feeMethodBank")) + '</option><option value="online">' + esc(t("feeMethodOnline")) + '</option><option value="other">' + esc(t("feeMethodOther")) + "</option></select>" +
+      '<label for="feeEditReceipt">' + esc(t("feeReceiptNo")) + '</label><input id="feeEditReceipt">' +
+      '<label for="feeEditNote">' + esc(t("feeNote")) + '</label><input id="feeEditNote">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("saveChanges")) + '</button> <button class="btn btn-outline" type="button" id="feeEditCancel">' + esc(t("feeCancel")) + "</button></p></form></div>" +
+      '<div class="card"><h3>' + esc(t("feeReport")) + '</h3><div id="feeReportMsg"></div>' +
+      '<div class="field-row"><div><label for="feeReportClass">' + esc(t("classLabel")) + '</label><select id="feeReportClass"><option value="">' + esc(t("feeAllClasses")) + "</option>" + (classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select></div>" +
+      '<div><label for="feeReportPeriod">' + esc(t("feePeriod")) + '</label><input id="feeReportPeriod" type="month" value="' + esc(period) + '"></div></div>' +
+      searchBoxHtml("feeSearchInput", "feeSearch") +
+      '<p><button class="btn btn-outline" type="button" id="feeExportBtn">' + esc(t("feeExport")) + "</button></p>" +
+      '<div id="feeReportBox">' + loadingHtml() + "</div></div>";
+    function feeSettingsHtml(list) {
+      if (!list.length) return '<p class="empty-state">' + esc(t("feeNoSettings")) + "</p>";
+      return list.map(function (s) {
+        return '<div class="list-row"><div><strong>' + esc(s.className || "") + "</strong><br><span class='muted'>" + formatRs(s.amount) + (s.periodLabel ? " | " + esc(s.periodLabel) : "") + "</span></div></div>";
+      }).join("");
+    }
+    function feeRecordId(row) { return row.id || row.recordId || row.paymentId || row.feeRecordId || null; }
+    function feeReportHtml(data) {
+      var totals = data.totals || {};
+      var rows = data.rows || [];
+      currentRows = rows;
+      var head = '<div class="fee-cards">' +
+        '<div class="fee-total-card"><strong>' + formatRs(totals.due || 0) + "</strong><span>" + esc(t("feeDue")) + "</span></div>" +
+        '<div class="fee-total-card"><strong>' + formatRs(totals.collected || 0) + "</strong><span>" + esc(t("feeCollected")) + "</span></div>" +
+        '<div class="fee-total-card"><strong>' + formatRs(totals.pending || 0) + "</strong><span>" + esc(t("feePending")) + "</span></div>" +
+        '<div class="fee-total-card"><strong>' + (totals.students || 0) + "</strong><span>" + esc(t("totalStudents")) + "</span></div></div>" +
+        "<p class='muted'>" + esc(t("feePaid")) + " " + (totals.paidCount || 0) + " | " + esc(t("feePartial")) + " " + (totals.partialCount || 0) + " | " + esc(t("feeUnpaid")) + " " + (totals.unpaidCount || 0) + "</p>";
+      if (!rows.length) return head + '<p class="empty-state">' + esc(t("feeNoRows")) + "</p>";
+      return head + '<div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feeStudent")) + '</th><th>' + esc(t("classLabel")) + '</th><th>' + esc(t("feeDue")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeStatus")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th></th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var overdue = String(r.status || "").toLowerCase() === "unpaid" && r.period && r.period < monthStr();
+          var rid = feeRecordId(r);
+          var actions = rid
+            ? '<button class="btn btn-small" data-edit-fee="' + rid + '">' + esc(t("feeEditPayment")) + '</button> ' +
+              '<button class="btn btn-danger btn-small" data-del-fee="' + rid + '">' + esc(t("feeDeletePayment")) + "</button>"
+            : "";
+          return "<tr><td>" + esc(r.studentName || "") + "</td><td>" + esc(r.className || "") + "</td><td>" + (r.feeSet === false ? esc(t("feeNotSet")) : formatRs(r.due || 0)) + "</td><td>" + formatRs(r.paid || 0) + "</td><td>" + feeStatusBadge(r.status) + (overdue ? ' <span class="badge-overdue">' + esc(t("feeOverdue")) + "</span>" : "") + "</td><td>" + esc(feeMethodLabel(r.method)) + "</td><td>" + esc(r.receiptNo || r.receipt_no || "") + "</td><td>" + (r.paidAt ? fmtDateTime(r.paidAt) : "") + "</td><td>" + actions + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }
+    async function loadReport() {
+      var box = $("#feeReportBox");
+      if (!box) return;
+      box.innerHTML = loadingHtml();
+      var p = $("#feeReportPeriod").value || period;
+      var c = $("#feeReportClass").value;
+      try {
+        var data = await api("/api/admin/fees/report?period=" + encodeURIComponent(p) + (c ? "&classId=" + encodeURIComponent(c) : ""));
+        box.innerHTML = feeReportHtml(data);
+        bindReportButtons(box);
+        applyFeeSearch();
+      } catch (e) { box.innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
+    }
+    function applyFeeSearch() {
+      var input = $("#feeSearchInput");
+      var box = $("#feeReportBox");
+      if (!input || !box) return;
+      var q = input.value.trim().toLowerCase();
+      box.querySelectorAll("tbody tr").forEach(function (row) {
+        row.style.display = !q || row.textContent.toLowerCase().indexOf(q) !== -1 ? "" : "none";
+      });
+    }
+    function bindReportButtons(box) {
+      box.querySelectorAll("[data-edit-fee]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-edit-fee");
+          var row = currentRows.find(function (r) { return String(feeRecordId(r)) === String(id); });
+          if (!row) return;
+          $("#feeEditId").value = id;
+          $("#feeEditAmount").value = row.paid || 0;
+          $("#feeEditMethod").value = String(row.method || "cash").toLowerCase();
+          $("#feeEditReceipt").value = row.receiptNo || row.receipt_no || "";
+          $("#feeEditNote").value = row.note || "";
+          $("#feeEditBox").classList.remove("hidden");
+          $("#feeEditBox").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+      box.querySelectorAll("[data-del-fee]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!confirmAction(t("feeDeleteConfirm"))) return;
+          try { await api("/api/admin/fees/records/" + btn.getAttribute("data-del-fee"), { method: "DELETE" }); toast(t("feePaymentDeleted")); loadReport(); }
+          catch (e) { fieldError($("#feeReportMsg"), e); }
+        });
+      });
+    }
+    $("#feeSetClass").addEventListener("change", function (e) {
+      var found = settings.find(function (s) { return String(s.classId) === String(e.target.value); });
+      if (found) { $("#feeSetAmount").value = found.amount; $("#feeSetPeriodLabel").value = found.periodLabel || ""; }
+    });
+    $("#feeSetForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var classId = $("#feeSetClass").value;
+      if (!classId) { fieldError($("#feeSetMsg"), new Error(t("feePickClassFirst"))); return; }
+      var amount = Number($("#feeSetAmount").value);
+      if (!amount || amount <= 0) { fieldError($("#feeSetMsg"), new Error(t("feeEnterAmount"))); return; }
+      try {
+        await api("/api/admin/fees/settings", { method: "PUT", body: { classId: Number(classId), amount: amount, periodLabel: $("#feeSetPeriodLabel").value.trim() || undefined } });
+        toast(t("feeSaved"));
+        var d = await api("/api/admin/fees/settings").catch(function () { return { settings: [] }; });
+        settings = d.settings || [];
+        $("#feeSettingsList").innerHTML = feeSettingsHtml(settings);
+        loadReport();
+      } catch (err) { fieldError($("#feeSetMsg"), err); }
+    });
+    $("#feePayClass").addEventListener("change", function (e) {
+      var classId = e.target.value;
+      var list = classId ? allStudents.filter(function (s) { return String(s.class_id) === String(classId); }) : [];
+      $("#feePayStudent").innerHTML = '<option value="">' + esc(t("feeSelectStudent")) + "</option>" + list.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("");
+    });
+    $("#feePayForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var studentId = $("#feePayStudent").value;
+      if (!studentId) { fieldError($("#feePayMsg"), new Error(t("feePickStudentFirst"))); return; }
+      var amount = Number($("#feePayAmount").value);
+      if (!amount || amount <= 0) { fieldError($("#feePayMsg"), new Error(t("feeEnterAmount"))); return; }
+      try {
+        await api("/api/admin/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: $("#feePayPeriod").value || monthStr(), amountPaid: amount, method: $("#feePayMethod").value, receiptNo: $("#feePayReceipt").value.trim() || undefined, note: $("#feePayNote").value.trim() || undefined } });
+        toast(t("feePaymentSaved"));
+        e.target.reset();
+        $("#feePayPeriod").value = $("#feeReportPeriod").value || monthStr();
+        loadReport();
+      } catch (err) { fieldError($("#feePayMsg"), err); }
+    });
+    $("#feeEditCancel").addEventListener("click", function () { $("#feeEditBox").classList.add("hidden"); });
+    $("#feeEditForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var id = $("#feeEditId").value;
+      try {
+        await api("/api/admin/fees/records/" + id, { method: "PUT", body: { amountPaid: Number($("#feeEditAmount").value), method: $("#feeEditMethod").value, receiptNo: $("#feeEditReceipt").value.trim() || undefined, note: $("#feeEditNote").value.trim() || undefined } });
+        toast(t("feePaymentUpdated"));
+        $("#feeEditBox").classList.add("hidden");
+        loadReport();
+      } catch (err) { fieldError($("#feeEditMsg"), err); }
+    });
+    $("#feeReportClass").addEventListener("change", loadReport);
+    $("#feeReportPeriod").addEventListener("change", loadReport);
+    $("#feeSearchInput").addEventListener("input", applyFeeSearch);
+    $("#feeExportBtn").addEventListener("click", async function () {
+      var p = $("#feeReportPeriod").value || monthStr();
+      try { await apiCsv("/api/admin/fees/export?period=" + encodeURIComponent(p), "dar-e-ilm-fees-" + p + ".csv"); toast(t("feeExported")); }
+      catch (e) { fieldError($("#feeReportMsg"), e); }
+    });
+    loadReport();
+  }
+
+  /* ADMIN, Admissions: applications from the Google Form, add as student or dismiss, CSV import. */
+  async function adminAdmissions(body) {
+    var classesData = await api("/api/classes");
+    var classes = classesData.classes || [];
+    var data = await api("/api/admin/admissions");
+    var list = data.admissions || [];
+    function totalsLine(rows) {
+      var p = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "pending"; }).length;
+      var ad = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "added"; }).length;
+      var d = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "dismissed"; }).length;
+      return "<p class='muted'>" + esc(t("admPending")) + " " + p + " | " + esc(t("admAdded")) + " " + ad + " | " + esc(t("admDismissed")) + " " + d + "</p>";
+    }
+    function admTableHtml(rows) {
+      if (!rows.length) return '<p class="empty-state">' + esc(t("admNoRows")) + "</p>";
+      return '<div class="table-wrap"><table class="adm-table"><thead><tr><th>' + esc(t("admStudent")) + '</th><th>' + esc(t("admFather")) + '</th><th>' + esc(t("admDob")) + '</th><th>' + esc(t("admContact")) + '</th><th>' + esc(t("classLabel")) + '</th><th>' + esc(t("admPreviousSchool")) + '</th><th>' + esc(t("admSource")) + '</th><th>' + esc(t("admStatus")) + '</th><th>' + esc(t("admReceived")) + '</th><th></th></tr></thead><tbody>' +
+        rows.map(function (a) {
+          var pending = String(a.status || "").toLowerCase() === "pending";
+          var actions = pending
+            ? '<select data-adm-class="' + a.id + '" aria-label="' + esc(t("classLabel")) + '">' + classOptions(null, classes) + "</select> " +
+              '<button class="btn btn-gold btn-small" data-add-student="' + a.id + '">' + esc(t("admAddAsStudent")) + "</button> " +
+              '<button class="btn btn-danger btn-small" data-dismiss-adm="' + a.id + '">' + esc(t("admDismiss")) + "</button>"
+            : "";
+          return "<tr><td>" + esc(a.studentName || "") + "</td><td>" + esc(a.fatherName || "") + "</td><td>" + fmtDate(a.dob || "") + "</td><td>" + '<span class="nowrap">' + esc(a.contact || "") + "</span></td><td>" + esc(a.className || "") + "</td><td>" + esc(a.previousSchool || "") + "</td><td>" + esc(a.source || "") + "</td><td>" + admStatusBadge(a.status) + "</td><td>" + fmtDateTime(a.receivedAt || a.received_at || "") + "</td><td>" + actions + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }
+    body.innerHTML =
+      '<div class="card"><h3>' + esc(t("admTitle")) + '</h3><p class="hint">' + esc(t("admHint")) + '</p><div id="admMsg"></div>' +
+      '<div id="admTotals">' + totalsLine(list) + "</div>" +
+      '<div class="field-row"><div><label for="admStatusFilter">' + esc(t("admStatus")) + '</label><select id="admStatusFilter"><option value="">' + esc(t("admAllStatuses")) + '</option><option value="pending">' + esc(t("admPending")) + '</option><option value="added">' + esc(t("admAdded")) + '</option><option value="dismissed">' + esc(t("admDismissed")) + "</option></select></div></div>" +
+      searchBoxHtml("admSearchInput", "admSearch") +
+      '<div id="admTableBox">' + admTableHtml(list) + "</div></div>" +
+      '<div class="card"><h3>' + esc(t("admImport")) + '</h3><p class="hint">' + esc(t("admImportHint")) + '</p><div id="admImportMsg"></div>' +
+      '<form id="admImportForm"><label for="admCsvFile">' + esc(t("chooseFile")) + '</label><input id="admCsvFile" type="file" accept=".csv,text/csv" required>' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("admImport")) + "</button></p></form></div>";
+    function applyAdmSearch() {
+      var input = $("#admSearchInput");
+      var box = $("#admTableBox");
+      if (!input || !box) return;
+      var q = input.value.trim().toLowerCase();
+      box.querySelectorAll("tbody tr").forEach(function (row) {
+        row.style.display = !q || row.textContent.toLowerCase().indexOf(q) !== -1 ? "" : "none";
+      });
+    }
+    function bindAdmButtons() {
+      body.querySelectorAll("[data-add-student]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var id = btn.getAttribute("data-add-student");
+          var sel = body.querySelector('select[data-adm-class="' + id + '"]');
+          var classId = sel ? sel.value : "";
+          if (!classId) { fieldError($("#admMsg"), new Error(t("admPickClass"))); return; }
+          try {
+            var res = await api("/api/admin/admissions/" + id + "/add-student", { method: "POST", body: { classId: Number(classId) } });
+            toast(res && res.parentLinked ? t("admAddedParent") + (res.parentName ? " " + res.parentName : "") : t("admAddedNoParent"));
+            renderAdmin("admissions");
+          } catch (e) { fieldError($("#admMsg"), e); }
+        });
+      });
+      body.querySelectorAll("[data-dismiss-adm]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!confirmAction(t("admDismissConfirm"))) return;
+          try { await api("/api/admin/admissions/" + btn.getAttribute("data-dismiss-adm") + "/dismiss", { method: "POST" }); toast(t("admDismissedMsg")); renderAdmin("admissions"); }
+          catch (e) { fieldError($("#admMsg"), e); }
+        });
+      });
+    }
+    bindAdmButtons();
+    $("#admSearchInput").addEventListener("input", applyAdmSearch);
+    $("#admStatusFilter").addEventListener("change", async function (e) {
+      var box = $("#admTableBox");
+      box.innerHTML = loadingHtml();
+      try {
+        var d = await api("/api/admin/admissions" + (e.target.value ? "?status=" + encodeURIComponent(e.target.value) : ""));
+        list = d.admissions || [];
+        $("#admTotals").innerHTML = totalsLine(list);
+        box.innerHTML = admTableHtml(list);
+        bindAdmButtons();
+        applyAdmSearch();
+      } catch (err) { box.innerHTML = '<div class="error">' + esc(err.message) + "</div>"; }
+    });
+    $("#admImportForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var file = $("#admCsvFile").files[0];
+      if (!file) { fieldError($("#admImportMsg"), new Error(t("admChooseFile"))); return; }
+      var reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          var res = await api("/api/admin/admissions/import", { method: "POST", body: { csv: String(reader.result || "") } });
+          toast(t("admImportDone") + " " + (res.created || 0) + " " + t("admCreated") + ", " + (res.updated || 0) + " " + t("admUpdated") + ", " + (res.skipped || 0) + " " + t("admSkipped") + ".");
+          renderAdmin("admissions");
+        } catch (err) { fieldError($("#admImportMsg"), err); }
+      };
+      reader.onerror = function () { fieldError($("#admImportMsg"), new Error(t("admChooseFile"))); };
+      reader.readAsText(file);
+    });
+  }
+
   /* ADMIN, Courses: create a course, list it with syllabus topics in order,
      add or delete topics, edit or reassign, delete the course. Admin only. */
   async function adminCourses(body) {
@@ -1606,14 +2116,74 @@
     });
   }
 
-  function adminBackup(body) {
-    body.innerHTML = '<div class="card"><h3>Records backup</h3>' +
+  /* Records backup: automatic daily snapshots first, then the existing
+     manual full download and per-register CSV downloads. The snapshot
+     list is fetched first so the manual section still renders even if
+     the automatic list fails to load. */
+  async function adminBackup(body) {
+    var auto = null;
+    var autoError = null;
+    try { auto = await api("/api/admin/backups"); } catch (e) { autoError = e; }
+    var backups = (auto && auto.backups) || [];
+    var latest = backups.length ? backups[0] : null;
+    /* Compact per-snapshot summary: total rows plus the 3 biggest tables. */
+    function snapshotSummary(b) {
+      var tables = b.tables || {};
+      var total = 0;
+      var entries = Object.keys(tables).map(function (name) {
+        var n = Number(tables[name]) || 0;
+        total += n;
+        return { name: name, count: n };
+      });
+      entries.sort(function (a, c) { return c.count - a.count; });
+      var top = entries.slice(0, 3).map(function (e2) { return e2.name + " " + e2.count.toLocaleString(); }).join(", ");
+      return { total: total, top: top };
+    }
+    var rowsHtml;
+    if (autoError) {
+      rowsHtml = "";
+    } else if (!backups.length) {
+      rowsHtml = '<div class="empty-state"><strong>' + esc(t("autoBackupNone")) + "</strong>" + esc(t("autoBackupNoneSub")) + "</div>";
+    } else {
+      rowsHtml = "<h3>" + esc(t("autoBackupList")) + "</h3>" + backups.map(function (b) {
+        var s = snapshotSummary(b);
+        return '<div class="list-row"><div><strong>' + esc(fmtDateTime(b.createdAt || b.created_at)) + "</strong><br>" +
+          '<span class="muted">' + s.total.toLocaleString() + " " + esc(t("autoBackupRecords")) + (s.top ? ": " + esc(s.top) : "") + "</span></div>" +
+          '<div class="actions"><button class="btn btn-danger btn-small" type="button" data-restore="' + esc(b.id) + '">' + esc(t("autoBackupRestore")) + "</button></div></div>";
+      }).join("");
+    }
+    body.innerHTML = '<div class="card"><h3>' + esc(t("autoBackupTitle")) + "</h3>" +
+      "<p>" + esc(t("autoBackupHint")) + '</p><div id="autoBackupMsg"></div>' +
+      '<p><button class="btn btn-gold" type="button" id="backupNowBtn">' + esc(t("autoBackupNow")) + "</button></p>" +
+      (latest ? "<p><strong>" + esc(t("autoBackupLatest")) + ":</strong> " + '<span class="nowrap">' + esc(fmtDateTime(latest.createdAt || latest.created_at)) + "</span></p>" : "") +
+      rowsHtml + "</div>" +
+      '<div class="card"><h3>Records backup</h3>' +
       '<p>Download the full backup of everything, or a spreadsheet (CSV) per register. Records are never lost if the backup is saved regularly. Passwords are excluded from the backup.</p>' +
       '<div id="backupMsg"></div>' +
       '<p><button class="btn btn-gold" type="button" id="fullBackupBtn">Download full backup (JSON)</button></p>' +
       '<h3>Spreadsheet per register (CSV)</h3><div class="actions">' +
       BACKUP_REGISTERS.map(function (r) { return '<button class="btn btn-outline btn-small" data-csv="' + r + '">' + esc(r) + ".csv</button>"; }).join("") +
       "</div></div>";
+    if (autoError) fieldError($("#autoBackupMsg"), autoError);
+    $("#backupNowBtn").addEventListener("click", async function () {
+      try {
+        var result = await api("/api/admin/backups/run", { method: "POST" });
+        var snap = (result && result.backup) || {};
+        toast(t("autoBackupNowDone") + " " + fmtDateTime(snap.createdAt || snap.created_at));
+        renderAdmin("backup");
+      } catch (e) { fieldError($("#autoBackupMsg"), e); }
+    });
+    body.querySelectorAll("[data-restore]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        if (!confirmAction(t("autoBackupRestoreConfirm"))) return;
+        var id = btn.getAttribute("data-restore");
+        try {
+          await api("/api/admin/backups/" + id + "/restore", { method: "POST" });
+          toast(t("autoBackupRestored"));
+          renderAdmin("backup");
+        } catch (e) { fieldError($("#autoBackupMsg"), e); }
+      });
+    });
     $("#fullBackupBtn").addEventListener("click", async function () {
       try { var data = await api("/api/admin/backup"); downloadJson(data, "dar-e-ilm-full-backup-" + todayStr() + ".json"); toast("Full backup downloaded."); }
       catch (e) { fieldError($("#backupMsg"), e); }
@@ -1679,6 +2249,7 @@
       return [
         { id: "myday", label: "My Day" },
         { id: "attendance", label: "Attendance" },
+        { id: "fees", label: t("fees") },
         { id: "homework", label: "Homework" },
         { id: "exams", label: "Exams and marks" },
         { id: "diary", label: "Diary" },
@@ -1710,6 +2281,7 @@
     try {
       if (tab === "myday") await teacherMyDay(body);
       else if (tab === "attendance") await teacherAttendance(body);
+      else if (tab === "fees") await teacherFees(body);
       else if (tab === "homework") await teacherHomework(body);
       else if (tab === "exams") await teacherExams(body);
       else if (tab === "diary") await teacherDiary(body);
@@ -1823,6 +2395,126 @@
         : "<p>No attendance in this month yet.</p>";
     });
     if (myClasses.length === 1) { $("#attClass").value = String(myClasses[0].id); loadStudents().catch(function () {}); }
+  }
+
+  /* TEACHER, Fees: who paid in my classes, per month, plus record payments
+     for my own classes. Every payment re-fetches and re-renders at once,
+     so the paid/unpaid state and the totals change right away. */
+  async function teacherFees(body) {
+    var period = monthStr();
+    var teacherFeeClasses = [];
+    body.innerHTML = '<div class="card"><h3>' + esc(t("fees")) + '</h3><p class="hint">' + esc(t("feeSetHint")) + '</p><div id="teacherFeeMsg"></div>' +
+      '<label for="teacherFeePeriod">' + esc(t("feePeriod")) + '</label><input id="teacherFeePeriod" type="month" value="' + esc(period) + '">' +
+      '<div id="teacherFeeBox">' + loadingHtml() + "</div></div>" +
+      '<div class="card"><h3>' + esc(t("recordPayment")) + '</h3><p class="hint">' + esc(t("feeTeacherPayHint")) + '</p><div id="teacherFeePayMsg"></div>' +
+      '<form id="teacherFeePayForm" class="fee-form"><label for="teacherFeePayClass">' + esc(t("classLabel")) + '</label><select id="teacherFeePayClass"><option value="">' + esc(t("feeSelectClass")) + "</option></select>" +
+      '<label for="teacherFeePayStudent">' + esc(t("feeStudent")) + '</label><select id="teacherFeePayStudent"><option value="">' + esc(t("feeSelectStudent")) + "</option></select>" +
+      '<label for="teacherFeePayPeriod">' + esc(t("feePeriod")) + '</label><input id="teacherFeePayPeriod" type="month" value="' + esc(period) + '" required>' +
+      '<label for="teacherFeePayAmount">' + esc(t("feeAmountPaid")) + '</label><input id="teacherFeePayAmount" type="number" min="1" step="1" required>' +
+      '<label for="teacherFeePayMethod">' + esc(t("feeMethod")) + '</label><select id="teacherFeePayMethod"><option value="cash">' + esc(t("feeMethodCash")) + '</option><option value="bank">' + esc(t("feeMethodBank")) + '</option><option value="online">' + esc(t("feeMethodOnline")) + '</option><option value="other">' + esc(t("feeMethodOther")) + "</option></select>" +
+      '<label for="teacherFeePayReceipt">' + esc(t("feeReceiptNo")) + '</label><input id="teacherFeePayReceipt">' +
+      '<label for="teacherFeePayNote">' + esc(t("feeNote")) + '</label><input id="teacherFeePayNote">' +
+      '<p><button class="btn btn-gold" type="submit">' + esc(t("feeSavePayment")) + "</button></p></form></div>";
+    function currentPeriod() {
+      var input = $("#teacherFeePeriod");
+      return (input && input.value) || monthStr();
+    }
+    function fillTeacherPayClasses() {
+      var sel = $("#teacherFeePayClass");
+      if (!sel) return;
+      var keep = sel.value;
+      sel.innerHTML = '<option value="">' + esc(t("feeSelectClass")) + "</option>" + teacherFeeClasses.map(function (c) {
+        return '<option value="' + (c.classId || c.class_id) + '">' + esc(c.className || c.class_name || "") + "</option>";
+      }).join("");
+      if (keep) sel.value = keep;
+    }
+    function fillTeacherPayStudents() {
+      var classSel = $("#teacherFeePayClass");
+      var stuSel = $("#teacherFeePayStudent");
+      if (!classSel || !stuSel) return;
+      var keep = stuSel.value;
+      var cls = teacherFeeClasses.find(function (c) { return String(c.classId || c.class_id) === String(classSel.value); });
+      var list = cls ? (cls.students || []) : [];
+      stuSel.innerHTML = '<option value="">' + esc(t("feeSelectStudent")) + "</option>" + list.map(function (s) {
+        return '<option value="' + (s.studentId || s.student_id) + '">' + esc(s.name || "") + "</option>";
+      }).join("");
+      if (keep) stuSel.value = keep;
+    }
+    async function loadTeacherFees(p) {
+      var box = $("#teacherFeeBox");
+      if (!box) return;
+      box.innerHTML = loadingHtml();
+      try {
+        var data = await api("/api/teacher/fees?period=" + encodeURIComponent(p));
+        var classes = data.classes || [];
+        teacherFeeClasses = classes;
+        fillTeacherPayClasses();
+        fillTeacherPayStudents();
+        if (!classes.length) { box.innerHTML = '<p class="empty-state">' + esc(t("feeNoFeeInfo")) + "</p>"; return; }
+        box.innerHTML = classes.map(function (c) {
+          var totals = c.totals || {};
+          var students = c.students || [];
+          var feeSetAny = students.some(function (s) { return s.feeSet !== false; });
+          var head = '<div class="card"><h3>' + esc(c.className || "") + '</h3>';
+          if (!feeSetAny && students.length && students.every(function (s) { return s.feeSet === false; })) {
+            return head + '<p class="empty-state">' + esc(t("feeNotSet")) + ". " + esc(t("feeNotSetHint")) + "</p></div>";
+          }
+          var totalsHtml = '<div class="fee-cards">' +
+            '<div class="fee-total-card"><strong>' + formatRs(totals.due || 0) + "</strong><span>" + esc(t("feeDue")) + "</span></div>" +
+            '<div class="fee-total-card"><strong>' + formatRs(totals.collected || 0) + "</strong><span>" + esc(t("feeCollected")) + "</span></div>" +
+            '<div class="fee-total-card"><strong>' + formatRs(totals.pending || 0) + "</strong><span>" + esc(t("feePending")) + "</span></div>" +
+            '<div class="fee-total-card"><strong>' + (totals.students || students.length || 0) + "</strong><span>" + esc(t("totalStudents")) + "</span></div></div>";
+          if (!students.length) return head + totalsHtml + '<p class="empty-state">' + esc(t("noStudentsYet")) + "</p></div>";
+          return head + totalsHtml + '<div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feeStudent")) + '</th><th>' + esc(t("feeDue")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeStatus")) + '</th><th></th></tr></thead><tbody>' +
+            students.map(function (s) {
+              var remaining = s.feeSet === false ? 0 : Math.max(0, (Number(s.due) || 0) - (Number(s.paid) || 0));
+              var status = String(s.status || "").toLowerCase();
+              var markBtn = (remaining > 0 && (status === "unpaid" || status === "partial"))
+                ? '<button class="btn btn-gold btn-small" type="button" data-mark-paid-full="' + (s.studentId || s.student_id) + '" data-amount="' + remaining + '">' + esc(t("feeMarkPaidFull")) + " (" + formatRs(remaining) + ")</button>"
+                : "";
+              return "<tr><td>" + esc(s.name || "") + "</td><td>" + (s.feeSet === false ? esc(t("feeNotSet")) : formatRs(s.due || 0)) + "</td><td>" + formatRs(s.paid || 0) + "</td><td>" + feeStatusBadge(s.status) + "</td><td>" + markBtn + "</td></tr>";
+            }).join("") + "</tbody></table></div></div>";
+        }).join("");
+        bindMarkPaidButtons(box, p);
+      } catch (e) { box.innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
+    }
+    function bindMarkPaidButtons(box, p) {
+      box.querySelectorAll("[data-mark-paid-full]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var remaining = Number(btn.getAttribute("data-amount") || 0);
+          var studentId = btn.getAttribute("data-mark-paid-full");
+          if (!studentId || !remaining || remaining <= 0) return;
+          btn.disabled = true;
+          try {
+            await api("/api/teacher/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: p, amountPaid: remaining, method: "cash" } });
+            toast(t("feePaymentSaved"));
+            loadTeacherFees(currentPeriod());
+          } catch (e) { fieldError($("#teacherFeeMsg"), e); btn.disabled = false; }
+        });
+      });
+    }
+    $("#teacherFeePayClass").addEventListener("change", fillTeacherPayStudents);
+    $("#teacherFeePayForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var studentId = $("#teacherFeePayStudent").value;
+      if (!studentId) { fieldError($("#teacherFeePayMsg"), new Error(t("feePickStudentFirst"))); return; }
+      var amount = Number($("#teacherFeePayAmount").value);
+      if (!amount || amount <= 0) { fieldError($("#teacherFeePayMsg"), new Error(t("feeEnterAmount"))); return; }
+      try {
+        await api("/api/teacher/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: $("#teacherFeePayPeriod").value || monthStr(), amountPaid: amount, method: $("#teacherFeePayMethod").value, receiptNo: $("#teacherFeePayReceipt").value.trim() || undefined, note: $("#teacherFeePayNote").value.trim() || undefined } });
+        toast(t("feePaymentSaved"));
+        e.target.reset();
+        $("#teacherFeePayPeriod").value = currentPeriod();
+        loadTeacherFees(currentPeriod());
+      } catch (err) { fieldError($("#teacherFeePayMsg"), err); }
+    });
+    $("#teacherFeePeriod").addEventListener("change", function (e) {
+      var p = e.target.value || monthStr();
+      var payPeriod = $("#teacherFeePayPeriod");
+      if (payPeriod) payPeriod.value = p;
+      loadTeacherFees(p);
+    });
+    loadTeacherFees(period);
   }
 
   async function teacherHomework(body) {
@@ -2130,6 +2822,21 @@
     });
   }
 
+  /* Parent fees card: current month status per child plus payment history. */
+  function parentFeesCardHtml(list, month) {
+    if (!list || !list.length) return '<div class="card" id="fees"><h3>' + esc(t("fees")) + '</h3><p class="empty-state">' + esc(t("feeNoFeeInfo")) + "</p></div>";
+    return '<div class="card" id="fees"><h3>' + esc(t("fees")) + " (" + esc(month) + ")</h3>" + list.map(function (c) {
+      var history = c.history || [];
+      var head = "<p><strong>" + esc(c.name || "") + "</strong> " + esc(c.className || "") + "<br>" +
+        (c.feeSet === false ? esc(t("feeNotSet")) + ". " + esc(t("feeNotSetHint")) : esc(t("feeDue")) + " " + formatRs(c.due || 0) + " | " + esc(t("feePaidAmount")) + " " + formatRs(c.paid || 0) + " " + feeStatusBadge(c.status)) + "</p>";
+      var hist = history.length
+        ? '<h4>' + esc(t("feeHistory")) + '</h4><div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feePeriod")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th>' + esc(t("feeStatus")) + '</th></tr></thead><tbody>' +
+          history.map(function (h) { return "<tr><td>" + esc(h.period || "") + "</td><td>" + formatRs(h.paid || 0) + "</td><td>" + esc(feeMethodLabel(h.method)) + "</td><td>" + esc(h.receiptNo || h.receipt_no || "") + "</td><td>" + (h.paidAt ? fmtDateTime(h.paidAt) : "") + "</td><td>" + feeStatusBadge(h.status) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+        : '<p class="empty-state">' + esc(t("feeNoHistory")) + "</p>";
+      return head + hist;
+    }).join("") + "</div>";
+  }
+
   /* PARENT DASHBOARD, one screen, sticky quick jump chips. This is the child portal. */
   async function renderParent(month) {
     viewEl.innerHTML = dashHead("Parent dashboard", "This is your child portal. You only ever see your own linked child.") +
@@ -2141,6 +2848,9 @@
       var overview = data.overview || data;
       var children = overview.children || data.children || [];
       var notices = overview.notices || data.notices || [];
+      var feeData = await api("/api/parent/fees").catch(function () { return { children: [] }; });
+      var feeChildren = feeData.children || [];
+      var feeCard = parentFeesCardHtml(feeChildren, month);
       if (!children.length) {
         body.innerHTML = '<div class="card"><h3>No child linked yet</h3><p>Your account is approved, but no child is linked to it yet. Please contact the school office, phone <span class="nowrap">0346-7969310</span>, and the admin will link your child.</p></div>';
         return;
@@ -2154,9 +2864,10 @@
       var counts = child.attendanceCounts || {};
       body.innerHTML =
         '<div class="chips" role="navigation" aria-label="Quick jump">' +
-        '<button type="button" data-jump="attendance">Attendance</button><button type="button" data-jump="homework">Homework</button><button type="button" data-jump="report">Report Card</button><button type="button" data-jump="diary">Diary</button><button type="button" data-jump="notices">Notices</button><button type="button" data-jump="timings">Timings</button><button type="button" data-jump="messages">Messages</button></div>' +
+        '<button type="button" data-jump="fees">' + esc(t("fees")) + '</button><button type="button" data-jump="attendance">Attendance</button><button type="button" data-jump="homework">Homework</button><button type="button" data-jump="report">Report Card</button><button type="button" data-jump="diary">Diary</button><button type="button" data-jump="notices">Notices</button><button type="button" data-jump="timings">Timings</button><button type="button" data-jump="messages">Messages</button></div>' +
         '<div class="card"><h2>' + esc(student.name || "") + '</h2><p class="muted">Class: ' + esc(student.className || student.class_name || child.className || "") + ' | Month: ' + esc(child.month || month) + '</p>' +
         '<p><label for="parentMonth">Change month</label> <input id="parentMonth" type="month" value="' + esc(child.month || month) + '"> <button class="btn btn-small" type="button" id="parentMonthBtn">View</button></p></div>' +
+        feeCard +
         '<div class="card" id="attendance"><h3>Attendance</h3>' +
         '<p>Today, ' + esc(child.todayDate || todayStr()) + ': ' + (child.todayAttendance ? '<span class="status-' + esc(child.todayAttendance.status) + '">' + esc(child.todayAttendance.status) + "</span> " + markedLineHtml(child.todayAttendance) : "Not marked yet.") + '</p>' +
         '<p>Monthly: Present ' + (counts.Present || 0) + ", Absent " + (counts.Absent || 0) + ", Late " + (counts.Late || 0) + ", Leave " + (counts.Leave || 0) + ", total " + (counts.total || 0) + ".</p>" +

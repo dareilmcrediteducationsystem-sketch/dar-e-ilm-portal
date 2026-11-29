@@ -6,7 +6,7 @@ Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City
 
 ## Base, auth, and conventions
 
-- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`.
+- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`, `migrations/0004_fees.sql`, `migrations/0005_admissions.sql`.
 - Base URL (after deploy): the Worker URL, for example `https://dar-e-ilm-portal-api.<subdomain>.workers.dev`. The frontend is on a different Cloudflare Pages origin, so CORS allows all origins, allows `Authorization` and `Content-Type` headers, and answers `OPTIONS` preflight with status 204.
 - Auth: `Authorization: Bearer <token>`. A session token is created on login, stored server side, and expires after 30 days.
 - Roles: `admin`, `teacher`, `parent`. Every endpoint checks the caller role server side. Never trust a role sent by the client.
@@ -531,16 +531,113 @@ Response 200: `{ "ok": true }`. Error 404 if the file does not exist.
 ### Backup (admin only)
 
 #### GET /api/admin/backup
-Auth: admin only. Full JSON dump of everything: users, access_requests, classes, students, teacher_classes, parent_links, attendance, staff_attendance, homework, exams, marks, diary, notices, timetable, instructions, instruction_acks, messages, sessions, courses, syllabus_topics, teaching_logs, notes_files, plus `school` and `exported_at`. Password hashes and salts are excluded from the dump.
+Auth: admin only. Full JSON dump of everything: users, access_requests, classes, students, teacher_classes, parent_links, attendance, staff_attendance, homework, exams, marks, diary, notices, timetable, instructions, instruction_acks, messages, sessions, courses, syllabus_topics, teaching_logs, notes_files, fee_settings, fee_records, admissions, plus `school` and `exported_at`. Password hashes and salts are excluded from the dump.
 Response 200: `{ "school": { }, "exported_at": "2026-11-26T00:00:00.000Z", "users": [ ], "students": [ ], "attendance": [ ] }`
 
 #### GET /api/admin/backup/:register.csv
-Auth: admin only. One CSV per register. `:register` is one of `users`, `students`, `attendance`, `staff_attendance`, `homework`, `exams`, `marks`, `diary`, `notices`, `timetable`, `courses`, `syllabus_topics`, `teaching_logs`, `notes_files`. Examples: `/api/admin/backup/users.csv`, `/api/admin/backup/attendance.csv`. The users CSV excludes password hash and salt. An unknown register returns 404 "Register not found." An empty register returns an empty body with status 200.
+Auth: admin only. One CSV per register. `:register` is one of `users`, `students`, `attendance`, `staff_attendance`, `homework`, `exams`, `marks`, `diary`, `notices`, `timetable`, `courses`, `syllabus_topics`, `teaching_logs`, `notes_files`, `fee_settings`, `fee_records`, `admissions`. Examples: `/api/admin/backup/users.csv`, `/api/admin/backup/attendance.csv`. The users CSV excludes password hash and salt. An unknown register returns 404 "Register not found." An empty register returns an empty body with status 200.
 Response 200, `Content-Type: text/csv`:
 ```csv
 id,name,phone,role,status,created_at
 1,Ahmad Hassan,03467969310,admin,active,2026-11-26 00:00:00
 ```
+
+### Automated daily snapshots (admin only)
+
+Every day at 02:00 PKT (21:00 UTC) the Worker cron takes a snapshot of the full database into the `backups` table and keeps only the newest 30 snapshots. A snapshot stores all 25 tables (`users`, `access_requests`, `classes`, `students`, `teacher_classes`, `parent_links`, `attendance`, `staff_attendance`, `homework`, `exams`, `marks`, `diary`, `notices`, `timetable`, `instructions`, `instruction_acks`, `messages`, `sessions`, `courses`, `syllabus_topics`, `teaching_logs`, `notes_files`, `fee_settings`, `fee_records`, `admissions`) as one JSON object of `{tableName: [rows]}`. Password hashes and salts are stripped from `users` and `access_requests` rows before storing, so no credential material ever lands in a snapshot.
+
+#### GET /api/admin/backups
+Auth: admin only. Lists snapshots newest first, with a per-table row count for each snapshot. The counts come from the stored snapshot JSON, not from the live tables.
+Response 200: `{ "backups": [ { "id": 1, "createdAt": "2026-11-29T19:00:52.292Z", "tables": { "users": 3, "classes": 9, "students": 1 } } ] }`
+
+#### POST /api/admin/backups/run
+Auth: admin only. Takes a snapshot now and returns its summary.
+Response 201: `{ "backup": { "id": 2, "createdAt": "2026-11-29T19:30:00.000Z", "tables": { "users": 3, "classes": 9, "students": 1 } } }`
+
+#### POST /api/admin/backups/:id/restore
+Auth: admin only. Replaces the current contents of every table in the snapshot with the snapshot rows, keeping their original ids, and returns the restored row count per table. Two tables are never restored: `sessions`, so nobody is logged out by a restore, and `backups` itself, so the snapshot store is never wiped. Users and access_requests rows in a snapshot carry no password hash or salt, so a restore keeps each row's live hash and salt; a restored row that no longer exists live gets an unusable placeholder and cannot log in until an admin resets its password.
+Response 200: `{ "ok": true, "restored": { "users": 3, "classes": 9, "students": 1 } }`. Error 404 if the snapshot id does not exist.
+
+### Fees
+
+All money is PKR, integer rupees. No fee amount is invented anywhere: the admin sets the fee once per class, and until it is set the class has no fee setting and every student in it shows `feeSet: false` with `due: 0`. A fee record is one student for one month (`period` is `YYYY-MM`). Status is `unpaid` (paid 0), `partial` (paid something but less than due), or `paid` (paid at least the due amount). Method is one of `cash`, `bank`, `online`, `other`.
+
+#### GET /api/admin/fees/settings
+Auth: admin only. All class fee settings.
+Response 200: `{ "settings": [ { "id": 1, "classId": 15, "class_id": 15, "className": "Class 1", "class_name": "Class 1", "amount": 5000, "periodLabel": "Monthly", "period_label": "Monthly", "updatedBy": 29, "updated_by": 29, "updatedAt": "2026-11-29 18:51:10", "updated_at": "2026-11-29 18:51:10" } ] }`
+
+#### PUT /api/admin/fees/settings
+Auth: admin only. Set or change the fee for one class (upsert). Body: `{ "classId": 15, "amount": 5000, "periodLabel": "Monthly" }`. `periodLabel` is optional and defaults to `Monthly`. `amount` must be a whole number of rupees greater than 0, otherwise 400. Unknown class returns 404.
+Response 200: `{ "setting": { } }` (same shape as one settings row).
+
+#### GET /api/admin/fees/report?period=YYYY-MM&classId=
+Auth: admin only. Every student in scope appears, one row each. `period` defaults to the current month in PKT. `classId` is optional and filters to one class. `due` is the class fee setting when set, else the existing record `amount_due`, else 0 with `feeSet: false`. `paid`, `status`, `paidAt`, `method` and `receiptNo` come from the fee record for that student and period when one exists. `id` is the `fee_records.id` when a record exists, and `null` when no record exists yet (the frontend only shows Edit/Delete when `id` is present).
+Response 200:
+```json
+{ "period": "2026-11", "totals": { "due": 10000, "collected": 5000, "pending": 5000, "students": 2, "paidCount": 1, "partialCount": 0, "unpaidCount": 1 }, "rows": [ { "id": 1, "studentId": 12, "studentName": "QA-Fee Student", "classId": 15, "className": "Class 1", "period": "2026-11", "due": 5000, "paid": 5000, "status": "paid", "paidAt": "2026-11-29 18:51:11", "method": "cash", "receiptNo": "QA-R1", "feeSet": true } ] }
+```
+
+#### POST /api/admin/fees/payments
+Auth: admin only. Record a payment for one student for one month. Body: `{ "studentId": 12, "period": "2026-11", "amountPaid": 2500, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `period` defaults to the current month in PKT when omitted. `amountPaid` must be a whole number of rupees greater than 0 and `method` must be `cash`, `bank`, `online` or `other`, otherwise 400. The due amount is the class fee setting, else the existing record `amount_due`; when neither exists the call fails with 400 "Fee not set for this class". Creates the student and period record or updates the existing one. Status is `paid` when `amountPaid` is at least the due amount, else `partial`. `paid_at` is set when a payment is recorded.
+Response 201: `{ "record": { "id": 1, "studentId": 12, "student_id": 12, "period": "2026-11", "period_key": "2026-11", "amountDue": 5000, "amount_due": 5000, "amountPaid": 2500, "amount_paid": 2500, "due": 5000, "paid": 2500, "status": "partial", "paidAt": "2026-11-29 18:51:11", "paid_at": "2026-11-29 18:51:11", "method": "cash", "receiptNo": "QA-R1", "receipt_no": "QA-R1", "note": "QA partial", "recordedBy": 29, "recorded_by": 29, "createdAt": "2026-11-29 18:51:11", "created_at": "2026-11-29 18:51:11", "updatedAt": "2026-11-29 18:51:11", "updated_at": "2026-11-29 18:51:11" } }`
+
+#### PUT /api/admin/fees/records/:id
+Auth: admin only. Correct a payment record. Body, all optional: `{ "amountPaid": 5000, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `amountPaid` must be a whole number of rupees, 0 or more. Status is recomputed from `amountPaid` against `amount_due`. Setting `amountPaid` to 0 clears `paid_at` and returns the status to `unpaid`. Unknown record returns 404.
+Response 200: `{ "record": { } }` (same shape as the payment record above).
+
+#### DELETE /api/admin/fees/records/:id
+Auth: admin only. Deletes one fee record. Unknown record returns 404.
+Response 200: `{ "ok": true }`
+
+#### GET /api/admin/fees/export?period=YYYY-MM
+Auth: admin only. The full fee report for the period as CSV. `period` defaults to the current month in PKT.
+Response 200, `Content-Type: text/csv`:
+```csv
+student,class,period,due,paid,status,method,receipt_no,paid_at
+QA-Fee Student,Class 1,2026-11,5000,5000,paid,cash,QA-R1,2026-11-29 18:51:11
+```
+
+#### GET /api/teacher/fees?period=YYYY-MM
+Auth: teacher only. Only the teacher's own classes (from `teacher_classes`). `period` defaults to the current month in PKT.
+Response 200:
+```json
+{ "period": "2026-11", "classes": [ { "classId": 15, "class_id": 15, "className": "Class 1", "class_name": "Class 1", "totals": { "due": 10000, "collected": 5000, "pending": 5000, "students": 2 }, "students": [ { "studentId": 12, "student_id": 12, "name": "QA-Fee Student", "due": 5000, "paid": 5000, "status": "paid", "feeSet": true } ] } ] }
+```
+
+#### POST /api/teacher/fees/payments
+Auth: teacher only. Record a payment for one student for one month, exactly like `POST /api/admin/fees/payments`, with one extra rule: the student must belong to one of the calling teacher's own classes (checked through `teacher_classes` joined to the student class), otherwise 403 "You can only record fees for students in your own classes." Body: `{ "studentId": 12, "period": "2026-11", "amountPaid": 2500, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `period` defaults to the current month in PKT when omitted. `amountPaid` must be a whole number of rupees greater than 0 and `method` must be `cash`, `bank`, `online` or `other`, otherwise 400. The due amount is the class fee setting, else the existing record `amount_due`; when neither exists the call fails with 400 "Fee not set for this class". Creates the student and period record or updates the existing one. Status is `paid` when `amountPaid` is at least the due amount, else `partial`. `paid_at` is set when a payment is recorded. `recorded_by` is the teacher id. Teachers do not get edit or delete of fee records, that stays admin only.
+Response 201: `{ "record": { } }` (same shape as the admin payment record above).
+
+#### GET /api/parent/fees
+Auth: parent only. Only the parent's linked children (from `parent_links`). `period` is always the current month in PKT. Each child carries the current month due, paid and status, plus the full payment history for that child.
+Response 200:
+```json
+{ "children": [ { "studentId": 10, "student_id": 10, "name": "hassan", "className": "Class 1", "class_name": "Class 1", "period": "2026-11", "due": 5000, "paid": 0, "status": "unpaid", "feeSet": true, "history": [ { "period": "2026-11", "period_key": "2026-11", "due": 5000, "paid": 5000, "status": "paid", "paidAt": "2026-11-29 18:51:11", "paid_at": "2026-11-29 18:51:11", "method": "cash", "receiptNo": "QA-R1", "receipt_no": "QA-R1" } ] } ] }
+```
+
+### Admissions
+
+Admissions arrive from the Google Admission Form sheet, pushed by the Apps Script in `admissions-apps-script.js` (install steps in `INSTALL.md`), or from a CSV import by the admin. Each admission is `pending` until the admin adds the child as a student (`added`) or dismisses it (`dismissed`). A stable SHA-256 fingerprint of the submission (`row_key`) means a re-send never creates a duplicate: a pending row is refreshed, a decided row is skipped.
+
+#### POST /api/admissions/sync
+No user login. Auth is the request header `X-Sync-Secret`, which must equal the Worker secret `ADMISSIONS_SYNC_SECRET` (set with `wrangler secret put ADMISSIONS_SYNC_SECRET`). When the secret is not configured in the Worker, the call fails with 503 "Admissions sync is not configured yet." A missing or wrong header fails with 401. Body is either `{ "rows": [ { "studentName": "", "fatherName": "", "dob": "", "contact": "", "className": "", "previousSchool": "", "rowKey": "" } ] }` or a single row object with the same fields. `rowKey` is optional and defaults to the SHA-256 hex of `studentName|fatherName|dob|contact|className`, lowercased and trimmed. Rows with no student name and no contact are skipped.
+Response 200: `{ "received": 1, "created": 1, "updated": 0, "skipped": 0 }`
+
+#### GET /api/admin/admissions?status=&q=
+Auth: admin only. Optional `status` filter (`pending`, `added`, `dismissed`) and `q` search, which matches student name, father name, or contact.
+Response 200: `{ "admissions": [ { "id": 1, "studentName": "QA-Admit One", "student_name": "QA-Admit One", "fatherName": "QA-Father One", "father_name": "QA-Father One", "dob": "2020-05-01", "contact": "0300-QA-1111", "className": "Class 1", "class_name": "Class 1", "previousSchool": "QA Updated School", "previous_school": "QA Updated School", "source": "sheet", "status": "pending", "receivedAt": "2026-11-29 18:51:49", "received_at": "2026-11-29 18:51:49", "decidedBy": null, "decided_by": null, "decidedAt": null, "decided_at": null } ] }`
+
+#### POST /api/admin/admissions/:id/add-student
+Auth: admin only. Body: `{ "classId": 15 }`. Creates the student in that class from the admission. When a parent user exists whose phone equals the admission contact (compared after stripping spaces, dashes and brackets), that parent is linked to the new student through `parent_links`. Sets the admission status to `added` with `decided_by` and `decided_at`. Fails with 400 when `classId` is missing or the admission has already been decided, and 404 for an unknown admission or class.
+Response 201: `{ "student": { "id": 14, "name": "QA-Admit One", "classId": 15, "class_id": 15, "className": "Class 1", "class_name": "Class 1" }, "parentLinked": false, "parentName": null }`
+
+#### POST /api/admin/admissions/:id/dismiss
+Auth: admin only. Sets the admission status to `dismissed` with `decided_by` and `decided_at`. Fails with 400 when the admission has already been decided, and 404 for an unknown admission.
+Response 200: `{ "ok": true }`
+
+#### POST /api/admin/admissions/import
+Auth: admin only. Body is either JSON `{ "csv": "..." }` or a raw `text/csv` body. The header row is matched case-insensitively, in any column order, with extra columns tolerated: Student Name, Father's Name, Date of Birth, Contact Number, Class, Previous School. Only Student Name is required; missing other columns import as empty. Quoted fields, embedded commas and quotes, and CRLF line endings are handled. Each row is upserted exactly like the sync, with source `csv`.
+Response 200: `{ "received": 2, "created": 2, "updated": 0, "skipped": 0 }`
 
 ### Parent view
 
@@ -564,6 +661,10 @@ Tables in `migrations/0002_admin_email.sql`: users gains `email` (unique where s
 
 Tables in `migrations/0003_v4.sql`: attendance and staff_attendance gain `marked_at` (backfilled from `created_at`); courses (id, name, subject, class_id, teacher_id, description, created_by, created_at), syllabus_topics (id, course_id, position, title, details), teaching_logs (id, teacher_id, class_id, course_id, date, subject, topic, notes, created_at), notes_files (id, teacher_id, class_id, course_id, title, filename, r2_key, mime, size, created_at). Notes file bytes live in the R2 bucket `dar-e-ilm-portal-files`, binding `FILES`, under `notes/<teacherId>/<epoch>-<filename>`.
 
+Tables in `migrations/0004_fees.sql`: fee_settings (id, class_id UNIQUE, amount in PKR, period_label default Monthly, updated_by, updated_at), fee_records (id, student_id, period_key YYYY-MM, amount_due, amount_paid default 0, status unpaid/partial/paid, paid_at, method cash/bank/online/other, receipt_no, note, recorded_by, created_at, updated_at, UNIQUE student_id and period_key).
+
+Tables in `migrations/0005_admissions.sql`: admissions (id, student_name, father_name, dob, contact, class_name, previous_school, source sheet/csv/manual, row_key UNIQUE, status pending/added/dismissed, received_at, decided_by, decided_at).
+
 ## Deploy notes
 
 v4 deployed 2026-11-26. To deploy again, create the R2 bucket once if it does not exist, then run the D1 migration and deploy the Worker:
@@ -573,3 +674,5 @@ npx wrangler d1 migrations apply dar-e-ilm-portal-db --remote
 npx wrangler deploy
 ```
 The frontend must call the Worker URL above and send the Bearer token from login on every authenticated request.
+
+v5 (fees and admissions) deployed 2026-11-29, Worker version `3e5986c2-ff3a-4f2e-b807-7441e3dc9616`. R2 is still NOT enabled on the Cloudflare account (bucket create fails 403 code 10042, dashboard-only), so deploys still use the strip-and-restore workaround: temporarily remove the `[[r2_buckets]]` block from `wrangler.toml`, deploy, then restore the file byte-identical (md5 `dc6cbec796f07bef6fd572f0467bb936`). Never enable or create R2 from here. The admissions sync secret is set with `wrangler secret put ADMISSIONS_SYNC_SECRET` and must match the `SYNC_SECRET` Script Property in the Apps Script; see `INSTALL.md` for the install and rotation steps. No secret value is stored in any file.
