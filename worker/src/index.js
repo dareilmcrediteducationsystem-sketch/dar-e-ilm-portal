@@ -68,6 +68,10 @@ function isNonEmptyString(v) {
 function isValidDate(v) {
   if (typeof v !== "string") return false;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  // School dates live in 2000..2100. Year 0 and year 9999 used to pass
+  // validation and land in registers forever.
+  const y = Number(v.slice(0, 4));
+  if (y < 2000 || y > 2100) return false;
   const d = new Date(v + "T00:00:00Z");
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
@@ -75,8 +79,54 @@ function isValidDate(v) {
 function isValidMonth(v) {
   if (typeof v !== "string") return false;
   if (!/^\d{4}-\d{2}$/.test(v)) return false;
+  const y = Number(v.slice(0, 4));
+  if (y < 2000 || y > 2100) return false;
   const m = Number(v.slice(5, 7));
   return m >= 1 && m <= 12;
+}
+
+function isValidTime(v) {
+  return typeof v === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
+}
+
+// Short fields (names, titles, subjects, labels): at most 200 chars.
+// A 5000-char class name used to be stored and break every list it
+// appeared in. Free text (details, body, notes, diary, messages):
+// at most 10000 chars.
+const MAX_SHORT_TEXT = 200;
+const MAX_LONG_TEXT = 10000;
+function tooLong(v, max) {
+  return typeof v === "string" && v.length > max;
+}
+
+// An id from JSON: absent (undefined/null/"") means "not given" (null);
+// a whole number is that id; anything else (for example "abc") is
+// invalid (NaN). Number("abc") used to slip through truthiness checks
+// and either crash a write with a 500 or silently null out a relation
+// (a mistyped teacher became a broadcast instruction).
+function optionalId(v) {
+  if (v === undefined || v === null || v === "") return null;
+  const n = Number(v);
+  return Number.isInteger(n) ? n : NaN;
+}
+
+// Money and marks: real JSON numbers only (a string like "50" is not a
+// number), whole, inside a sane bound. A fee of 1e21 or 2^63 used to be
+// stored as a float (9223372036854776000), corrupting every total.
+const MAX_FEE_RUPEES = 10000000;
+const MAX_TOTAL_MARKS = 100000;
+function isSafeMoney(n) {
+  return typeof n === "number" && Number.isInteger(n) && n > 0 && n <= MAX_FEE_RUPEES;
+}
+
+// A ?classId= / ?teacherId= filter: absent means no filter; otherwise
+// it must be a positive whole number, or the request is rejected.
+function queryIdParam(url, name) {
+  const v = url.searchParams.get(name);
+  if (v === null || v === "") return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0) return NaN;
+  return n;
 }
 
 function todayInPKT() {
@@ -1140,6 +1190,7 @@ async function handleFetch(request, env, ctx) {
     if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
       return err("Name, email and password are required.", 400);
     }
+    if (tooLong(name, MAX_SHORT_TEXT)) return err("Name is too long.", 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return err("Enter a valid email address.", 400);
     }
@@ -1167,6 +1218,11 @@ async function handleFetch(request, env, ctx) {
     const { name, phone, password, role, className, subject, childName, childClass, email } = body;
     if (!isNonEmptyString(name) || !isNonEmptyString(phone) || !isNonEmptyString(password)) {
       return err("Name, phone and password are required.", 400);
+    }
+    if (tooLong(name, MAX_SHORT_TEXT) || tooLong(className, MAX_SHORT_TEXT) ||
+        tooLong(subject, MAX_SHORT_TEXT) || tooLong(childName, MAX_SHORT_TEXT) ||
+        tooLong(childClass, MAX_SHORT_TEXT)) {
+      return err("One of the fields is too long.", 400);
     }
     if (password.length < 6) return err("Password must be at least 6 characters.", 400);
     let normEmail = null;
@@ -1213,7 +1269,9 @@ async function handleFetch(request, env, ctx) {
   if (method === "POST" && path === "/api/login") {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
-    const loginId = (body.login || body.phone || "").trim();
+    // The login ID must be text. A number, object or array used to
+    // crash on .trim() and answer a 500.
+    const loginId = String(body.login ?? body.phone ?? "").trim();
     const { password } = body;
     if (!isNonEmptyString(loginId) || !isNonEmptyString(password)) {
       return err("Email or phone number and password are required.", 400);
@@ -1459,20 +1517,29 @@ async function handleFetch(request, env, ctx) {
     const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(normalizePhone(reqRow.phone)).first();
     if (existing) return err("This phone number is already registered.", 409);
     let studentToLink = null;
+    let approveClassId = null;
     if (reqRow.role === "teacher") {
-      if (!classId) return err("Class is required to approve a teacher.", 400);
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(classId)).first();
+      const classIdNum = optionalId(classId);
+      if (classIdNum === null || Number.isNaN(classIdNum) || classIdNum <= 0) {
+        return err("Class is required to approve a teacher.", 400);
+      }
+      approveClassId = classIdNum;
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classIdNum).first();
       if (!cls) return err("Class not found.", 404);
     }
     if (reqRow.role === "parent") {
-      if (studentId) {
-        studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(Number(studentId)).first();
+      if (studentId !== undefined && studentId !== null && studentId !== "") {
+        const studentIdNum = optionalId(studentId);
+        if (Number.isNaN(studentIdNum) || studentIdNum <= 0) return err("Student not found.", 404);
+        studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentIdNum).first();
         if (!studentToLink) return err("Student not found.", 404);
       } else if (isNonEmptyString(newStudentName) && newStudentClassId) {
-        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(newStudentClassId)).first();
+        const newClassNum = optionalId(newStudentClassId);
+        if (Number.isNaN(newClassNum) || newClassNum <= 0) return err("Class not found.", 404);
+        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(newClassNum).first();
         if (!cls) return err("Class not found.", 404);
         const created = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)")
-          .bind(newStudentName.trim(), Number(newStudentClassId)).run();
+          .bind(newStudentName.trim(), newClassNum).run();
         studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(created.meta.last_row_id).first();
       } else {
         return err("Pick an existing student, or give a new student name and class.", 400);
@@ -1484,7 +1551,7 @@ async function handleFetch(request, env, ctx) {
     const newUserId = createdUser.meta.last_row_id;
     if (reqRow.role === "teacher") {
       await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
-        .bind(newUserId, Number(classId)).run();
+        .bind(newUserId, approveClassId).run();
     }
     if (reqRow.role === "parent" && studentToLink) {
       await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)")
@@ -1514,6 +1581,9 @@ async function handleFetch(request, env, ctx) {
     const roleErr = requireRole(user, ["admin"]);
     if (roleErr) return roleErr;
     const role = url.searchParams.get("role");
+    if (role !== null && role !== "" && !["admin", "teacher", "parent"].includes(role)) {
+      return err("Role must be admin, teacher or parent.", 400);
+    }
     let rows;
     if (role && ["admin", "teacher", "parent"].includes(role)) {
       rows = await env.DB.prepare("SELECT * FROM users WHERE role = ? ORDER BY name ASC").bind(role).all();
@@ -1574,6 +1644,7 @@ async function handleFetch(request, env, ctx) {
     const values = [];
     if (name !== undefined) {
       if (!isNonEmptyString(name)) return err("Name must not be empty.", 400);
+      if (tooLong(name, MAX_SHORT_TEXT)) return err("Name is too long.", 400);
       sets.push("name = ?");
       values.push(name.trim());
     }
@@ -1885,6 +1956,7 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     if (!isNonEmptyString(body.name)) return err("Class name is required.", 400);
+    if (tooLong(body.name, MAX_SHORT_TEXT)) return err("Class name is too long.", 400);
     try {
       const res = await env.DB.prepare("INSERT INTO classes (name) VALUES (?)").bind(body.name.trim()).run();
       const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(res.meta.last_row_id).first();
@@ -1905,6 +1977,7 @@ async function handleFetch(request, env, ctx) {
       const body = await readBody(request);
       if (body === null) return err("Invalid JSON.", 400);
       if (!isNonEmptyString(body.name)) return err("Class name is required.", 400);
+      if (tooLong(body.name, MAX_SHORT_TEXT)) return err("Class name is too long.", 400);
       try {
         await env.DB.prepare("UPDATE classes SET name = ? WHERE id = ?").bind(body.name.trim(), classId).run();
       } catch {
@@ -1933,7 +2006,8 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/students") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
+    const classId = queryIdParam(url, "classId");
+    if (Number.isNaN(classId)) return err("Class must be valid.", 400);
     let rows;
     if (classId) {
       if (user.role !== "admin" && !(await canAccessClass(env, user, Number(classId)))) {
@@ -2026,6 +2100,7 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     if (!isNonEmptyString(body.name) || !body.classId) return err("Student name and class are required.", 400);
+    if (tooLong(body.name, MAX_SHORT_TEXT)) return err("Student name is too long.", 400);
     const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(body.classId)).first();
     if (!cls) return err("Class not found.", 404);
     const res = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)")
@@ -2045,7 +2120,9 @@ async function handleFetch(request, env, ctx) {
       const body = await readBody(request);
       if (body === null) return err("Invalid JSON.", 400);
       const name = isNonEmptyString(body.name) ? body.name.trim() : student.name;
+      if (tooLong(body.name, MAX_SHORT_TEXT)) return err("Student name is too long.", 400);
       const classId = body.classId ? Number(body.classId) : student.class_id;
+      if (!Number.isInteger(classId)) return err("Class not found.", 404);
       const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
       if (!cls) return err("Class not found.", 404);
       await env.DB.prepare("UPDATE students SET name = ?, class_id = ? WHERE id = ?").bind(name, classId, studentId).run();
@@ -2067,12 +2144,17 @@ async function handleFetch(request, env, ctx) {
     if (body === null) return err("Invalid JSON.", 400);
     const { teacherId, classId } = body;
     if (!teacherId || !classId) return err("Teacher and class are required.", 400);
-    const teacher = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'teacher'").bind(Number(teacherId)).first();
+    const teacherIdNum = optionalId(teacherId);
+    const classIdNum = optionalId(classId);
+    if (Number.isNaN(teacherIdNum) || Number.isNaN(classIdNum) || teacherIdNum <= 0 || classIdNum <= 0) {
+      return err("Teacher and class are required.", 400);
+    }
+    const teacher = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'teacher'").bind(teacherIdNum).first();
     if (!teacher) return err("Teacher not found.", 404);
-    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(classId)).first();
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classIdNum).first();
     if (!cls) return err("Class not found.", 404);
     await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
-      .bind(Number(teacherId), Number(classId)).run();
+      .bind(teacherIdNum, classIdNum).run();
     return json({ ok: true });
   }
 
@@ -2083,12 +2165,17 @@ async function handleFetch(request, env, ctx) {
     if (body === null) return err("Invalid JSON.", 400);
     const { parentId, studentId } = body;
     if (!parentId || !studentId) return err("Parent and student are required.", 400);
-    const parent = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'parent'").bind(Number(parentId)).first();
+    const parentIdNum = optionalId(parentId);
+    const studentIdNum = optionalId(studentId);
+    if (Number.isNaN(parentIdNum) || Number.isNaN(studentIdNum) || parentIdNum <= 0 || studentIdNum <= 0) {
+      return err("Parent and student are required.", 400);
+    }
+    const parent = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'parent'").bind(parentIdNum).first();
     if (!parent) return err("Parent not found.", 404);
-    const student = await env.DB.prepare("SELECT id FROM students WHERE id = ?").bind(Number(studentId)).first();
+    const student = await env.DB.prepare("SELECT id FROM students WHERE id = ?").bind(studentIdNum).first();
     if (!student) return err("Student not found.", 404);
     await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)")
-      .bind(Number(parentId), Number(studentId)).run();
+      .bind(parentIdNum, studentIdNum).run();
     return json({ ok: true });
   }
 
@@ -2119,6 +2206,10 @@ async function handleFetch(request, env, ctx) {
     }
     const saved = [];
     for (const e of entries) {
+      // A null or non-object entry used to crash on e.studentId with a 500.
+      if (!e || typeof e !== "object") {
+        return err("Each entry needs a valid student and status.", 400);
+      }
       const studentId = Number(e.studentId || e.student_id);
       const status = e.status;
       if (!Number.isInteger(studentId) || !ATTENDANCE_STATUSES.includes(status)) {
@@ -2138,9 +2229,12 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/attendance") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
+    const classId = queryIdParam(url, "classId");
     const date = url.searchParams.get("date") || todayInPKT();
-    const studentId = url.searchParams.get("studentId");
+    const studentId = queryIdParam(url, "studentId");
+    if (Number.isNaN(classId) || Number.isNaN(studentId)) {
+      return err("Class and student must be valid.", 400);
+    }
     if (!isValidDate(date)) return err("Date must be YYYY-MM-DD.", 400);
     let rows;
     if (studentId) {
@@ -2162,7 +2256,7 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/attendance/monthly") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
+    const classId = queryIdParam(url, "classId");
     const month = url.searchParams.get("month") || currentMonthInPKT();
     if (!classId) return err("classId is required.", 400);
     if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
@@ -2184,6 +2278,9 @@ async function handleFetch(request, env, ctx) {
     if (authErr) return authErr;
     const studentId = Number(seg[3]);
     if (!Number.isInteger(studentId)) return err("Student not found.", 404);
+    // A missing student used to answer 200 with empty data.
+    const studentRow = await env.DB.prepare("SELECT id FROM students WHERE id = ?").bind(studentId).first();
+    if (!studentRow) return err("Student not found.", 404);
     if (!(await canAccessStudent(env, user, studentId))) return err("You are not allowed to see this student.", 403);
     const month = url.searchParams.get("month") || currentMonthInPKT();
     if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
@@ -2253,6 +2350,8 @@ async function handleFetch(request, env, ctx) {
     const teacherId = Number(seg[3]);
     const date = seg[5];
     if (!Number.isInteger(teacherId) || !isValidDate(date)) return err("Valid teacher and date are required.", 400);
+    const dayTeacher = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(teacherId).first();
+    if (!dayTeacher) return err("Teacher not found.", 404);
     if (user.role === "teacher" && teacherId !== user.id) return err("You can only see your own attendance.", 403);
     if (user.role === "parent") return err("You are not allowed to see staff attendance.", 403);
     const row = await env.DB.prepare(
@@ -2266,6 +2365,8 @@ async function handleFetch(request, env, ctx) {
     if (authErr) return authErr;
     const teacherId = Number(seg[3]);
     if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
+    const monthTeacher = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(teacherId).first();
+    if (!monthTeacher) return err("Teacher not found.", 404);
     if (user.role === "teacher" && teacherId !== user.id) return err("You can only see your own attendance.", 403);
     if (user.role === "parent") return err("You are not allowed to see staff attendance.", 403);
     const month = url.searchParams.get("month") || currentMonthInPKT();
@@ -2286,6 +2387,8 @@ async function handleFetch(request, env, ctx) {
     if (body === null) return err("Invalid JSON.", 400);
     const classId = Number(body.classId);
     if (!classId || !isNonEmptyString(body.title)) return err("Class and title are required.", 400);
+    if (tooLong(body.title, MAX_SHORT_TEXT)) return err("Title is too long.", 400);
+    if (tooLong(body.details, MAX_LONG_TEXT)) return err("Details are too long.", 400);
     if (body.dueDate && !isValidDate(body.dueDate)) return err("Due date must be YYYY-MM-DD.", 400);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
       return err("You are not allowed to set homework for this class.", 403);
@@ -2300,7 +2403,8 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/homework") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
+    const classId = queryIdParam(url, "classId");
+    if (Number.isNaN(classId)) return err("Class must be valid.", 400);
     let rows;
     if (classId) {
       if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
@@ -2339,10 +2443,12 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     const classId = Number(body.classId);
-    const totalMarks = Number(body.totalMarks ?? body.total_marks);
-    if (!classId || !isNonEmptyString(body.title) || !Number.isInteger(totalMarks) || totalMarks <= 0) {
-      return err("Class, title and whole-number total marks above 0 are required.", 400);
+    const totalMarks = body.totalMarks ?? body.total_marks;
+    if (!classId || !isNonEmptyString(body.title) || typeof totalMarks !== "number" ||
+        !Number.isInteger(totalMarks) || totalMarks <= 0 || totalMarks > MAX_TOTAL_MARKS) {
+      return err("Class, title and whole-number total marks between 1 and 100000 are required.", 400);
     }
+    if (tooLong(body.title, MAX_SHORT_TEXT)) return err("Title is too long.", 400);
     if (body.date && !isValidDate(body.date)) return err("Date must be YYYY-MM-DD.", 400);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
       return err("You are not allowed to create exams for this class.", 403);
@@ -2357,7 +2463,8 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/exams") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
+    const classId = queryIdParam(url, "classId");
+    if (Number.isNaN(classId)) return err("Class must be valid.", 400);
     let rows;
     if (classId) {
       if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
@@ -2392,8 +2499,15 @@ async function handleFetch(request, env, ctx) {
     const list = Array.isArray(body.marks) ? body.marks : Array.isArray(body.entries) ? body.entries : null;
     if (!list || !list.length) return err("A list of marks is required.", 400);
     for (const e of list) {
+      // A null entry used to crash on e.studentId with a 500, and a
+      // string like "50" used to be accepted as marks. Marks are real
+      // JSON numbers only.
+      if (!e || typeof e !== "object") {
+        return err("Marks must be a whole number between 0 and the exam total.", 400);
+      }
       const studentId = Number(e.studentId ?? e.student_id);
-      const obtained = Number(e.marksObtained ?? e.marks_obtained);
+      const obtainedRaw = e.marksObtained ?? e.marks_obtained;
+      const obtained = typeof obtainedRaw === "number" ? obtainedRaw : NaN;
       if (!Number.isInteger(studentId) || !Number.isInteger(obtained) || obtained < 0 || obtained > Number(exam.total_marks)) {
         return err("Marks must be a whole number between 0 and the exam total.", 400);
       }
@@ -2441,6 +2555,7 @@ async function handleFetch(request, env, ctx) {
     if (!classId || !isNonEmptyString(body.text) || !isValidDate(date)) {
       return err("Class, text and a valid date are required.", 400);
     }
+    if (tooLong(body.text, MAX_LONG_TEXT)) return err("Diary text is too long.", 400);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
       return err("You are not allowed to write diary notes for this class.", 403);
     }
@@ -2453,7 +2568,8 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/diary") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
+    const classId = queryIdParam(url, "classId");
+    if (Number.isNaN(classId)) return err("Class must be valid.", 400);
     let rows;
     if (classId) {
       if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
@@ -2492,6 +2608,14 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     if (!isNonEmptyString(body.title) || !isNonEmptyString(body.body)) return err("Title and body are required.", 400);
+    if (tooLong(body.title, MAX_SHORT_TEXT)) return err("Title is too long.", 400);
+    if (tooLong(body.body, MAX_LONG_TEXT)) return err("Body is too long.", 400);
+    // An unknown scope used to be silently stored as "all", so a
+    // teachers-only notice could leak to parents on a typo.
+    if (body.scope !== undefined && body.scope !== null &&
+        !["all", "teachers", "parents"].includes(body.scope)) {
+      return err("Scope must be all, teachers or parents.", 400);
+    }
     const scope = ["all", "teachers", "parents"].includes(body.scope) ? body.scope : "all";
     const res = await env.DB.prepare("INSERT INTO notices (author_id, title, body, scope) VALUES (?, ?, ?, ?)")
       .bind(user.id, body.title.trim(), body.body.trim(), scope).run();
@@ -2529,6 +2653,9 @@ async function handleFetch(request, env, ctx) {
     if (authErr) return authErr;
     const teacherId = Number(seg[3]);
     if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
+    // A missing teacher used to answer 200 with an empty week.
+    const teacherRow = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+    if (!teacherRow) return err("Teacher not found.", 404);
     if (user.role === "teacher" && teacherId !== user.id) {
       return err("You can only see your own timetable.", 403);
     }
@@ -2556,8 +2683,11 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/timetable") {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
-    const classId = url.searchParams.get("classId");
-    const teacherId = url.searchParams.get("teacherId");
+    const classId = queryIdParam(url, "classId");
+    const teacherId = queryIdParam(url, "teacherId");
+    if (Number.isNaN(classId) || Number.isNaN(teacherId)) {
+      return err("Class and teacher must be valid.", 400);
+    }
     // Scope reads by role, like homework/exams/diary: admin sees all,
     // teachers see their own classes, parents see only their child's class.
     let allowedClassIds = null;
@@ -2601,6 +2731,15 @@ async function handleFetch(request, env, ctx) {
       return err("Class, teacher, day, subject, start time and end time are required.", 400);
     }
     if (!DAYS.includes(body.day)) return err("Day must be a weekday name, for example Monday.", 400);
+    if (tooLong(body.subject, MAX_SHORT_TEXT)) return err("Subject is too long.", 400);
+    // Times were never validated: "25:00", "abc" and an end before the
+    // start all used to be stored, and the day view then sorted nonsense.
+    if (!isValidTime(body.startTime) || !isValidTime(body.endTime)) {
+      return err("Start and end times must be HH:MM, for example 09:00.", 400);
+    }
+    if (body.endTime <= body.startTime) {
+      return err("End time must be after start time.", 400);
+    }
     if (user.role === "teacher") {
       if (teacherId !== user.id) return err("You can only add your own lectures.", 403);
       if (!(await teacherClassIds(env, user.id)).includes(classId)) {
@@ -2640,6 +2779,22 @@ async function handleFetch(request, env, ctx) {
     const startTime = body.startTime || row.start_time;
     const endTime = body.endTime || row.end_time;
     if (!DAYS.includes(day)) return err("Day must be a weekday name, for example Monday.", 400);
+    // A mistyped id used to crash the update with a 500 (NaN in the
+    // bind), and bad times were stored unchecked, same as on create.
+    if (!Number.isInteger(classId) || classId <= 0 || !Number.isInteger(teacherId) || teacherId <= 0) {
+      return err("Class and teacher must be valid.", 400);
+    }
+    if (tooLong(subject, MAX_SHORT_TEXT)) return err("Subject is too long.", 400);
+    if (!isValidTime(startTime) || !isValidTime(endTime)) {
+      return err("Start and end times must be HH:MM, for example 09:00.", 400);
+    }
+    if (endTime <= startTime) {
+      return err("End time must be after start time.", 400);
+    }
+    const editCls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+    if (!editCls) return err("Class not found.", 404);
+    const editTeacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+    if (!editTeacher) return err("Teacher not found.", 404);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
       return err("You are not allowed to edit the timetable for this class.", 403);
     }
@@ -2657,8 +2812,14 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     if (!isNonEmptyString(body.title) || !isNonEmptyString(body.body)) return err("Title and body are required.", 400);
+    if (tooLong(body.title, MAX_SHORT_TEXT)) return err("Title is too long.", 400);
+    if (tooLong(body.body, MAX_LONG_TEXT)) return err("Body is too long.", 400);
     if (body.dueDate && !isValidDate(body.dueDate)) return err("Due date must be YYYY-MM-DD.", 400);
-    const targetId = body.targetTeacherId ? Number(body.targetTeacherId) : null;
+    // A mistyped target used to become a broadcast to every teacher.
+    const targetId = optionalId(body.targetTeacherId);
+    if (Number.isNaN(targetId) || (targetId !== null && targetId <= 0)) {
+      return err("Teacher must be valid.", 400);
+    }
     if (targetId) {
       const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(targetId).first();
       if (!teacher) return err("Teacher not found.", 404);
@@ -2710,6 +2871,7 @@ async function handleFetch(request, env, ctx) {
     if (body === null) return err("Invalid JSON.", 400);
     const receiverId = Number(body.receiverId);
     if (!receiverId || !isNonEmptyString(body.body)) return err("Receiver and message text are required.", 400);
+    if (tooLong(body.body, MAX_LONG_TEXT)) return err("Message is too long.", 400);
     const receiver = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(receiverId).first();
     if (!receiver) return err("Receiver not found.", 404);
     if (receiver.id === user.id) return err("You cannot message yourself.", 400);
@@ -2820,10 +2982,17 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     const classId = Number(body.classId ?? body.class_id);
-    const teacherId = body.teacherId ?? body.teacher_id ? Number(body.teacherId ?? body.teacher_id) : null;
+    const teacherId = optionalId(body.teacherId ?? body.teacher_id);
     if (!isNonEmptyString(body.name) || !isNonEmptyString(body.subject) || !classId) {
       return err("Name, subject and class are required.", 400);
     }
+    if (Number.isNaN(teacherId) || (teacherId !== null && teacherId <= 0)) {
+      return err("Teacher must be valid.", 400);
+    }
+    if (tooLong(body.name, MAX_SHORT_TEXT) || tooLong(body.subject, MAX_SHORT_TEXT)) {
+      return err("Name or subject is too long.", 400);
+    }
+    if (tooLong(body.description, MAX_LONG_TEXT)) return err("Description is too long.", 400);
     const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
     if (!cls) return err("Class not found.", 404);
     if (teacherId) {
@@ -2893,8 +3062,18 @@ async function handleFetch(request, env, ctx) {
     const name = isNonEmptyString(body.name) ? body.name.trim() : row.name;
     const subject = isNonEmptyString(body.subject) ? body.subject.trim() : row.subject;
     const classId = (body.classId ?? body.class_id) ? Number(body.classId ?? body.class_id) : row.class_id;
-    const teacherId = (body.teacherId ?? body.teacher_id) ? Number(body.teacherId ?? body.teacher_id) : row.teacher_id;
+    const teacherIdRaw = body.teacherId ?? body.teacher_id;
+    const teacherId = teacherIdRaw === undefined || teacherIdRaw === null || teacherIdRaw === ""
+      ? row.teacher_id : optionalId(teacherIdRaw);
     const description = body.description !== undefined ? (body.description ? String(body.description) : null) : row.description;
+    if (!Number.isInteger(classId) || classId <= 0) return err("Class not found.", 404);
+    if (Number.isNaN(teacherId) || (teacherId !== null && teacherId <= 0)) {
+      return err("Teacher must be valid.", 400);
+    }
+    if (tooLong(body.name, MAX_SHORT_TEXT) || tooLong(body.subject, MAX_SHORT_TEXT)) {
+      return err("Name or subject is too long.", 400);
+    }
+    if (tooLong(body.description, MAX_LONG_TEXT)) return err("Description is too long.", 400);
     const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
     if (!cls) return err("Class not found.", 404);
     if (teacherId) {
@@ -2929,6 +3108,8 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     if (!isNonEmptyString(body.title)) return err("Topic title is required.", 400);
+    if (tooLong(body.title, MAX_SHORT_TEXT)) return err("Topic title is too long.", 400);
+    if (tooLong(body.details, MAX_LONG_TEXT)) return err("Topic details are too long.", 400);
     const maxRow = await env.DB.prepare("SELECT MAX(position) AS m FROM syllabus_topics WHERE course_id = ?").bind(courseId).first();
     const position = (maxRow?.m === null || maxRow?.m === undefined) ? 0 : Number(maxRow.m) + 1;
     const res = await env.DB.prepare("INSERT INTO syllabus_topics (course_id, position, title, details) VALUES (?, ?, ?, ?)")
@@ -2956,11 +3137,18 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     const classId = Number(body.classId ?? body.class_id);
-    const courseId = (body.courseId ?? body.course_id) ? Number(body.courseId ?? body.course_id) : null;
+    const courseId = optionalId(body.courseId ?? body.course_id);
     const date = body.date || todayInPKT();
     if (!classId || !isValidDate(date) || !isNonEmptyString(body.subject)) {
       return err("Class, a valid date and subject are required.", 400);
     }
+    if (Number.isNaN(courseId) || (courseId !== null && courseId <= 0)) {
+      return err("Course must be valid.", 400);
+    }
+    if (tooLong(body.subject, MAX_SHORT_TEXT) || tooLong(body.topic, MAX_SHORT_TEXT)) {
+      return err("Subject or topic is too long.", 400);
+    }
+    if (tooLong(body.notes, MAX_LONG_TEXT)) return err("Notes are too long.", 400);
     const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
     if (!cls) return err("Class not found.", 404);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
@@ -2982,8 +3170,11 @@ async function handleFetch(request, env, ctx) {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
     if (user.role === "parent") return err("You are not allowed to see teaching logs.", 403);
-    const teacherIdParam = url.searchParams.get("teacherId");
-    const classIdParam = url.searchParams.get("classId");
+    const teacherIdParam = queryIdParam(url, "teacherId");
+    const classIdParam = queryIdParam(url, "classId");
+    if (Number.isNaN(teacherIdParam) || Number.isNaN(classIdParam)) {
+      return err("Teacher and class must be valid.", 400);
+    }
     const dateParam = url.searchParams.get("date");
     if (dateParam && !isValidDate(dateParam)) return err("Date must be YYYY-MM-DD.", 400);
     let rows;
@@ -3091,8 +3282,11 @@ async function handleFetch(request, env, ctx) {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
     if (user.role === "parent") return err("You are not allowed to see notes files.", 403);
-    const teacherIdParam = url.searchParams.get("teacherId");
-    const classIdParam = url.searchParams.get("classId");
+    const teacherIdParam = queryIdParam(url, "teacherId");
+    const classIdParam = queryIdParam(url, "classId");
+    if (Number.isNaN(teacherIdParam) || Number.isNaN(classIdParam)) {
+      return err("Teacher and class must be valid.", 400);
+    }
     let rows;
     if (user.role === "teacher") {
       if (teacherIdParam && Number(teacherIdParam) !== user.id) {
@@ -3312,8 +3506,9 @@ async function handleFetch(request, env, ctx) {
     const amount = body.amount;
     const periodLabel = body.periodLabel ? String(body.periodLabel).trim() : "Monthly";
     if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
-    if (!Number.isInteger(amount) || amount <= 0) return err("Amount must be a whole number of rupees greater than 0.", 400);
+    if (!isSafeMoney(amount)) return err("Amount must be a whole number of rupees between 1 and 10000000.", 400);
     if (!isNonEmptyString(periodLabel)) return err("Period label is required.", 400);
+    if (tooLong(periodLabel, MAX_SHORT_TEXT)) return err("Period label is too long.", 400);
     const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
     if (!cls) return err("Class not found.", 404);
     await env.DB.prepare(
@@ -3366,7 +3561,7 @@ async function handleFetch(request, env, ctx) {
     const method = body.method ? String(body.method).trim() : "";
     if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
     if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-    if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
+    if (!isSafeMoney(amountPaid)) return err("Amount paid must be a whole number of rupees between 1 and 10000000.", 400);
     if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
     const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
     if (!student) return err("Student not found.", 404);
@@ -3396,7 +3591,7 @@ async function handleFetch(request, env, ctx) {
     const record = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
     if (!record) return err("Fee record not found.", 404);
     const amountPaid = body.amountPaid === undefined ? Number(record.amount_paid) : body.amountPaid;
-    if (!Number.isInteger(amountPaid) || amountPaid < 0) return err("Amount paid must be a whole number of rupees, 0 or more.", 400);
+    if (typeof amountPaid !== "number" || !Number.isInteger(amountPaid) || amountPaid < 0) return err("Amount paid must be a whole number of rupees, 0 or more.", 400);
     const editStudent = await env.DB.prepare("SELECT class_id FROM students WHERE id = ?").bind(record.student_id).first();
     const editSetting = editStudent ? await fetchFeeSetting(env, editStudent.class_id) : null;
     const editDue = editSetting ? Number(editSetting.amount) : Number(record.amount_due);
@@ -3511,7 +3706,7 @@ async function handleFetch(request, env, ctx) {
     const method = body.method ? String(body.method).trim() : "";
     if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
     if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-    if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
+    if (!isSafeMoney(amountPaid)) return err("Amount paid must be a whole number of rupees between 1 and 10000000.", 400);
     if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
     const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
     if (!student) return err("Student not found.", 404);
@@ -3578,6 +3773,9 @@ async function handleFetch(request, env, ctx) {
     const roleErr = requireRole(user, ["admin"]);
     if (roleErr) return roleErr;
     const status = url.searchParams.get("status") || "";
+    if (status !== "" && !["pending", "added", "dismissed"].includes(status)) {
+      return err("Status must be pending, added or dismissed.", 400);
+    }
     const q = (url.searchParams.get("q") || "").trim();
     const conditions = [];
     const binds = [];
@@ -3700,6 +3898,7 @@ async function handleFetch(request, env, ctx) {
     if (roleErr) return roleErr;
     const studentIds = await parentStudentIds(env, user.id);
     const month = url.searchParams.get("month") || currentMonthInPKT();
+    if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
     const today = todayInPKT();
     const children = [];
     for (const studentId of studentIds) {
