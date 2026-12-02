@@ -15,7 +15,7 @@ Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City
   ```json
   { "error": "short message" }
   ```
-- Error statuses: 400 bad input (missing field, invalid date, marks above the total), 401 not logged in (missing, expired or unknown token, or wrong current password), 403 wrong role or not allowed (including pending, rejected or inactive login), 404 not found, 409 conflict (phone already used, setup already done, request already decided, class already exists, class cannot be deleted because it has students or records).
+- Error statuses: 400 bad input (missing field, invalid date, marks above the total, wrong login password, wrong current password), 401 not logged in (missing, expired or unknown session token; body also carries `code: "SESSION_EXPIRED"`), 403 wrong role or not allowed (including pending, rejected or inactive login), 404 not found, 409 conflict (phone already used, setup already done, request already decided, class already exists, class cannot be deleted because it has students or records).
 - Dates are `YYYY-MM-DD`. Months are `YYYY-MM`. Times are `HH:MM` in 24 hour format. Weekdays are full names: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. Attendance status is one of `Present`, `Absent`, `Late`, `Leave`.
 - Every attendance mark, student and staff, records `marked_at` (UTC `YYYY-MM-DD HH:MM:SS`) at the moment it is marked, and re-marking updates it to the latest marking time. Every attendance GET returns `markedAt`/`marked_at` and `markedByName`/`marked_by_name` (the name of the user who marked it, or null).
 - Notes files are stored in the R2 bucket `dar-e-ilm-portal-files` under `notes/<teacherId>/<epoch>-<filename>`. Uploads are at most 10 MB, teachers only, and only `pdf`, `png`, `jpg`, `jpeg`, `webp`, `doc`, `docx` files are allowed.
@@ -86,7 +86,7 @@ Response 200:
 ```json
 { "token": "<32 byte random session token, hex>", "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "status": "active", "created_at": "2026-11-26 00:00:00" }, "expires_at": "2026-12-26T00:00:00.000Z" }
 ```
-Errors: 401 "Invalid phone number or password." for a wrong phone or password; 403 with the pending, rejected or inactive message above for those states.
+Errors: 400 "Invalid phone number or password." for a wrong phone or password; 403 with the pending, rejected or inactive message above for those states.
 
 #### POST /api/logout
 Auth: any logged in user. Deletes the current session token.
@@ -98,7 +98,7 @@ Request:
 ```json
 { "currentPassword": "old-password", "newPassword": "new-password" }
 ```
-Response 200: `{ "ok": true }`. Errors: 401 "Current password is wrong."; 400 if a field is missing or the new password is under 6 characters.
+Response 200: `{ "ok": true }`. Errors: 400 "Current password is wrong."; 400 if a field is missing or the new password is under 6 characters.
 
 #### GET /api/me
 Auth: any logged in user.

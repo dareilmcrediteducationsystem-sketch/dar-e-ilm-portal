@@ -318,6 +318,7 @@
       loginTimings: "Timings: 8:00-1:30, Friday 8:00-12:00. Phone / WhatsApp:",
       loginWaitingHint: "If your request is still waiting, the login message will say so. You cannot log in before the admin approves your request.",
       loginLoggingIn: "Logging in, please wait.",
+      sessionEnded: "Your session ended. Please log in again.",
       aboutSchool: "About the school",
       aboutAddress: "Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City, Depalpur, District Okara, Punjab, Pakistan.",
       aboutProject: "A project of Saadat School System and Colleges, Faisalabad.",
@@ -491,7 +492,87 @@
       autoBackupRecords: "records",
       autoBackupRestore: "Restore",
       autoBackupRestoreConfirm: "Restore this snapshot? All current data will be replaced by the snapshot. This cannot be undone.",
-      autoBackupRestored: "Snapshot restored."
+      autoBackupRestored: "Snapshot restored.",
+      /* Round 2 fixes: toasts, confirms, tabs, change password, errors. */
+      retry: "Retry",
+      sessionCheckTitle: "Could not check your session",
+      sessionCheckError: "The portal could not be reached. Check your connection and try again.",
+      feesLoadError: "The fee details could not be loaded. Please try again later.",
+      networkError: "Could not reach the server. Check your connection and try again.",
+      pwChanged: "Your password has been changed.",
+      changePwTitle: "Change my password",
+      changePwHint: "Only your own password can be changed here. Passwords are at least 6 characters.",
+      changePwCurrent: "Current password",
+      changePwNew: "New password",
+      changePwButton: "Change password",
+      tabOverview: "Overview",
+      tabRequests: "Access requests",
+      tabUsers: "Users",
+      tabClasses: "Classes",
+      tabStudents: "Students",
+      tabStaff: "Staff attendance",
+      tabInstructions: "Instructions",
+      tabTimetable: "Timetable",
+      tabNotices: "Notices",
+      tabMessages: "Messages",
+      tabBackup: "Records backup",
+      tabMyDay: "My Day",
+      tabAttendance: "Attendance",
+      tabHomework: "Homework",
+      tabExams: "Exams and marks",
+      tabDiary: "Diary",
+      deleted: "Deleted.",
+      loggedOut: "You are logged out.",
+      welcomeUser: "Welcome, {name}.",
+      requestRejected: "Request rejected.",
+      parentApproved: "Parent approved and linked to the child.",
+      teacherAssigned: "Teacher assigned to the class.",
+      parentLinked: "Parent linked to the child.",
+      accountDeactivated: "Account deactivated.",
+      accountReactivated: "Account reactivated.",
+      classAdded: "Class added.",
+      classRenamed: "Class renamed.",
+      classDeleted: "Class deleted.",
+      studentAdded: "Student added.",
+      studentUpdated: "Student updated. The student is moved to the chosen class.",
+      studentDeleted: "Student deleted.",
+      staffAttendanceMarked: "Staff attendance marked.",
+      staffReportDownloaded: "Staff report downloaded.",
+      instructionSent: "Instruction sent.",
+      lectureAdded: "Lecture added.",
+      lectureDeleted: "Lecture deleted.",
+      noticePosted: "Notice posted.",
+      messageSent: "Message sent.",
+      courseAdded: "Course added.",
+      topicAdded: "Topic added.",
+      pickTeacherClass: "Pick a teacher and a class.",
+      courseUpdated: "Course updated.",
+      topicDeleted: "Topic deleted.",
+      courseDeleted: "Course deleted.",
+      fullBackupDownloaded: "Full backup downloaded.",
+      homeworkAdded: "Homework added.",
+      homeworkDeleted: "Homework deleted.",
+      examCreated: "Exam created.",
+      examDeleted: "Exam and its marks deleted.",
+      diaryNoteAdded: "Diary note added.",
+      diaryNoteDeleted: "Diary note deleted.",
+      logEntryAdded: "Log entry added.",
+      logEntryDeleted: "Log entry deleted.",
+      notesUploaded: "Notes uploaded.",
+      fileDeleted: "File deleted.",
+      acknowledged: "Acknowledged.",
+      checkedIn: "Checked in for today.",
+      allPresent: "All students marked present.",
+      attendanceSaved: "Attendance saved for {n} students.",
+      marksSaved: "Marks saved.",
+      confirmRejectRequest: "Reject this request? The person will not be able to log in.",
+      confirmDeactivate: "Deactivate this account? The person will be logged out at once and cannot log in.",
+      confirmDeleteClass: "Delete this class? It can only be deleted when it is empty.",
+      confirmDeleteStudent: "Delete this student? Their parent links, attendance rows and marks are also removed.",
+      confirmDeleteLecture: "Delete this lecture?",
+      confirmDeleteHomework: "Delete this homework?",
+      confirmDeleteExam: "Delete this exam? Its marks are deleted too. Use this for a mistaken exam.",
+      confirmDeleteDiary: "Delete this diary note?"
     },
     ur: {
       schoolName: "دارالعلم کریڈٹ ایجوکیشن سسٹم",
@@ -784,6 +865,7 @@
       loginTimings: "اوقات: صبح 8:00 تا دوپہر 1:30، جمعہ صبح 8:00 تا دوپہر 12:00۔ فون / واٹس ایپ:",
       loginWaitingHint: "اگر آپ کی درخواست ابھی زیر التواء ہے تو لاگ ان کا پیغام بتا دے گا۔ ایڈمن کی منظوری سے پہلے آپ لاگ ان نہیں کر سکتے۔",
       loginLoggingIn: "لاگ ان ہو رہا ہے، براہ کرم انتظار کریں۔",
+      sessionEnded: "آپ کا سیشن ختم ہو گیا ہے۔ براہ کرم دوبارہ لاگ ان کریں۔",
       aboutSchool: "اسکول کے بارے میں",
       aboutAddress: "دارالعلم کریڈٹ ایجوکیشن سسٹم، دیپالپور کیمپس، پیپلی پہاڑ روڈ، رائل سٹی، دیپالپور، ضلع اوکاڑہ، پنجاب، پاکستان۔",
       aboutProject: "سعادت اسکول سسٹم اینڈ کالجز، فیصل آباد کا ایک منصوبہ۔",
@@ -957,11 +1039,98 @@
       autoBackupRecords: "ریکارڈ",
       autoBackupRestore: "بحال کریں",
       autoBackupRestoreConfirm: "کیا یہ کاپی بحال کر دی جائے؟ موجودہ تمام ڈیٹا اس کاپی سے بدل دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔",
-      autoBackupRestored: "کاپی بحال کر دی گئی۔"
+      autoBackupRestored: "کاپی بحال کر دی گئی۔",
+      /* Round 2 fixes: toasts, confirms, tabs, change password, errors. */
+      retry: "دوبارہ کوشش کریں",
+      sessionCheckTitle: "آپ کا سیشن چیک نہیں ہو سکا",
+      sessionCheckError: "پورٹل تک نہیں پہنچ سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+      feesLoadError: "فیس کی تفصیلات لوڈ نہیں ہو سکیں۔ براہ کرم بعد میں دوبارہ کوشش کریں۔",
+      networkError: "سرور تک نہیں پہنچ سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+      pwChanged: "آپ کا پاس ورڈ تبدیل کر دیا گیا ہے۔",
+      changePwTitle: "میرا پاس ورڈ تبدیل کریں",
+      changePwHint: "یہاں صرف اپنا پاس ورڈ تبدیل کیا جا سکتا ہے۔ پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔",
+      changePwCurrent: "موجودہ پاس ورڈ",
+      changePwNew: "نیا پاس ورڈ",
+      changePwButton: "پاس ورڈ تبدیل کریں",
+      tabOverview: "جائزہ",
+      tabRequests: "رسائی کی درخواستیں",
+      tabUsers: "صارفین",
+      tabClasses: "کلاسیں",
+      tabStudents: "طلبہ",
+      tabStaff: "عملے کی حاضری",
+      tabInstructions: "ہدایات",
+      tabTimetable: "ٹائم ٹیبل",
+      tabNotices: "نوٹس",
+      tabMessages: "پیغامات",
+      tabBackup: "ریکارڈ بیک اپ",
+      tabMyDay: "میرا دن",
+      tabAttendance: "حاضری",
+      tabHomework: "ہوم ورک",
+      tabExams: "امتحانات اور نمبر",
+      tabDiary: "ڈائری",
+      deleted: "حذف کر دیا گیا۔",
+      loggedOut: "آپ لاگ آؤٹ ہو گئے ہیں۔",
+      welcomeUser: "خوش آمدید، {name}۔",
+      requestRejected: "درخواست مسترد کر دی گئی۔",
+      parentApproved: "والدین منظور کر لیے گئے اور بچے سے منسلک کر دیے گئے۔",
+      teacherAssigned: "استاد کلاس کو تفویض کر دیا گیا۔",
+      parentLinked: "والدین بچے سے منسلک کر دیے گئے۔",
+      accountDeactivated: "اکاؤنٹ غیر فعال کر دیا گیا۔",
+      accountReactivated: "اکاؤنٹ دوبارہ فعال کر دیا گیا۔",
+      classAdded: "کلاس شامل کر دی گئی۔",
+      classRenamed: "کلاس کا نام بدل دیا گیا۔",
+      classDeleted: "کلاس حذف کر دی گئی۔",
+      studentAdded: "طالب علم شامل کر دیا گیا۔",
+      studentUpdated: "طالب علم اپ ڈیٹ کر دیا گیا۔ طالب علم منتخب کلاس میں منتقل کر دیا گیا ہے۔",
+      studentDeleted: "طالب علم حذف کر دیا گیا۔",
+      staffAttendanceMarked: "عملے کی حاضری لگا دی گئی۔",
+      staffReportDownloaded: "عملے کی رپورٹ ڈاؤن لوڈ کر لی گئی۔",
+      instructionSent: "ہدایت بھیج دی گئی۔",
+      lectureAdded: "لیکچر شامل کر دیا گیا۔",
+      lectureDeleted: "لیکچر حذف کر دیا گیا۔",
+      noticePosted: "نوٹس لگا دیا گیا۔",
+      messageSent: "پیغام بھیج دیا گیا۔",
+      courseAdded: "کورس شامل کر دیا گیا۔",
+      topicAdded: "موضوع شامل کر دیا گیا۔",
+      pickTeacherClass: "ایک استاد اور ایک کلاس منتخب کریں۔",
+      courseUpdated: "کورس اپ ڈیٹ کر دیا گیا۔",
+      topicDeleted: "موضوع حذف کر دیا گیا۔",
+      courseDeleted: "کورس حذف کر دیا گیا۔",
+      fullBackupDownloaded: "مکمل بیک اپ ڈاؤن لوڈ کر لیا گیا۔",
+      homeworkAdded: "ہوم ورک شامل کر دیا گیا۔",
+      homeworkDeleted: "ہوم ورک حذف کر دیا گیا۔",
+      examCreated: "امتحان بنا دیا گیا۔",
+      examDeleted: "امتحان اور اس کے نمبر حذف کر دیے گئے۔",
+      diaryNoteAdded: "ڈائری نوٹ شامل کر دیا گیا۔",
+      diaryNoteDeleted: "ڈائری نوٹ حذف کر دیا گیا۔",
+      logEntryAdded: "لاگ اندراج شامل کر دیا گیا۔",
+      logEntryDeleted: "لاگ اندراج حذف کر دیا گیا۔",
+      notesUploaded: "نوٹس اپ لوڈ کر دیے گئے۔",
+      fileDeleted: "فائل حذف کر دی گئی۔",
+      acknowledged: "تسلیم کر لیا گیا۔",
+      checkedIn: "آج کی حاضری لگ گئی۔",
+      allPresent: "تمام طلبہ حاضر لگا دیے گئے۔",
+      attendanceSaved: "{n} طلبہ کی حاضری محفوظ کر دی گئی۔",
+      marksSaved: "نمبر محفوظ کر دیے گئے۔",
+      confirmRejectRequest: "کیا یہ درخواست مسترد کر دی جائے؟ یہ شخص لاگ ان نہیں کر سکے گا۔",
+      confirmDeactivate: "کیا یہ اکاؤنٹ غیر فعال کر دیا جائے؟ یہ شخص فوراً لاگ آؤٹ ہو جائے گا اور لاگ ان نہیں کر سکے گا۔",
+      confirmDeleteClass: "کیا یہ کلاس حذف کر دی جائے؟ یہ صرف اس وقت حذف ہو سکتی ہے جب خالی ہو۔",
+      confirmDeleteStudent: "کیا یہ طالب علم حذف کر دیا جائے؟ اس کے والدین کے لنک، حاضری اور نمبر بھی ہٹا دیے جائیں گے۔",
+      confirmDeleteLecture: "کیا یہ لیکچر حذف کر دیا جائے؟",
+      confirmDeleteHomework: "کیا یہ ہوم ورک حذف کر دیا جائے؟",
+      confirmDeleteExam: "کیا یہ امتحان حذف کر دیا جائے؟ اس کے نمبر بھی حذف کر دیے جائیں گے۔ غلطی سے بنے امتحان کے لیے استعمال کریں۔",
+      confirmDeleteDiary: "کیا یہ ڈائری نوٹ حذف کر دیا جائے؟"
     }
   };
   var lang = localStorage.getItem(LANG_KEY) || "en";
-  function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+  /* t(key, vars) looks up the key in the current language, falling back to
+     English. vars replaces {name} style placeholders, so one key can carry
+     a dynamic value such as a student count. */
+  function t(key, vars) {
+    var s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(String(vars[k])); });
+    return s;
+  }
   function applyLang() {
     document.documentElement.lang = lang === "ur" ? "ur" : "en";
     document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
@@ -1017,6 +1186,28 @@
   }
   function hideSetupBanner() { bannerEl.classList.add("hidden"); bannerEl.textContent = ""; }
 
+  /* A 401 only ends the session when the server says the session itself is
+     dead: code SESSION_EXPIRED, or a message about the session expiring,
+     ending or being invalid, not being logged in, or a bad token. Any other
+     401, such as a wrong current password, is an ordinary error carrying
+     the server's real message, and the user stays logged in. */
+  function isSessionExpired(body) {
+    if (!body) return false;
+    if (body.code === "SESSION_EXPIRED") return true;
+    var msg = body.error || body.message || "";
+    return /session (expired|ended|invalid)|not logged in|invalid token|token expired/i.test(String(msg));
+  }
+  /* Clear the session and send the user to login. Returns the error to
+     throw, marked so callers such as the router can tell a dead session
+     apart from any other failure. */
+  function sessionExpiredError() {
+    clearSession();
+    location.hash = "#/login";
+    var err = new Error(t("sessionEnded"));
+    err.sessionExpired = true;
+    return err;
+  }
+
   /* API helper. Returns parsed JSON, or throws an Error with the server message, word for word. */
   async function api(path, options) {
     options = options || {};
@@ -1024,22 +1215,30 @@
     var headers = { "Content-Type": "application/json" };
     var token = getToken();
     if (token) headers["Authorization"] = "Bearer " + token;
-    var res = await fetch(API_BASE + path, {
-      method: options.method || "GET",
-      headers: headers,
-      body: options.body ? JSON.stringify(options.body) : undefined
-    });
-    /* A 401 only means "session ended" when a token was actually sent. A
-       public call such as login has no token, so its 401 must fall through
-       to the normal error path below and show the server's real message. */
-    if (res.status === 401 && token) {
-      clearSession();
-      location.hash = "#/login";
-      throw new Error("Your session ended. Please log in again.");
+    var res;
+    try {
+      res = await fetch(API_BASE + path, {
+        method: options.method || "GET",
+        headers: headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+    } catch (e) {
+      /* A fetch rejection means the network or the server could not be
+         reached at all. Show a friendly message, not the browser's raw
+         "Failed to fetch". Real server errors still come back as responses
+         and are handled below. */
+      throw new Error(t("networkError"));
     }
+    /* Read the body first. A 401 only means "session ended" when a token
+       was actually sent AND the body says the session itself is dead. A
+       public call such as login has no token, so its 401 falls through to
+       the normal error path below and shows the server's real message.
+       Any other 401 with a token, such as a wrong current password, does
+       the same, and the user stays logged in on the same page. */
     var text = await res.text();
     var data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (res.status === 401 && token && isSessionExpired(data)) throw sessionExpiredError();
     if (!res.ok) {
       var msg = (data && data.error) || ("Request failed, status " + res.status + ".");
       throw new Error(msg);
@@ -1049,8 +1248,17 @@
   /* CSV download helper, for the backup registers. */
   async function apiCsv(path, filename) {
     if (!API_CONFIGURED) throw new Error("The portal is being set up. Please try again later.");
-    var res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + getToken() } });
-    if (res.status === 401) { clearSession(); location.hash = "#/login"; throw new Error("Your session ended. Please log in again."); }
+    var token = getToken();
+    var res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + token } });
+    /* Read the body first: a 401 ends the session only when it says the
+       session itself is dead. Any other 401 falls through as a normal
+       download error with the server's real message. */
+    if (res.status === 401) {
+      var errData = null;
+      try { errData = await res.json(); } catch (e) { errData = null; }
+      if (token && isSessionExpired(errData)) throw sessionExpiredError();
+      throw new Error((errData && errData.error) || ("Download failed, status " + res.status + "."));
+    }
     if (!res.ok) {
       var data = null;
       try { data = await res.json(); } catch (e) { data = null; }
@@ -1180,17 +1388,35 @@
     var token = getToken();
     if (token) headers["Authorization"] = "Bearer " + token;
     var res = await fetch(API_BASE + path, { method: "POST", headers: headers, body: formData });
-    if (res.status === 401) { clearSession(); location.hash = "#/login"; throw new Error("Your session ended. Please log in again."); }
+    /* Read the body first: only a dead session clears the session and sends
+       the user to login. Any other 401 falls through as a normal upload
+       error with the server's real message. */
     var text = await res.text();
     var data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (res.status === 401 && token && isSessionExpired(data)) throw sessionExpiredError();
     if (!res.ok) throw new Error((data && data.error) || ("Upload failed, status " + res.status + "."));
     return data;
   }
   /* Download a file that needs the login token, using a blob, so the token never appears in a link. */
   async function downloadAuthFile(path, filename) {
-    var res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + getToken() } });
-    if (!res.ok) throw new Error("Download failed, status " + res.status + ".");
+    if (!API_CONFIGURED) throw new Error("The portal is being set up. Please try again later.");
+    var token = getToken();
+    var res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + token } });
+    /* Read the body first: a 401 ends the session only when it says the
+       session itself is dead. Any other 401 falls through as a normal
+       download error with the server's real message. */
+    if (res.status === 401) {
+      var errData = null;
+      try { errData = await res.json(); } catch (e) { errData = null; }
+      if (token && isSessionExpired(errData)) throw sessionExpiredError();
+      throw new Error((errData && errData.error) || ("Download failed, status " + res.status + "."));
+    }
+    if (!res.ok) {
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      throw new Error((data && data.error) || ("Download failed, status " + res.status + "."));
+    }
     var blob = await res.blob();
     downloadBlob(blob, filename);
   }
@@ -1211,7 +1437,7 @@
   /* Admin delete with a confirm step, then refresh through reloadFn. */
   async function adminDelete(path, reloadFn) {
     if (!confirmAction(t("confirmDelete"))) return;
-    try { await api(path, { method: "DELETE" }); toast("Deleted."); if (reloadFn) reloadFn(); }
+    try { await api(path, { method: "DELETE" }); toast(t("deleted")); if (reloadFn) reloadFn(); }
     catch (e) { toast(e.message); }
   }
   function bindAdminDeletes(root, reloadFn) {
@@ -1299,6 +1525,7 @@
     return { path: path, query: query };
   }
   function go(hash) { location.hash = hash; }
+  function dashboardHash(role) { return role === "admin" ? "#/admin" : role === "teacher" ? "#/teacher" : "#/parent"; }
   window.addEventListener("hashchange", route);
 
   async function route() {
@@ -1333,7 +1560,17 @@
       try {
         var meData = await api("/api/me");
         if (meData && meData.user) { user = meData.user; localStorage.setItem(USER_KEY, JSON.stringify(user)); }
-      } catch (e) { return; }
+      } catch (e) {
+        /* A dead session already cleared itself and went to login inside
+           api(). Any other failure, such as a network error or a server
+           error, is shown as an error card with a retry button instead of
+           silently leaving a skeleton or the previous view. */
+        if (e && e.sessionExpired) return;
+        viewEl.innerHTML = '<div class="card"><h2>' + esc(t("sessionCheckTitle")) + '</h2><div class="error">' + esc(e.message || t("sessionCheckError")) + '</div><p><button class="btn" id="sessionRetryBtn">' + esc(t("retry")) + "</button></p></div>";
+        var retryBtn = $("#sessionRetryBtn");
+        if (retryBtn) retryBtn.addEventListener("click", function () { route(); });
+        return;
+      }
     }
 
     /* Signed in users never see a blank public page: send them to their dashboard. */
@@ -1344,15 +1581,18 @@
     if (r.path === "/setup") return renderSetup();
     if (r.path === "/signup") return renderSignup();
     if (r.path === "/admin") {
-      if (!user || user.role !== "admin") { go("#/login"); return; }
+      if (!user) { go("#/login"); return; }
+      if (user.role !== "admin") { go(dashboardHash(user.role)); return; }
       return renderAdmin(r.query.tab || "overview");
     }
     if (r.path === "/teacher") {
-      if (!user || user.role !== "teacher") { go("#/login"); return; }
+      if (!user) { go("#/login"); return; }
+      if (user.role !== "teacher") { go(dashboardHash(user.role)); return; }
       return renderTeacher(r.query.tab || "myday");
     }
     if (r.path === "/parent") {
-      if (!user || user.role !== "parent") { go("#/login"); return; }
+      if (!user) { go("#/login"); return; }
+      if (user.role !== "parent") { go(dashboardHash(user.role)); return; }
       return renderParent(r.query.month || monthStr());
     }
     /* Default: the landing page for logged out users. If already logged in,
@@ -1383,7 +1623,7 @@
     clearSession();
     api("/api/logout", { method: "POST" }).catch(function () { /* Logout locally even if the call fails. */ });
     go("#/login");
-    toast("You are logged out.");
+    toast(t("loggedOut"));
   });
 
   /* Shared page head for dashboards */
@@ -1391,7 +1631,7 @@
     var user = getUser() || {};
     return '<div class="card"><h2>' + esc(title) + '</h2>' +
       '<p class="muted">Logged in as <strong>' + esc(user.name || "") + '</strong> (' + esc(user.role || "") + ", " + esc(user.email || user.phone || "") + "). " + esc(sub || "") + '</p>' +
-      '<p><button type="button" class="btn btn-outline btn-small" id="changePwLink">Change my password</button></p></div>';
+      '<p><button type="button" class="btn btn-outline btn-small" id="changePwLink">' + esc(t("changePwTitle")) + '</button></p></div>';
   }
   function tabsHtml(base, tabs, active) {
     return '<div class="tabs tabs-sticky" role="tablist">' + tabs.map(function (tb) {
@@ -1404,12 +1644,12 @@
     });
   }
   function changePasswordCard() {
-    return '<div class="card" id="changePassword"><h3>Change my password</h3>' +
-      '<p class="hint">Only your own password can be changed here. Passwords are at least 6 characters.</p>' +
+    return '<div class="card" id="changePassword"><h3>' + esc(t("changePwTitle")) + '</h3>' +
+      '<p class="hint">' + esc(t("changePwHint")) + '</p>' +
       '<div id="pwMsg"></div>' +
-      '<form id="pwForm"><label for="pwCurrent">Current password</label><input id="pwCurrent" type="password" required autocomplete="current-password">' +
-      '<label for="pwNew">New password</label><input id="pwNew" type="password" required minlength="6" autocomplete="new-password">' +
-      '<p><button class="btn" type="submit">Change password</button></p></form></div>';
+      '<form id="pwForm"><label for="pwCurrent">' + esc(t("changePwCurrent")) + '</label><input id="pwCurrent" type="password" required autocomplete="current-password">' +
+      '<label for="pwNew">' + esc(t("changePwNew")) + '</label><input id="pwNew" type="password" required minlength="6" autocomplete="new-password">' +
+      '<p><button class="btn" type="submit">' + esc(t("changePwButton")) + '</button></p></form></div>';
   }
   function bindChangePassword() {
     var form = $("#pwForm");
@@ -1419,7 +1659,7 @@
       var msg = $("#pwMsg");
       try {
         await api("/api/change-password", { method: "POST", body: { currentPassword: $("#pwCurrent").value, newPassword: $("#pwNew").value } });
-        fieldSuccess(msg, "Your password is changed.");
+        fieldSuccess(msg, t("pwChanged"));
         form.reset();
       } catch (err) { fieldError(msg, err); }
     });
@@ -1456,7 +1696,7 @@
       try {
         var data = await api("/api/login", { method: "POST", body: { login: $("#loginPhone").value.trim(), password: $("#loginPassword").value } });
         setSession(data.token, data.user);
-        toast("Welcome, " + data.user.name + ".");
+        toast(t("welcomeUser", { name: data.user.name }));
         go(data.user.role === "admin" ? "#/admin" : data.user.role === "teacher" ? "#/teacher" : "#/parent");
       } catch (err) {
         fieldError(msg, err);
@@ -1637,21 +1877,21 @@
   async function renderAdmin(tab) {
     function adminTabsDef(pendingCount, unreadTotal) {
       return [
-        { id: "overview", label: "Overview" },
-        { id: "requests", label: "Access requests", badge: pendingCount || null },
-        { id: "users", label: "Users" },
-        { id: "classes", label: "Classes" },
-        { id: "students", label: "Students" },
+        { id: "overview", label: t("tabOverview") },
+        { id: "requests", label: t("tabRequests"), badge: pendingCount || null },
+        { id: "users", label: t("tabUsers") },
+        { id: "classes", label: t("tabClasses") },
+        { id: "students", label: t("tabStudents") },
         { id: "fees", label: t("fees") },
         { id: "admissions", label: t("admissions") },
         { id: "courses", label: t("courses") },
         { id: "preview", label: t("teacherPreview") },
-        { id: "staff", label: "Staff attendance" },
-        { id: "instructions", label: "Instructions" },
-        { id: "timetable", label: "Timetable" },
-        { id: "notices", label: "Notices" },
-        { id: "messages", label: "Messages", badge: unreadTotal || null },
-        { id: "backup", label: "Records backup" }
+        { id: "staff", label: t("tabStaff") },
+        { id: "instructions", label: t("tabInstructions") },
+        { id: "timetable", label: t("tabTimetable") },
+        { id: "notices", label: t("tabNotices") },
+        { id: "messages", label: t("tabMessages"), badge: unreadTotal || null },
+        { id: "backup", label: t("tabBackup") }
       ];
     }
     function renderAdminTabs(pendingCount, unreadTotal) {
@@ -1774,8 +2014,8 @@
       }).join("") + "</div></div>";
     body.querySelectorAll("[data-reject]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        if (!confirmAction("Reject this request? The person will not be able to log in.")) return;
-        try { await api("/api/admin/requests/" + btn.getAttribute("data-reject") + "/reject", { method: "POST" }); lastRequestDecision = t("requestDecisionRejected"); toast("Request rejected."); renderAdmin("requests"); }
+        if (!confirmAction(t("confirmRejectRequest"))) return;
+        try { await api("/api/admin/requests/" + btn.getAttribute("data-reject") + "/reject", { method: "POST" }); lastRequestDecision = t("requestDecisionRejected"); toast(t("requestRejected")); renderAdmin("requests"); }
         catch (e) { fieldError($("#reqMsg"), e); }
       });
     });
@@ -1784,7 +2024,7 @@
         var id = btn.getAttribute("data-approve-teacher");
         var classId = $("#approveClass-" + id).value;
         if (!classId) { fieldError($("#reqMsg"), new Error("Pick the class to assign before approving.")); return; }
-        try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: { classId: Number(classId) } }); lastRequestDecision = t("requestDecisionApprovedTeacher"); toast("Teacher approved."); renderAdmin("requests"); }
+        try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: { classId: Number(classId) } }); lastRequestDecision = t("requestDecisionApprovedTeacher"); toast(t("requestDecisionApprovedTeacher")); renderAdmin("requests"); }
         catch (e) { fieldError($("#reqMsg"), e); }
       });
     });
@@ -1798,7 +2038,7 @@
         if (studentId) payload.studentId = Number(studentId);
         else if (newName && newClassId) { payload.newStudentName = newName; payload.newStudentClassId = Number(newClassId); }
         else { fieldError($("#reqMsg"), new Error("Pick an existing student, or enter a new student name and class.")); return; }
-        try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: payload }); lastRequestDecision = t("requestDecisionApprovedParent"); toast("Parent approved and linked to the child."); renderAdmin("requests"); }
+        try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: payload }); lastRequestDecision = t("requestDecisionApprovedParent"); toast(t("parentApproved")); renderAdmin("requests"); }
         catch (e) { fieldError($("#reqMsg"), e); }
       });
     });
@@ -1820,12 +2060,12 @@
       '<div id="userList">' + userRows(list, me) + "</div></div></div>";
     $("#assignForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: Number($("#assignTeacher").value), classId: Number($("#assignClass").value) } }); toast("Teacher assigned to the class."); }
+      try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: Number($("#assignTeacher").value), classId: Number($("#assignClass").value) } }); toast(t("teacherAssigned")); }
       catch (err) { fieldError($("#userMsg"), err); }
     });
     $("#linkForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/admin/link-parent", { method: "POST", body: { parentId: Number($("#linkParent").value), studentId: Number($("#linkStudent").value) } }); toast("Parent linked to the child."); }
+      try { await api("/api/admin/link-parent", { method: "POST", body: { parentId: Number($("#linkParent").value), studentId: Number($("#linkStudent").value) } }); toast(t("parentLinked")); }
       catch (err) { fieldError($("#userMsg"), err); }
     });
     $("#userRoleFilter").addEventListener("change", async function (e) {
@@ -1840,14 +2080,14 @@
     function bindUserButtons() {
       body.querySelectorAll("[data-deactivate]").forEach(function (btn) {
         btn.addEventListener("click", async function () {
-          if (!confirmAction("Deactivate this account? The person will be logged out at once and cannot log in.")) return;
-          try { await api("/api/admin/users/" + btn.getAttribute("data-deactivate") + "/deactivate", { method: "POST" }); toast("Account deactivated."); renderAdmin("users"); }
+          if (!confirmAction(t("confirmDeactivate"))) return;
+          try { await api("/api/admin/users/" + btn.getAttribute("data-deactivate") + "/deactivate", { method: "POST" }); toast(t("accountDeactivated")); renderAdmin("users"); }
           catch (e) { fieldError($("#userMsg"), e); }
         });
       });
       body.querySelectorAll("[data-reactivate]").forEach(function (btn) {
         btn.addEventListener("click", async function () {
-          try { await api("/api/admin/users/" + btn.getAttribute("data-reactivate") + "/reactivate", { method: "POST" }); toast("Account reactivated."); renderAdmin("users"); }
+          try { await api("/api/admin/users/" + btn.getAttribute("data-reactivate") + "/reactivate", { method: "POST" }); toast(t("accountReactivated")); renderAdmin("users"); }
           catch (e) { fieldError($("#userMsg"), e); }
         });
       });
@@ -1879,21 +2119,21 @@
       '<p class="hint">A class can only be deleted when it is empty. If it has students or records, the delete is refused and the reason is shown.</p></div></div>';
     $("#addClassForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/classes", { method: "POST", body: { name: $("#newClassName").value.trim() } }); toast("Class added."); renderAdmin("classes"); }
+      try { await api("/api/classes", { method: "POST", body: { name: $("#newClassName").value.trim() } }); toast(t("classAdded")); renderAdmin("classes"); }
       catch (err) { fieldError($("#classMsg"), err); }
     });
     body.querySelectorAll("[data-rename-btn]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         var id = btn.getAttribute("data-rename-btn");
         var name = $('input[data-rename="' + id + '"]').value.trim();
-        try { await api("/api/classes/" + id, { method: "PUT", body: { name: name } }); toast("Class renamed."); renderAdmin("classes"); }
+        try { await api("/api/classes/" + id, { method: "PUT", body: { name: name } }); toast(t("classRenamed")); renderAdmin("classes"); }
         catch (e) { fieldError($("#classMsg"), e); }
       });
     });
     body.querySelectorAll("[data-del-class]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        if (!confirmAction("Delete this class? It can only be deleted when it is empty.")) return;
-        try { await api("/api/classes/" + btn.getAttribute("data-del-class"), { method: "DELETE" }); toast("Class deleted."); renderAdmin("classes"); }
+        if (!confirmAction(t("confirmDeleteClass"))) return;
+        try { await api("/api/classes/" + btn.getAttribute("data-del-class"), { method: "DELETE" }); toast(t("classDeleted")); renderAdmin("classes"); }
         catch (e) { fieldError($("#classMsg"), e); }
       });
     });
@@ -1911,7 +2151,7 @@
       e.preventDefault();
       var classId = $("#newStuClass").value;
       if (!classId) { fieldError($("#stuMsg"), new Error("Pick a class for the student.")); return; }
-      try { await api("/api/students", { method: "POST", body: { name: $("#newStuName").value.trim(), classId: Number(classId) } }); toast("Student added."); renderAdmin("students"); }
+      try { await api("/api/students", { method: "POST", body: { name: $("#newStuName").value.trim(), classId: Number(classId) } }); toast(t("studentAdded")); renderAdmin("students"); }
       catch (err) { fieldError($("#stuMsg"), err); }
     });
     $("#stuClassFilter").addEventListener("change", async function (e) {
@@ -1928,14 +2168,14 @@
           var id = btn.getAttribute("data-save-stu");
           var name = $('input[data-stu-name="' + id + '"]').value.trim();
           var classId = $('select[data-stu-class="' + id + '"]').value;
-          try { await api("/api/students/" + id, { method: "PUT", body: { name: name, classId: Number(classId) } }); toast("Student updated. The student is moved to the chosen class."); renderAdmin("students"); }
+          try { await api("/api/students/" + id, { method: "PUT", body: { name: name, classId: Number(classId) } }); toast(t("studentUpdated")); renderAdmin("students"); }
           catch (e) { fieldError($("#stuMsg"), e); }
         });
       });
       body.querySelectorAll("[data-del-stu]").forEach(function (btn) {
         btn.addEventListener("click", async function () {
-          if (!confirmAction("Delete this student? Their parent links, attendance rows and marks are also removed.")) return;
-          try { await api("/api/students/" + btn.getAttribute("data-del-stu"), { method: "DELETE" }); toast("Student deleted."); renderAdmin("students"); }
+          if (!confirmAction(t("confirmDeleteStudent"))) return;
+          try { await api("/api/students/" + btn.getAttribute("data-del-stu"), { method: "DELETE" }); toast(t("studentDeleted")); renderAdmin("students"); }
           catch (e) { fieldError($("#stuMsg"), e); }
         });
       });
@@ -1976,14 +2216,14 @@
       '<div id="dayResult"></div></div></div>';
     $("#staffForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: Number($("#staffTeacher").value), date: $("#staffDate").value, status: $("#staffStatus").value } }); toast("Staff attendance marked."); renderAdmin("staff"); }
+      try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: Number($("#staffTeacher").value), date: $("#staffDate").value, status: $("#staffStatus").value } }); toast(t("staffAttendanceMarked")); renderAdmin("staff"); }
       catch (err) { fieldError($("#staffMsg"), err); }
     });
     bindAdminDeletes(body, function () { renderAdmin("staff"); });
     $("#staffCsvBtn").addEventListener("click", function () {
       if (!currentReport) { toast(t("reportNotAvailable")); return; }
       downloadBlob(new Blob([staffReportCsv(currentReport)], { type: "text/csv" }), "dar-e-ilm-staff-report-" + (currentReport.month || monthStr()) + ".csv");
-      toast("Staff report downloaded.");
+      toast(t("staffReportDownloaded"));
     });
     async function loadStaffMonth(m) {
       try {
@@ -2061,7 +2301,7 @@
       e.preventDefault();
       var tid = $("#insTeacher").value;
       var payload = { title: $("#insTitle").value.trim(), body: $("#insBody").value.trim(), dueDate: $("#insDue").value || undefined, targetTeacherId: tid ? Number(tid) : null };
-      try { await api("/api/instructions", { method: "POST", body: payload }); toast("Instruction sent."); renderAdmin("instructions"); }
+      try { await api("/api/instructions", { method: "POST", body: payload }); toast(t("instructionSent")); renderAdmin("instructions"); }
       catch (err) { fieldError($("#insMsg"), err); }
     });
   }
@@ -2100,7 +2340,7 @@
       e.preventDefault();
       try {
         await api("/api/timetable", { method: "POST", body: { classId: Number($("#ttClass").value), teacherId: Number($("#ttTeacher").value), day: $("#ttDay").value, subject: $("#ttSubject").value.trim(), startTime: $("#ttStart").value, endTime: $("#ttEnd").value } });
-        toast("Lecture added."); renderAdmin("timetable");
+        toast(t("lectureAdded")); renderAdmin("timetable");
       } catch (err) { fieldError($("#ttMsg"), err); }
     });
     bindTimetableButtons(body, "admin");
@@ -2128,8 +2368,8 @@
   function bindTimetableButtons(root, role) {
     root.querySelectorAll("[data-del-tt]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        if (!confirmAction("Delete this lecture?")) return;
-        try { await api("/api/timetable/" + btn.getAttribute("data-del-tt"), { method: "DELETE" }); toast("Lecture deleted."); if (role === "admin") renderAdmin("timetable"); else renderTeacher("timetable"); }
+        if (!confirmAction(t("confirmDeleteLecture"))) return;
+        try { await api("/api/timetable/" + btn.getAttribute("data-del-tt"), { method: "DELETE" }); toast(t("lectureDeleted")); if (role === "admin") renderAdmin("timetable"); else renderTeacher("timetable"); }
         catch (e) { toast(e.message); }
       });
     });
@@ -2145,7 +2385,7 @@
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_allNoticesTitle")) + '</h3></div><div class="card-body">' + noticeRows(data.notices || [], true) + "</div></div>";
     $("#noticeForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/notices", { method: "POST", body: { title: $("#noticeTitle").value.trim(), body: $("#noticeBody").value.trim(), scope: $("#noticeScope").value } }); toast("Notice posted."); renderAdmin("notices"); }
+      try { await api("/api/notices", { method: "POST", body: { title: $("#noticeTitle").value.trim(), body: $("#noticeBody").value.trim(), scope: $("#noticeScope").value } }); toast(t("noticePosted")); renderAdmin("notices"); }
       catch (err) { fieldError($("#noticeMsg"), err); }
     });
     bindAdminDeletes(body, function () { renderAdmin("notices"); });
@@ -2223,7 +2463,7 @@
         e.preventDefault();
         try {
           await api("/api/messages", { method: "POST", body: { receiverId: otherUserId, body: $("#threadReplyText").value.trim() } });
-          toast("Message sent.");
+          toast(t("messageSent"));
           openThread(box, otherUserId, otherName);
         } catch (err) { fieldError($("#threadReplyMsg"), err); }
       });
@@ -2522,7 +2762,7 @@
       e.preventDefault();
       var classId = $("#courseClass").value, teacherId = $("#courseTeacher").value;
       if (!classId || !teacherId) { fieldError($("#courseMsg"), new Error("Pick a class and a teacher for the course.")); return; }
-      try { await api("/api/courses", { method: "POST", body: { name: $("#courseName").value.trim(), subject: $("#courseSubject").value.trim(), classId: Number(classId), teacherId: Number(teacherId), description: $("#courseDesc").value.trim() } }); toast("Course added."); renderAdmin("courses"); }
+      try { await api("/api/courses", { method: "POST", body: { name: $("#courseName").value.trim(), subject: $("#courseSubject").value.trim(), classId: Number(classId), teacherId: Number(teacherId), description: $("#courseDesc").value.trim() } }); toast(t("courseAdded")); renderAdmin("courses"); }
       catch (err) { fieldError($("#courseMsg"), err); }
     });
     bindCourseButtons(body, classes.classes, teachers.users || []);
@@ -2560,7 +2800,7 @@
         var title = form.querySelector("[data-topic-title]").value.trim();
         var details = form.querySelector("[data-topic-details]").value.trim();
         if (!title) return;
-        try { await api("/api/courses/" + courseId + "/topics", { method: "POST", body: { title: title, details: details } }); toast("Topic added."); renderAdmin("courses"); }
+        try { await api("/api/courses/" + courseId + "/topics", { method: "POST", body: { title: title, details: details } }); toast(t("topicAdded")); renderAdmin("courses"); }
         catch (err) { toast(err.message); }
       });
     });
@@ -2570,10 +2810,10 @@
         var courseId = form.getAttribute("data-edit-form");
         var teacherId = form.querySelector("[data-edit-teacher]").value;
         var classId = form.querySelector("[data-edit-class]").value;
-        if (!teacherId || !classId) { toast("Pick a teacher and a class."); return; }
+        if (!teacherId || !classId) { toast(t("pickTeacherClass")); return; }
         try {
           await api("/api/courses/" + courseId, { method: "PUT", body: { teacherId: Number(teacherId), classId: Number(classId), subject: form.querySelector("[data-edit-subject]").value.trim(), description: form.querySelector("[data-edit-desc]").value.trim() } });
-          toast("Course updated."); renderAdmin("courses");
+          toast(t("courseUpdated")); renderAdmin("courses");
         } catch (err) { toast(err.message); }
       });
     });
@@ -2581,14 +2821,14 @@
       btn.addEventListener("click", async function () {
         var parts = btn.getAttribute("data-del-topic").split(":");
         if (!confirmAction(t("confirmDelete"))) return;
-        try { await api("/api/courses/" + parts[0] + "/topics/" + parts[1], { method: "DELETE" }); toast("Topic deleted."); renderAdmin("courses"); }
+        try { await api("/api/courses/" + parts[0] + "/topics/" + parts[1], { method: "DELETE" }); toast(t("topicDeleted")); renderAdmin("courses"); }
         catch (e) { toast(e.message); }
       });
     });
     body.querySelectorAll("[data-del-course]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDelete"))) return;
-        try { await api("/api/courses/" + btn.getAttribute("data-del-course"), { method: "DELETE" }); toast("Course deleted."); renderAdmin("courses"); }
+        try { await api("/api/courses/" + btn.getAttribute("data-del-course"), { method: "DELETE" }); toast(t("courseDeleted")); renderAdmin("courses"); }
         catch (e) { toast(e.message); }
       });
     });
@@ -2736,7 +2976,7 @@
       });
     });
     $("#fullBackupBtn").addEventListener("click", async function () {
-      try { var data = await api("/api/admin/backup"); downloadJson(data, "dar-e-ilm-full-backup-" + todayStr() + ".json"); toast("Full backup downloaded."); }
+      try { var data = await api("/api/admin/backup"); downloadJson(data, "dar-e-ilm-full-backup-" + todayStr() + ".json"); toast(t("fullBackupDownloaded")); }
       catch (e) { fieldError($("#backupMsg"), e); }
     });
     body.querySelectorAll("[data-csv]").forEach(function (btn) {
@@ -2811,19 +3051,19 @@
   async function renderTeacher(tab) {
     function teacherTabsDef(unreadTotal) {
       return [
-        { id: "myday", label: "My Day" },
-        { id: "attendance", label: "Attendance" },
+        { id: "myday", label: t("tabMyDay") },
+        { id: "attendance", label: t("tabAttendance") },
         { id: "fees", label: t("fees") },
-        { id: "homework", label: "Homework" },
-        { id: "exams", label: "Exams and marks" },
-        { id: "diary", label: "Diary" },
+        { id: "homework", label: t("tabHomework") },
+        { id: "exams", label: t("tabExams") },
+        { id: "diary", label: t("tabDiary") },
         { id: "teaching", label: t("whatITaught") },
         { id: "notes", label: t("myNotes") },
         { id: "courses", label: t("myCourses") },
-        { id: "notices", label: "Notices" },
-        { id: "timetable", label: "Timetable" },
-        { id: "instructions", label: "Instructions" },
-        { id: "messages", label: "Messages", badge: unreadTotal || null }
+        { id: "notices", label: t("tabNotices") },
+        { id: "timetable", label: t("tabTimetable") },
+        { id: "instructions", label: t("tabInstructions") },
+        { id: "messages", label: t("tabMessages"), badge: unreadTotal || null }
       ];
     }
     function renderTeacherTabs(unreadTotal) {
@@ -2884,7 +3124,7 @@
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div></div>" : "") +
       "</div></div>";
     $("#checkinBtn").addEventListener("click", async function () {
-      try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: me.id, date: todayStr(), status: "Present" } }); fieldSuccess($("#checkinMsg"), "Checked in for today."); }
+      try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: me.id, date: todayStr(), status: "Present" } }); fieldSuccess($("#checkinMsg"), t("checkedIn")); }
       catch (e) { fieldError($("#checkinMsg"), e); }
     });
   }
@@ -2943,7 +3183,7 @@
     $("#attAllPresent").addEventListener("click", async function () {
       var classId = $("#attClass").value;
       if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
-      try { await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, markAllPresent: true } }); fieldSuccess($("#attMsg"), "All students marked present."); loadStudents(); }
+      try { await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, markAllPresent: true } }); fieldSuccess($("#attMsg"), t("allPresent")); loadStudents(); }
       catch (e) { fieldError($("#attMsg"), e); }
     });
     $("#attSave").addEventListener("click", async function () {
@@ -2951,7 +3191,7 @@
       if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var entries = Object.keys(marks).map(function (sid) { return { studentId: Number(sid), status: marks[sid] }; });
       if (!entries.length) { fieldError($("#attMsg"), new Error(t("tch_loadFirst"))); return; }
-      try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, entries: entries } }); fieldSuccess($("#attMsg"), "Attendance saved for " + (r.marked || entries.length) + " students."); }
+      try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, entries: entries } }); fieldSuccess($("#attMsg"), t("attendanceSaved", { n: r.marked || entries.length })); }
       catch (e) { fieldError($("#attMsg"), e); }
     });
     $("#attMonthBtn").addEventListener("click", async function () {
@@ -3099,7 +3339,7 @@
       '<div class="card">' + sectionHeadHtml(t("tch_myHomework")) + homeworkRows(data.homework || [], me.id) + "</div>";
     $("#hwForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/homework", { method: "POST", body: { classId: Number($("#hwClass").value), title: $("#hwTitle").value.trim(), details: $("#hwDetails").value.trim(), dueDate: $("#hwDue").value || undefined } }); toast("Homework added."); renderTeacher("homework"); }
+      try { await api("/api/homework", { method: "POST", body: { classId: Number($("#hwClass").value), title: $("#hwTitle").value.trim(), details: $("#hwDetails").value.trim(), dueDate: $("#hwDue").value || undefined } }); toast(t("homeworkAdded")); renderTeacher("homework"); }
       catch (err) { fieldError($("#hwMsg"), err); }
     });
     bindHomeworkDelete(body);
@@ -3116,8 +3356,8 @@
   function bindHomeworkDelete(root) {
     root.querySelectorAll("[data-del-hw]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        if (!confirmAction("Delete this homework?")) return;
-        try { await api("/api/homework/" + btn.getAttribute("data-del-hw"), { method: "DELETE" }); toast("Homework deleted."); renderTeacher("homework"); }
+        if (!confirmAction(t("confirmDeleteHomework"))) return;
+        try { await api("/api/homework/" + btn.getAttribute("data-del-hw"), { method: "DELETE" }); toast(t("homeworkDeleted")); renderTeacher("homework"); }
         catch (e) { toast(e.message); }
       });
     });
@@ -3142,7 +3382,7 @@
       '<div class="field-row"><select id="rcStudent"><option value="">' + esc(t("tch_selectStudent")) + '</option></select><button class="btn" type="button" id="rcBtn">' + esc(t("tch_viewReportCard")) + '</button></div><div id="rcResult"></div></div>';
     $("#examForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/exams", { method: "POST", body: { classId: Number($("#examClass").value), title: $("#examTitle").value.trim(), totalMarks: Number($("#examTotal").value), date: $("#examDate").value } }); toast("Exam created."); renderTeacher("exams"); }
+      try { await api("/api/exams", { method: "POST", body: { classId: Number($("#examClass").value), title: $("#examTitle").value.trim(), totalMarks: Number($("#examTotal").value), date: $("#examDate").value } }); toast(t("examCreated")); renderTeacher("exams"); }
       catch (err) { fieldError($("#examMsg"), err); }
     });
     body.querySelectorAll("[data-marks]").forEach(function (btn) {
@@ -3160,15 +3400,15 @@
           e.preventDefault();
           var marks = [];
           box.querySelectorAll("[data-marks-for]").forEach(function (inp) { marks.push({ studentId: Number(inp.getAttribute("data-marks-for")), marksObtained: Number(inp.value) }); });
-          try { await api("/api/exams/" + examId + "/marks", { method: "POST", body: { marks: marks } }); fieldSuccess($("#marksMsg"), "Marks saved."); }
+          try { await api("/api/exams/" + examId + "/marks", { method: "POST", body: { marks: marks } }); fieldSuccess($("#marksMsg"), t("marksSaved")); }
           catch (err) { fieldError($("#marksMsg"), err); }
         });
       });
     });
     body.querySelectorAll("[data-del-exam]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        if (!confirmAction("Delete this exam? Its marks are deleted too. Use this for a mistaken exam.")) return;
-        try { await api("/api/exams/" + btn.getAttribute("data-del-exam"), { method: "DELETE" }); toast("Exam and its marks deleted."); renderTeacher("exams"); }
+        if (!confirmAction(t("confirmDeleteExam"))) return;
+        try { await api("/api/exams/" + btn.getAttribute("data-del-exam"), { method: "DELETE" }); toast(t("examDeleted")); renderTeacher("exams"); }
         catch (e) { toast(e.message); }
       });
     });
@@ -3197,13 +3437,13 @@
       '<div class="card">' + sectionHeadHtml(t("tch_myDiary")) + diaryRows(data.diary || [], me.id) + "</div>";
     $("#diaryForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/diary", { method: "POST", body: { classId: Number($("#diaryClass").value), text: $("#diaryText").value.trim(), date: $("#diaryDate").value } }); toast("Diary note added."); renderTeacher("diary"); }
+      try { await api("/api/diary", { method: "POST", body: { classId: Number($("#diaryClass").value), text: $("#diaryText").value.trim(), date: $("#diaryDate").value } }); toast(t("diaryNoteAdded")); renderTeacher("diary"); }
       catch (err) { fieldError($("#diaryMsg"), err); }
     });
     body.querySelectorAll("[data-del-diary]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        if (!confirmAction("Delete this diary note?")) return;
-        try { await api("/api/diary/" + btn.getAttribute("data-del-diary"), { method: "DELETE" }); toast("Diary note deleted."); renderTeacher("diary"); }
+        if (!confirmAction(t("confirmDeleteDiary"))) return;
+        try { await api("/api/diary/" + btn.getAttribute("data-del-diary"), { method: "DELETE" }); toast(t("diaryNoteDeleted")); renderTeacher("diary"); }
         catch (e) { toast(e.message); }
       });
     });
@@ -3242,13 +3482,13 @@
       var payload = { date: $("#logDate").value, classId: Number(classId), subject: $("#logSubject").value.trim(), topic: $("#logTopic").value.trim(), notes: $("#logNotes").value.trim() };
       var courseId = $("#logCourse").value;
       if (courseId) payload.courseId = Number(courseId);
-      try { await api("/api/teaching-logs", { method: "POST", body: payload }); toast("Log entry added."); renderTeacher("teaching"); }
+      try { await api("/api/teaching-logs", { method: "POST", body: payload }); toast(t("logEntryAdded")); renderTeacher("teaching"); }
       catch (err) { fieldError($("#logMsg"), err); }
     });
     body.querySelectorAll("[data-del-log]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDelete"))) return;
-        try { await api("/api/teaching-logs/" + btn.getAttribute("data-del-log"), { method: "DELETE" }); toast("Log entry deleted."); renderTeacher("teaching"); }
+        try { await api("/api/teaching-logs/" + btn.getAttribute("data-del-log"), { method: "DELETE" }); toast(t("logEntryDeleted")); renderTeacher("teaching"); }
         catch (err) { toast(err.message); }
       });
     });
@@ -3290,7 +3530,7 @@
       fd.append("classId", classId);
       var courseId = $("#fileCourse").value;
       if (courseId) fd.append("courseId", courseId);
-      try { await apiUpload("/api/notes-files/upload", fd); toast("Notes uploaded."); renderTeacher("notes"); }
+      try { await apiUpload("/api/notes-files/upload", fd); toast(t("notesUploaded")); renderTeacher("notes"); }
       catch (err) { fieldError($("#fileMsg"), err); }
     });
     bindNotesFileButtons(body, function () { renderTeacher("notes"); });
@@ -3309,7 +3549,7 @@
     root.querySelectorAll("[data-del-file]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDelete"))) return;
-        try { await api("/api/notes-files/" + btn.getAttribute("data-del-file"), { method: "DELETE" }); toast("File deleted."); if (reloadFn) reloadFn(); }
+        try { await api("/api/notes-files/" + btn.getAttribute("data-del-file"), { method: "DELETE" }); toast(t("fileDeleted")); if (reloadFn) reloadFn(); }
         catch (e) { toast(e.message); }
       });
     });
@@ -3340,7 +3580,7 @@
       '<div class="card">' + sectionHeadHtml(t("tch_allNotices")) + noticeRows(data.notices || []) + "</div>";
     $("#tnForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/notices", { method: "POST", body: { title: $("#tnTitle").value.trim(), body: $("#tnBody").value.trim(), scope: $("#tnScope").value } }); toast("Notice posted."); renderTeacher("notices"); }
+      try { await api("/api/notices", { method: "POST", body: { title: $("#tnTitle").value.trim(), body: $("#tnBody").value.trim(), scope: $("#tnScope").value } }); toast(t("noticePosted")); renderTeacher("notices"); }
       catch (err) { fieldError($("#tnMsg"), err); }
     });
   }
@@ -3360,7 +3600,7 @@
       '<h3 class="card-title">' + esc(t("tch_myLectures")) + "</h3>" + timetableRows(data.timetable || [], true) + "</div>";
     $("#myTtForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/timetable", { method: "POST", body: { classId: Number($("#myTtClass").value), teacherId: me.id, day: $("#myTtDay").value, subject: $("#myTtSubject").value.trim(), startTime: $("#myTtStart").value, endTime: $("#myTtEnd").value } }); toast("Lecture added."); renderTeacher("timetable"); }
+      try { await api("/api/timetable", { method: "POST", body: { classId: Number($("#myTtClass").value), teacherId: me.id, day: $("#myTtDay").value, subject: $("#myTtSubject").value.trim(), startTime: $("#myTtStart").value, endTime: $("#myTtEnd").value } }); toast(t("lectureAdded")); renderTeacher("timetable"); }
       catch (err) { fieldError($("#ttMsg"), err); }
     });
     bindTimetableButtons(body, "teacher");
@@ -3371,7 +3611,7 @@
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_instructions")) + '<div id="tiMsg"></div>' + instructionRows(data.instructions || [], [], false) + "</div>";
     body.querySelectorAll("[data-ack]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
-        try { await api("/api/instructions/" + btn.getAttribute("data-ack") + "/ack", { method: "POST" }); toast("Acknowledged."); renderTeacher("instructions"); }
+        try { await api("/api/instructions/" + btn.getAttribute("data-ack") + "/ack", { method: "POST" }); toast(t("acknowledged")); renderTeacher("instructions"); }
         catch (e) { fieldError($("#tiMsg"), e); }
       });
     });
@@ -3392,6 +3632,9 @@
   }
 
   /* Parent fees card: current month status per child plus payment history. */
+  function parentFeesErrorHtml() {
+    return '<div class="card" id="fees">' + sectionHeadHtml(t("fees")) + '<div class="error">' + esc(t("feesLoadError")) + "</div></div>";
+  }
   function parentFeesCardHtml(list, month) {
     if (!list || !list.length) return '<div class="card" id="fees">' + sectionHeadHtml(t("fees")) + emptyStateHtml(t("feeNoFeeInfo")) + "</div>";
     return '<div class="card" id="fees">' + sectionHeadHtml(t("fees") + " (" + month + ")") + list.map(function (c) {
@@ -3417,9 +3660,10 @@
       var overview = data.overview || data;
       var children = overview.children || data.children || [];
       var notices = overview.notices || data.notices || [];
-      var feeData = await api("/api/parent/fees").catch(function () { return { children: [] }; });
+      var feeFailed = false;
+      var feeData = await api("/api/parent/fees").catch(function () { feeFailed = true; return { children: [] }; });
       var feeChildren = feeData.children || [];
-      var feeCard = parentFeesCardHtml(feeChildren, month);
+      var feeCard = feeFailed ? parentFeesErrorHtml() : parentFeesCardHtml(feeChildren, month);
       if (!children.length) {
         body.innerHTML = '<div class="card">' + sectionHeadHtml(t("par_noChild")) + '<p>' + esc(t("par_noChildText")) + ' <span class="nowrap">0346-7969310</span>, ' + esc(t("par_noChildText2")) + "</p></div>";
         return;

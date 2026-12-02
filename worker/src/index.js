@@ -40,8 +40,8 @@ function json(data, status = 200) {
   });
 }
 
-function err(message, status = 400) {
-  return json({ error: message }, status);
+function err(message, status = 400, code) {
+  return json(code ? { error: message, code } : { error: message }, status);
 }
 
 function textResponse(text, status = 200, contentType = "text/csv") {
@@ -157,7 +157,9 @@ async function getAuthUser(request, env) {
 }
 
 function requireAuth(user) {
-  if (!user) return err("Not logged in. Please log in first.", 401);
+  // Genuine session failure only: no token, unknown token, or expired token.
+  // The code lets the frontend tell a dead session apart from any other error.
+  if (!user) return err("Not logged in. Please log in first.", 401, "SESSION_EXPIRED");
   return null;
 }
 
@@ -619,2320 +621,2328 @@ export default {
   },
 
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/\/$/, "") || "/";
-    const method = request.method;
-    const seg = path.split("/").filter(Boolean);
-
-    if (method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    try {
+      return await handleFetch(request, env, ctx);
+    } catch (e) {
+      return err("Something went wrong on the server. Please try again.", 500);
     }
+  },
+};
 
-    // Public: health and status
-    if (method === "GET" && path === "/api/health") {
-      return json({ ok: true, school: SCHOOL.name, campus: SCHOOL.campus });
+async function handleFetch(request, env, ctx) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/$/, "") || "/";
+  const method = request.method;
+  const seg = path.split("/").filter(Boolean);
+
+  if (method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  // Public: health and status
+  if (method === "GET" && path === "/api/health") {
+    return json({ ok: true, school: SCHOOL.name, campus: SCHOOL.campus });
+  }
+
+  if (method === "GET" && path === "/api/status") {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
+    return json({ setup_done: (row?.n || 0) > 0, setupDone: (row?.n || 0) > 0, school: SCHOOL });
+  }
+
+  // First-run admin setup. Only when no users exist yet.
+  // The admin authenticates by email, not by phone.
+  if (method === "POST" && path === "/api/setup") {
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { name, email, phone, password } = body;
+    if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
+      return err("Name, email and password are required.", 400);
     }
-
-    if (method === "GET" && path === "/api/status") {
-      const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
-      return json({ setup_done: (row?.n || 0) > 0, setupDone: (row?.n || 0) > 0, school: SCHOOL });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return err("Enter a valid email address.", 400);
     }
-
-    // First-run admin setup. Only when no users exist yet.
-    // The admin authenticates by email, not by phone.
-    if (method === "POST" && path === "/api/setup") {
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const { name, email, phone, password } = body;
-      if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
-        return err("Name, email and password are required.", 400);
+    if (password.length < 6) return err("Password must be at least 6 characters.", 400);
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
+    if ((count?.n || 0) > 0) return err("Setup is already done.", 409);
+    const { salt, hash } = await hashPassword(password);
+    const res = await env.DB.prepare(
+      "INSERT INTO users (name, phone, email, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'admin', 'active')"
+    ).bind(name.trim(), (phone || "").trim(), email.trim().toLowerCase(), hash, salt).run();
+    const classCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM classes").first();
+    if ((classCount?.n || 0) === 0) {
+      for (const className of SCHOOL.classes) {
+        await env.DB.prepare("INSERT INTO classes (name) VALUES (?)").bind(className).run();
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        return err("Enter a valid email address.", 400);
-      }
-      if (password.length < 6) return err("Password must be at least 6 characters.", 400);
-      const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
-      if ((count?.n || 0) > 0) return err("Setup is already done.", 409);
-      const { salt, hash } = await hashPassword(password);
-      const res = await env.DB.prepare(
-        "INSERT INTO users (name, phone, email, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'admin', 'active')"
-      ).bind(name.trim(), (phone || "").trim(), email.trim().toLowerCase(), hash, salt).run();
-      const classCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM classes").first();
-      if ((classCount?.n || 0) === 0) {
-        for (const className of SCHOOL.classes) {
-          await env.DB.prepare("INSERT INTO classes (name) VALUES (?)").bind(className).run();
+    }
+    const user = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ user: publicUser(user) }, 201);
+  }
+
+  // Public signup: creates a PENDING access request. No login yet.
+  if (method === "POST" && path === "/api/request-access") {
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { name, phone, password, role, className, subject, childName, childClass } = body;
+    if (!isNonEmptyString(name) || !isNonEmptyString(phone) || !isNonEmptyString(password)) {
+      return err("Name, phone and password are required.", 400);
+    }
+    if (password.length < 6) return err("Password must be at least 6 characters.", 400);
+    if (role !== "teacher" && role !== "parent") return err("Role must be teacher or parent.", 400);
+    if (role === "teacher" && !isNonEmptyString(className)) return err("Class is required for a teacher.", 400);
+    if (role === "parent" && (!isNonEmptyString(childName) || !isNonEmptyString(childClass))) {
+      return err("Child name and child class are required for a parent.", 400);
+    }
+    const existingUser = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(phone.trim()).first();
+    if (existingUser) return err("This phone number is already registered.", 409);
+    const pending = await env.DB.prepare(
+      "SELECT id FROM access_requests WHERE phone = ? AND status = 'pending'"
+    ).bind(phone.trim()).first();
+    if (pending) return err("A request for this phone number is already waiting for approval.", 409);
+    const { salt, hash } = await hashPassword(password);
+    const res = await env.DB.prepare(
+      "INSERT INTO access_requests (name, phone, password_hash, salt, role, class_name, subject, child_name, child_class, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+    ).bind(
+      name.trim(), phone.trim(), hash, salt, role,
+      className ? String(className).trim() : null,
+      subject ? String(subject).trim() : null,
+      childName ? String(childName).trim() : null,
+      childClass ? String(childClass).trim() : null
+    ).run();
+    const reqRow = await env.DB.prepare("SELECT * FROM access_requests WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({
+      message: "Your request is waiting for admin approval. You can log in after the admin approves it.",
+      request: {
+        id: reqRow.id, name: reqRow.name, phone: reqRow.phone, role: reqRow.role,
+        className: reqRow.class_name, subject: reqRow.subject,
+        childName: reqRow.child_name, childClass: reqRow.child_class,
+        status: reqRow.status, created_at: reqRow.created_at,
+      },
+    }, 201);
+  }
+
+  // Login: only active users. Pending, rejected and inactive fail with a clear message.
+  // The login ID is an email for the admin and a phone number for teachers and parents.
+  if (method === "POST" && path === "/api/login") {
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const loginId = (body.login || body.phone || "").trim();
+    const { password } = body;
+    if (!isNonEmptyString(loginId) || !isNonEmptyString(password)) {
+      return err("Email or phone number and password are required.", 400);
+    }
+    const byEmail = loginId.indexOf("@") !== -1;
+    const user = byEmail
+      ? await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(loginId.toLowerCase()).first()
+      : await env.DB.prepare("SELECT * FROM users WHERE phone = ?").bind(loginId).first();
+    if (!user) {
+      if (!byEmail) {
+        const reqRow = await env.DB.prepare(
+          "SELECT status FROM access_requests WHERE phone = ? ORDER BY id DESC LIMIT 1"
+        ).bind(loginId).first();
+        if (reqRow && reqRow.status === "pending") {
+          return err("Your request is waiting for admin approval. Please wait for approval before logging in.", 403);
+        }
+        if (reqRow && reqRow.status === "rejected") {
+          return err("Your access request was rejected. Please contact the school office.", 403);
         }
       }
-      const user = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ user: publicUser(user) }, 201);
+      return err(byEmail ? "Invalid email or password." : "Invalid phone number or password.", 400);
     }
-
-    // Public signup: creates a PENDING access request. No login yet.
-    if (method === "POST" && path === "/api/request-access") {
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const { name, phone, password, role, className, subject, childName, childClass } = body;
-      if (!isNonEmptyString(name) || !isNonEmptyString(phone) || !isNonEmptyString(password)) {
-        return err("Name, phone and password are required.", 400);
-      }
-      if (password.length < 6) return err("Password must be at least 6 characters.", 400);
-      if (role !== "teacher" && role !== "parent") return err("Role must be teacher or parent.", 400);
-      if (role === "teacher" && !isNonEmptyString(className)) return err("Class is required for a teacher.", 400);
-      if (role === "parent" && (!isNonEmptyString(childName) || !isNonEmptyString(childClass))) {
-        return err("Child name and child class are required for a parent.", 400);
-      }
-      const existingUser = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(phone.trim()).first();
-      if (existingUser) return err("This phone number is already registered.", 409);
-      const pending = await env.DB.prepare(
-        "SELECT id FROM access_requests WHERE phone = ? AND status = 'pending'"
-      ).bind(phone.trim()).first();
-      if (pending) return err("A request for this phone number is already waiting for approval.", 409);
-      const { salt, hash } = await hashPassword(password);
-      const res = await env.DB.prepare(
-        "INSERT INTO access_requests (name, phone, password_hash, salt, role, class_name, subject, child_name, child_class, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
-      ).bind(
-        name.trim(), phone.trim(), hash, salt, role,
-        className ? String(className).trim() : null,
-        subject ? String(subject).trim() : null,
-        childName ? String(childName).trim() : null,
-        childClass ? String(childClass).trim() : null
-      ).run();
-      const reqRow = await env.DB.prepare("SELECT * FROM access_requests WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({
-        message: "Your request is waiting for admin approval. You can log in after the admin approves it.",
-        request: {
-          id: reqRow.id, name: reqRow.name, phone: reqRow.phone, role: reqRow.role,
-          className: reqRow.class_name, subject: reqRow.subject,
-          childName: reqRow.child_name, childClass: reqRow.child_class,
-          status: reqRow.status, created_at: reqRow.created_at,
-        },
-      }, 201);
+    if (user.status !== "active") {
+      return err("Your account is inactive. Please contact the school office.", 403);
     }
+    const ok = await verifyPassword(password, user.salt, user.password_hash);
+    if (!ok) return err(byEmail ? "Invalid email or password." : "Invalid phone number or password.", 400);
+    const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+    const token = bytesToHex(tokenBytes);
+    const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    await env.DB.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").bind(token, user.id, expires).run();
+    return json({ token, user: publicUser(user), expires_at: expires });
+  }
 
-    // Login: only active users. Pending, rejected and inactive fail with a clear message.
-    // The login ID is an email for the admin and a phone number for teachers and parents.
-    if (method === "POST" && path === "/api/login") {
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const loginId = (body.login || body.phone || "").trim();
-      const { password } = body;
-      if (!isNonEmptyString(loginId) || !isNonEmptyString(password)) {
-        return err("Email or phone number and password are required.", 400);
-      }
-      const byEmail = loginId.indexOf("@") !== -1;
-      const user = byEmail
-        ? await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(loginId.toLowerCase()).first()
-        : await env.DB.prepare("SELECT * FROM users WHERE phone = ?").bind(loginId).first();
-      if (!user) {
-        if (!byEmail) {
-          const reqRow = await env.DB.prepare(
-            "SELECT status FROM access_requests WHERE phone = ? ORDER BY id DESC LIMIT 1"
-          ).bind(loginId).first();
-          if (reqRow && reqRow.status === "pending") {
-            return err("Your request is waiting for admin approval. Please wait for approval before logging in.", 403);
-          }
-          if (reqRow && reqRow.status === "rejected") {
-            return err("Your access request was rejected. Please contact the school office.", 403);
-          }
-        }
-        return err(byEmail ? "Invalid email or password." : "Invalid phone number or password.", 401);
-      }
-      if (user.status !== "active") {
-        return err("Your account is inactive. Please contact the school office.", 403);
-      }
-      const ok = await verifyPassword(password, user.salt, user.password_hash);
-      if (!ok) return err(byEmail ? "Invalid email or password." : "Invalid phone number or password.", 401);
-      const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
-      const token = bytesToHex(tokenBytes);
-      const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-      await env.DB.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").bind(token, user.id, expires).run();
-      return json({ token, user: publicUser(user), expires_at: expires });
+  // Admissions sync from the Google Admission Form sheet.
+  // No user login. Auth is the shared secret in X-Sync-Secret.
+  // The secret is set with: wrangler secret put ADMISSIONS_SYNC_SECRET
+  if (method === "POST" && path === "/api/admissions/sync") {
+    const secret = env.ADMISSIONS_SYNC_SECRET;
+    if (!secret) return err("Admissions sync is not configured yet.", 503);
+    const provided = request.headers.get("X-Sync-Secret") || "";
+    if (provided !== secret) return err("Unauthorized.", 401);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    let rows = null;
+    if (Array.isArray(body.rows)) rows = body.rows;
+    else if (body && typeof body === "object" && (body.studentName || body.contact)) rows = [body];
+    if (!rows) return err("rows is required.", 400);
+    let created = 0, updated = 0, skipped = 0;
+    for (const row of rows) {
+      if (!row || typeof row !== "object") { skipped += 1; continue; }
+      if (!isNonEmptyString(row.studentName) && !isNonEmptyString(row.contact)) { skipped += 1; continue; }
+      const outcome = await upsertAdmission(env, row, "sheet");
+      if (outcome === "created") created += 1;
+      else if (outcome === "updated") updated += 1;
+      else skipped += 1;
     }
+    return json({ received: rows.length, created, updated, skipped });
+  }
 
-    // Admissions sync from the Google Admission Form sheet.
-    // No user login. Auth is the shared secret in X-Sync-Secret.
-    // The secret is set with: wrangler secret put ADMISSIONS_SYNC_SECRET
-    if (method === "POST" && path === "/api/admissions/sync") {
-      const secret = env.ADMISSIONS_SYNC_SECRET;
-      if (!secret) return err("Admissions sync is not configured yet.", 503);
-      const provided = request.headers.get("X-Sync-Secret") || "";
-      if (provided !== secret) return err("Unauthorized.", 401);
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      let rows = null;
-      if (Array.isArray(body.rows)) rows = body.rows;
-      else if (body && typeof body === "object" && (body.studentName || body.contact)) rows = [body];
-      if (!rows) return err("rows is required.", 400);
-      let created = 0, updated = 0, skipped = 0;
-      for (const row of rows) {
-        if (!row || typeof row !== "object") { skipped += 1; continue; }
-        if (!isNonEmptyString(row.studentName) && !isNonEmptyString(row.contact)) { skipped += 1; continue; }
-        const outcome = await upsertAdmission(env, row, "sheet");
-        if (outcome === "created") created += 1;
-        else if (outcome === "updated") updated += 1;
-        else skipped += 1;
-      }
-      return json({ received: rows.length, created, updated, skipped });
+  // Authenticated routes below.
+  const user = await getAuthUser(request, env);
+
+  if (method === "POST" && path === "/api/logout") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const header = request.headers.get("Authorization") || "";
+    const token = header.slice(7).trim();
+    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    return json({ ok: true });
+  }
+
+  if (method === "POST" && path === "/api/change-password") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { currentPassword, newPassword } = body;
+    if (!isNonEmptyString(currentPassword) || !isNonEmptyString(newPassword)) {
+      return err("Current password and new password are required.", 400);
     }
+    if (newPassword.length < 6) return err("New password must be at least 6 characters.", 400);
+    const full = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first();
+    const ok = await verifyPassword(currentPassword, full.salt, full.password_hash);
+    if (!ok) return err("Current password is wrong.", 400);
+    const { salt, hash } = await hashPassword(newPassword);
+    await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?").bind(hash, salt, user.id).run();
+    return json({ ok: true });
+  }
 
-    // Authenticated routes below.
-    const user = await getAuthUser(request, env);
+  if (method === "GET" && path === "/api/me") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    return json({ user: publicUser(user) });
+  }
 
-    if (method === "POST" && path === "/api/logout") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const header = request.headers.get("Authorization") || "";
-      const token = header.slice(7).trim();
-      await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
-      return json({ ok: true });
+  // ---- Admin: access requests ----
+  if (method === "GET" && path === "/api/admin/requests") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const status = url.searchParams.get("status");
+    let rows;
+    if (status && ["pending", "approved", "rejected"].includes(status)) {
+      rows = await env.DB.prepare("SELECT * FROM access_requests WHERE status = ? ORDER BY created_at DESC, id DESC").bind(status).all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM access_requests ORDER BY created_at DESC, id DESC").all();
     }
+    const list = (rows.results || []).map((r) => ({
+      id: r.id, name: r.name, phone: r.phone, role: r.role,
+      className: r.class_name, subject: r.subject, childName: r.child_name, childClass: r.child_class,
+      status: r.status, created_at: r.created_at, decided_at: r.decided_at, decided_by: r.decided_by,
+    }));
+    return json({ requests: list });
+  }
 
-    if (method === "POST" && path === "/api/change-password") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const { currentPassword, newPassword } = body;
-      if (!isNonEmptyString(currentPassword) || !isNonEmptyString(newPassword)) {
-        return err("Current password and new password are required.", 400);
-      }
-      if (newPassword.length < 6) return err("New password must be at least 6 characters.", 400);
-      const full = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first();
-      const ok = await verifyPassword(currentPassword, full.salt, full.password_hash);
-      if (!ok) return err("Current password is wrong.", 401);
-      const { salt, hash } = await hashPassword(newPassword);
-      await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?").bind(hash, salt, user.id).run();
-      return json({ ok: true });
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "requests" && seg[4] === "approve") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const requestId = Number(seg[3]);
+    if (!Number.isInteger(requestId)) return err("Request not found.", 404);
+    const reqRow = await env.DB.prepare("SELECT * FROM access_requests WHERE id = ?").bind(requestId).first();
+    if (!reqRow) return err("Request not found.", 404);
+    if (reqRow.status !== "pending") return err("This request is already decided.", 409);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { classId, studentId, newStudentName, newStudentClassId } = body;
+    const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(reqRow.phone).first();
+    if (existing) return err("This phone number is already registered.", 409);
+    let studentToLink = null;
+    if (reqRow.role === "teacher") {
+      if (!classId) return err("Class is required to approve a teacher.", 400);
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(classId)).first();
+      if (!cls) return err("Class not found.", 404);
     }
-
-    if (method === "GET" && path === "/api/me") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      return json({ user: publicUser(user) });
-    }
-
-    // ---- Admin: access requests ----
-    if (method === "GET" && path === "/api/admin/requests") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const status = url.searchParams.get("status");
-      let rows;
-      if (status && ["pending", "approved", "rejected"].includes(status)) {
-        rows = await env.DB.prepare("SELECT * FROM access_requests WHERE status = ? ORDER BY created_at DESC, id DESC").bind(status).all();
-      } else {
-        rows = await env.DB.prepare("SELECT * FROM access_requests ORDER BY created_at DESC, id DESC").all();
-      }
-      const list = (rows.results || []).map((r) => ({
-        id: r.id, name: r.name, phone: r.phone, role: r.role,
-        className: r.class_name, subject: r.subject, childName: r.child_name, childClass: r.child_class,
-        status: r.status, created_at: r.created_at, decided_at: r.decided_at, decided_by: r.decided_by,
-      }));
-      return json({ requests: list });
-    }
-
-    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "requests" && seg[4] === "approve") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const requestId = Number(seg[3]);
-      if (!Number.isInteger(requestId)) return err("Request not found.", 404);
-      const reqRow = await env.DB.prepare("SELECT * FROM access_requests WHERE id = ?").bind(requestId).first();
-      if (!reqRow) return err("Request not found.", 404);
-      if (reqRow.status !== "pending") return err("This request is already decided.", 409);
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const { classId, studentId, newStudentName, newStudentClassId } = body;
-      const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(reqRow.phone).first();
-      if (existing) return err("This phone number is already registered.", 409);
-      let studentToLink = null;
-      if (reqRow.role === "teacher") {
-        if (!classId) return err("Class is required to approve a teacher.", 400);
-        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(classId)).first();
+    if (reqRow.role === "parent") {
+      if (studentId) {
+        studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(Number(studentId)).first();
+        if (!studentToLink) return err("Student not found.", 404);
+      } else if (isNonEmptyString(newStudentName) && newStudentClassId) {
+        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(newStudentClassId)).first();
         if (!cls) return err("Class not found.", 404);
-      }
-      if (reqRow.role === "parent") {
-        if (studentId) {
-          studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(Number(studentId)).first();
-          if (!studentToLink) return err("Student not found.", 404);
-        } else if (isNonEmptyString(newStudentName) && newStudentClassId) {
-          const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(newStudentClassId)).first();
-          if (!cls) return err("Class not found.", 404);
-          const created = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)")
-            .bind(newStudentName.trim(), Number(newStudentClassId)).run();
-          studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(created.meta.last_row_id).first();
-        } else {
-          return err("Pick an existing student, or give a new student name and class.", 400);
-        }
-      }
-      const createdUser = await env.DB.prepare(
-        "INSERT INTO users (name, phone, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'active')"
-      ).bind(reqRow.name, reqRow.phone, reqRow.password_hash, reqRow.salt, reqRow.role).run();
-      const newUserId = createdUser.meta.last_row_id;
-      if (reqRow.role === "teacher") {
-        await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
-          .bind(newUserId, Number(classId)).run();
-      }
-      if (reqRow.role === "parent" && studentToLink) {
-        await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)")
-          .bind(newUserId, studentToLink.id).run();
-      }
-      await env.DB.prepare("UPDATE access_requests SET status = 'approved', decided_at = datetime('now'), decided_by = ? WHERE id = ?")
-        .bind(user.id, requestId).run();
-      const newUser = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(newUserId).first();
-      return json({ user: publicUser(newUser), student: studentToLink || null });
-    }
-
-    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "requests" && seg[4] === "reject") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const requestId = Number(seg[3]);
-      if (!Number.isInteger(requestId)) return err("Request not found.", 404);
-      const reqRow = await env.DB.prepare("SELECT * FROM access_requests WHERE id = ?").bind(requestId).first();
-      if (!reqRow) return err("Request not found.", 404);
-      if (reqRow.status !== "pending") return err("This request is already decided.", 409);
-      await env.DB.prepare("UPDATE access_requests SET status = 'rejected', decided_at = datetime('now'), decided_by = ? WHERE id = ?")
-        .bind(user.id, requestId).run();
-      return json({ ok: true });
-    }
-
-    // ---- Admin: users ----
-    if (method === "GET" && path === "/api/admin/users") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const role = url.searchParams.get("role");
-      let rows;
-      if (role && ["admin", "teacher", "parent"].includes(role)) {
-        rows = await env.DB.prepare("SELECT * FROM users WHERE role = ? ORDER BY name ASC").bind(role).all();
+        const created = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)")
+          .bind(newStudentName.trim(), Number(newStudentClassId)).run();
+        studentToLink = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(created.meta.last_row_id).first();
       } else {
-        rows = await env.DB.prepare("SELECT * FROM users ORDER BY name ASC").all();
+        return err("Pick an existing student, or give a new student name and class.", 400);
       }
-      return json({ users: (rows.results || []).map(publicUser) });
     }
-
-    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "users" && (seg[4] === "deactivate" || seg[4] === "reactivate")) {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const targetId = Number(seg[3]);
-      if (!Number.isInteger(targetId)) return err("User not found.", 404);
-      const target = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
-      if (!target) return err("User not found.", 404);
-      if (target.id === user.id) return err("You cannot deactivate your own account.", 400);
-      const status = seg[4] === "deactivate" ? "inactive" : "active";
-      await env.DB.prepare("UPDATE users SET status = ? WHERE id = ?").bind(status, targetId).run();
-      if (status === "inactive") {
-        await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(targetId).run();
-      }
-      const updated = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
-      return json({ user: publicUser(updated) });
+    const createdUser = await env.DB.prepare(
+      "INSERT INTO users (name, phone, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'active')"
+    ).bind(reqRow.name, reqRow.phone, reqRow.password_hash, reqRow.salt, reqRow.role).run();
+    const newUserId = createdUser.meta.last_row_id;
+    if (reqRow.role === "teacher") {
+      await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
+        .bind(newUserId, Number(classId)).run();
     }
-
-    // ---- Admin: overview stats (v5) ----
-    if (method === "GET" && path === "/api/admin/overview") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const today = todayInPKT();
-      const studentCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM students").first();
-      const teacherCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'teacher' AND status = 'active'").first();
-      const parentCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'parent' AND status = 'active'").first();
-      const pendingCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM access_requests WHERE status = 'pending'").first();
-      const classRows = await env.DB.prepare("SELECT id, name FROM classes ORDER BY name ASC").all();
-      const classes = [];
-      const overall = { students: 0, present: 0, absent: 0, late: 0, leave: 0, notMarked: 0 };
-      for (const c of classRows.results || []) {
-        const totalRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM students WHERE class_id = ?").bind(c.id).first();
-        const attRows = await env.DB.prepare(
-          "SELECT status, COUNT(*) AS n FROM attendance WHERE class_id = ? AND date = ? GROUP BY status"
-        ).bind(c.id, today).all();
-        const counts = { present: 0, absent: 0, late: 0, leave: 0 };
-        for (const r of attRows.results || []) {
-          if (r.status === "Present") counts.present += Number(r.n);
-          else if (r.status === "Absent") counts.absent += Number(r.n);
-          else if (r.status === "Late") counts.late += Number(r.n);
-          else if (r.status === "Leave") counts.leave += Number(r.n);
-        }
-        const total = totalRow?.n || 0;
-        const marked = counts.present + counts.absent + counts.late + counts.leave;
-        const row = {
-          classId: c.id, class_id: c.id,
-          className: c.name, class_name: c.name,
-          students: total,
-          present: counts.present, absent: counts.absent, late: counts.late, leave: counts.leave,
-          notMarked: Math.max(0, total - marked),
-        };
-        classes.push(row);
-        overall.students += total;
-        overall.present += counts.present;
-        overall.absent += counts.absent;
-        overall.late += counts.late;
-        overall.leave += counts.leave;
-        overall.notMarked += row.notMarked;
-      }
-      return json({
-        date: today,
-        totals: {
-          students: studentCount?.n || 0,
-          teachers: teacherCount?.n || 0,
-          parents: parentCount?.n || 0,
-          pendingRequests: pendingCount?.n || 0,
-        },
-        today: { date: today, classes, overall },
-      });
+    if (reqRow.role === "parent" && studentToLink) {
+      await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)")
+        .bind(newUserId, studentToLink.id).run();
     }
+    await env.DB.prepare("UPDATE access_requests SET status = 'approved', decided_at = datetime('now'), decided_by = ? WHERE id = ?")
+      .bind(user.id, requestId).run();
+    const newUser = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(newUserId).first();
+    return json({ user: publicUser(newUser), student: studentToLink || null });
+  }
 
-    // ---- Admin: monthly staff report (v5) ----
-    if (method === "GET" && path === "/api/admin/staff-report") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const month = url.searchParams.get("month") || currentMonthInPKT();
-      if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
-      const today = todayInPKT();
-      const teachers = await env.DB.prepare("SELECT id, name, phone, status FROM users WHERE role = 'teacher' ORDER BY name ASC").all();
-      const rows = await env.DB.prepare(
-        "SELECT teacher_id, status, COUNT(*) AS n FROM staff_attendance WHERE substr(date, 1, 7) = ? GROUP BY teacher_id, status"
-      ).bind(month).all();
-      const countsByTeacher = {};
-      for (const r of rows.results || []) {
-        if (!countsByTeacher[r.teacher_id]) countsByTeacher[r.teacher_id] = { present: 0, absent: 0, late: 0, leave: 0 };
-        const c = countsByTeacher[r.teacher_id];
-        if (r.status === "Present") c.present += Number(r.n);
-        else if (r.status === "Absent") c.absent += Number(r.n);
-        else if (r.status === "Late") c.late += Number(r.n);
-        else if (r.status === "Leave") c.leave += Number(r.n);
-      }
-      const todayRows = await env.DB.prepare("SELECT teacher_id, status FROM staff_attendance WHERE date = ?").bind(today).all();
-      const todayByTeacher = {};
-      for (const r of todayRows.results || []) todayByTeacher[r.teacher_id] = r.status;
-      const report = [];
-      const absentToday = [];
-      for (const t of teachers.results || []) {
-        const c = countsByTeacher[t.id] || { present: 0, absent: 0, late: 0, leave: 0 };
-        const total = c.present + c.absent + c.late + c.leave;
-        report.push({
-          teacherId: t.id, teacher_id: t.id,
-          name: t.name, phone: t.phone, status: t.status,
-          present: c.present, absent: c.absent, late: c.late, leave: c.leave,
-          total,
-          daysMarked: total, days_marked: total,
-          percent: total > 0 ? Math.round((c.present / total) * 100) : null,
-        });
-        const todayStatus = todayByTeacher[t.id];
-        if (t.status === "active" && todayStatus === undefined) {
-          absentToday.push({ teacherId: t.id, teacher_id: t.id, name: t.name, phone: t.phone, reason: "not-marked", todayStatus: null, today_status: null });
-        } else if (t.status === "active" && todayStatus === "Absent") {
-          absentToday.push({ teacherId: t.id, teacher_id: t.id, name: t.name, phone: t.phone, reason: "absent", todayStatus: "Absent", today_status: "Absent" });
-        }
-      }
-      return json({ month, today, teachers: report, absentToday });
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "requests" && seg[4] === "reject") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const requestId = Number(seg[3]);
+    if (!Number.isInteger(requestId)) return err("Request not found.", 404);
+    const reqRow = await env.DB.prepare("SELECT * FROM access_requests WHERE id = ?").bind(requestId).first();
+    if (!reqRow) return err("Request not found.", 404);
+    if (reqRow.status !== "pending") return err("This request is already decided.", 409);
+    await env.DB.prepare("UPDATE access_requests SET status = 'rejected', decided_at = datetime('now'), decided_by = ? WHERE id = ?")
+      .bind(user.id, requestId).run();
+    return json({ ok: true });
+  }
+
+  // ---- Admin: users ----
+  if (method === "GET" && path === "/api/admin/users") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const role = url.searchParams.get("role");
+    let rows;
+    if (role && ["admin", "teacher", "parent"].includes(role)) {
+      rows = await env.DB.prepare("SELECT * FROM users WHERE role = ? ORDER BY name ASC").bind(role).all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM users ORDER BY name ASC").all();
     }
+    return json({ users: (rows.results || []).map(publicUser) });
+  }
 
-    // ---- Admin: teacher preview and message threads (v4) ----
-    if (method === "GET" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "teachers" && seg[4] === "preview") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const teacherId = Number(seg[3]);
-      if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
-      const teacher = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
-      if (!teacher) return err("Teacher not found.", 404);
-      const classRows = await env.DB.prepare(
-        "SELECT c.* FROM teacher_classes tc JOIN classes c ON c.id = tc.class_id WHERE tc.teacher_id = ? ORDER BY c.name ASC"
-      ).bind(teacherId).all();
-      const classes = classRows.results || [];
-      const month = currentMonthInPKT();
-      let students = [];
-      if (classes.length) {
-        const classIds = classes.map((c) => c.id);
-        const ph = classIds.map(() => "?").join(",");
-        const studentRows = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id IN (" + ph + ") ORDER BY c.name ASC, s.name ASC"
-        ).bind(...classIds).all();
-        const list = studentRows.results || [];
-        const studentIds = list.map((s) => s.id);
-        const parentsByStudent = {};
-        const attCounts = {};
-        if (studentIds.length) {
-          const sph = studentIds.map(() => "?").join(",");
-          const parentRows = await env.DB.prepare(
-            "SELECT pl.student_id AS student_id, u.name AS parent_name, u.phone AS parent_phone FROM parent_links pl JOIN users u ON u.id = pl.parent_id WHERE u.role = 'parent' AND pl.student_id IN (" + sph + ") ORDER BY pl.rowid ASC"
-          ).bind(...studentIds).all();
-          for (const r of parentRows.results || []) {
-            if (!parentsByStudent[r.student_id]) parentsByStudent[r.student_id] = { name: r.parent_name, phone: r.parent_phone };
-          }
-          const attRows = await env.DB.prepare(
-            "SELECT student_id, status, COUNT(*) AS n FROM attendance WHERE student_id IN (" + sph + ") AND substr(date, 1, 7) = ? GROUP BY student_id, status"
-          ).bind(...studentIds, month).all();
-          for (const r of attRows.results || []) {
-            if (!attCounts[r.student_id]) attCounts[r.student_id] = { present: 0, absent: 0, late: 0, leave: 0 };
-            const c = attCounts[r.student_id];
-            if (r.status === "Present") c.present += Number(r.n);
-            else if (r.status === "Absent") c.absent += Number(r.n);
-            else if (r.status === "Late") c.late += Number(r.n);
-            else if (r.status === "Leave") c.leave += Number(r.n);
-          }
-        }
-        students = list.map((s) => {
-          const parent = parentsByStudent[s.id] || null;
-          return {
-            id: s.id, name: s.name,
-            classId: s.class_id, class_id: s.class_id,
-            className: s.class_name, class_name: s.class_name,
-            parentName: parent ? parent.name : null, parent_name: parent ? parent.name : null,
-            parentPhone: parent ? parent.phone : null, parent_phone: parent ? parent.phone : null,
-            attendanceThisMonth: attCounts[s.id] || { present: 0, absent: 0, late: 0, leave: 0 },
-            attendance_this_month: attCounts[s.id] || { present: 0, absent: 0, late: 0, leave: 0 },
-          };
-        });
-      }
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "users" && (seg[4] === "deactivate" || seg[4] === "reactivate")) {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const targetId = Number(seg[3]);
+    if (!Number.isInteger(targetId)) return err("User not found.", 404);
+    const target = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
+    if (!target) return err("User not found.", 404);
+    if (target.id === user.id) return err("You cannot deactivate your own account.", 400);
+    const status = seg[4] === "deactivate" ? "inactive" : "active";
+    await env.DB.prepare("UPDATE users SET status = ? WHERE id = ?").bind(status, targetId).run();
+    if (status === "inactive") {
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(targetId).run();
+    }
+    const updated = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
+    return json({ user: publicUser(updated) });
+  }
+
+  // ---- Admin: overview stats (v5) ----
+  if (method === "GET" && path === "/api/admin/overview") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const today = todayInPKT();
+    const studentCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM students").first();
+    const teacherCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'teacher' AND status = 'active'").first();
+    const parentCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'parent' AND status = 'active'").first();
+    const pendingCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM access_requests WHERE status = 'pending'").first();
+    const classRows = await env.DB.prepare("SELECT id, name FROM classes ORDER BY name ASC").all();
+    const classes = [];
+    const overall = { students: 0, present: 0, absent: 0, late: 0, leave: 0, notMarked: 0 };
+    for (const c of classRows.results || []) {
+      const totalRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM students WHERE class_id = ?").bind(c.id).first();
       const attRows = await env.DB.prepare(
-        "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.marked_by = ? ORDER BY a.date DESC, a.id DESC"
-      ).bind(teacherId).all();
-      const attendance = (attRows.results || []).map((r) => ({
-        id: r.id,
-        studentId: r.student_id, student_id: r.student_id,
-        studentName: r.student_name, student_name: r.student_name,
-        classId: r.class_id, class_id: r.class_id,
-        date: r.date, status: r.status,
-        markedAt: r.marked_at || null, marked_at: r.marked_at || null,
-        markedByName: r.marked_by_name || null, marked_by_name: r.marked_by_name || null,
-      }));
-      const homeworkRows = await env.DB.prepare("SELECT * FROM homework WHERE teacher_id = ? ORDER BY created_at DESC, id DESC").bind(teacherId).all();
-      const diaryRows = await env.DB.prepare("SELECT * FROM diary WHERE teacher_id = ? ORDER BY date DESC, id DESC").bind(teacherId).all();
-      const timetableRows = await env.DB.prepare(
-        "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
-      ).bind(teacherId).all();
-      const logRows = await env.DB.prepare("SELECT * FROM teaching_logs WHERE teacher_id = ? ORDER BY date DESC, id DESC").bind(teacherId).all();
-      const fileRows = await env.DB.prepare("SELECT * FROM notes_files WHERE teacher_id = ? ORDER BY created_at DESC, id DESC").bind(teacherId).all();
-      const threadRows = await env.DB.prepare(
-        "SELECT m.*, u.name AS other_name, u.role AS other_role, u.phone AS other_phone FROM messages m JOIN users u ON u.id = CASE WHEN m.sender_id = ? THEN m.receiver_id ELSE m.sender_id END WHERE m.sender_id = ? OR m.receiver_id = ? ORDER BY m.created_at DESC, m.id DESC"
-      ).bind(teacherId, teacherId, teacherId).all();
-      const seenThreads = new Map();
-      for (const r of threadRows.results || []) {
-        const otherId = r.sender_id === teacherId ? r.receiver_id : r.sender_id;
-        if (!seenThreads.has(otherId)) {
-          seenThreads.set(otherId, { otherUserId: otherId, other_user_id: otherId, otherName: r.other_name, other_name: r.other_name, otherRole: r.other_role, other_role: r.other_role, lastMessage: r.body, last_message: r.body, lastAt: r.created_at, last_at: r.created_at });
+        "SELECT status, COUNT(*) AS n FROM attendance WHERE class_id = ? AND date = ? GROUP BY status"
+      ).bind(c.id, today).all();
+      const counts = { present: 0, absent: 0, late: 0, leave: 0 };
+      for (const r of attRows.results || []) {
+        if (r.status === "Present") counts.present += Number(r.n);
+        else if (r.status === "Absent") counts.absent += Number(r.n);
+        else if (r.status === "Late") counts.late += Number(r.n);
+        else if (r.status === "Leave") counts.leave += Number(r.n);
+      }
+      const total = totalRow?.n || 0;
+      const marked = counts.present + counts.absent + counts.late + counts.leave;
+      const row = {
+        classId: c.id, class_id: c.id,
+        className: c.name, class_name: c.name,
+        students: total,
+        present: counts.present, absent: counts.absent, late: counts.late, leave: counts.leave,
+        notMarked: Math.max(0, total - marked),
+      };
+      classes.push(row);
+      overall.students += total;
+      overall.present += counts.present;
+      overall.absent += counts.absent;
+      overall.late += counts.late;
+      overall.leave += counts.leave;
+      overall.notMarked += row.notMarked;
+    }
+    return json({
+      date: today,
+      totals: {
+        students: studentCount?.n || 0,
+        teachers: teacherCount?.n || 0,
+        parents: parentCount?.n || 0,
+        pendingRequests: pendingCount?.n || 0,
+      },
+      today: { date: today, classes, overall },
+    });
+  }
+
+  // ---- Admin: monthly staff report (v5) ----
+  if (method === "GET" && path === "/api/admin/staff-report") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const month = url.searchParams.get("month") || currentMonthInPKT();
+    if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
+    const today = todayInPKT();
+    const teachers = await env.DB.prepare("SELECT id, name, phone, status FROM users WHERE role = 'teacher' ORDER BY name ASC").all();
+    const rows = await env.DB.prepare(
+      "SELECT teacher_id, status, COUNT(*) AS n FROM staff_attendance WHERE substr(date, 1, 7) = ? GROUP BY teacher_id, status"
+    ).bind(month).all();
+    const countsByTeacher = {};
+    for (const r of rows.results || []) {
+      if (!countsByTeacher[r.teacher_id]) countsByTeacher[r.teacher_id] = { present: 0, absent: 0, late: 0, leave: 0 };
+      const c = countsByTeacher[r.teacher_id];
+      if (r.status === "Present") c.present += Number(r.n);
+      else if (r.status === "Absent") c.absent += Number(r.n);
+      else if (r.status === "Late") c.late += Number(r.n);
+      else if (r.status === "Leave") c.leave += Number(r.n);
+    }
+    const todayRows = await env.DB.prepare("SELECT teacher_id, status FROM staff_attendance WHERE date = ?").bind(today).all();
+    const todayByTeacher = {};
+    for (const r of todayRows.results || []) todayByTeacher[r.teacher_id] = r.status;
+    const report = [];
+    const absentToday = [];
+    for (const t of teachers.results || []) {
+      const c = countsByTeacher[t.id] || { present: 0, absent: 0, late: 0, leave: 0 };
+      const total = c.present + c.absent + c.late + c.leave;
+      report.push({
+        teacherId: t.id, teacher_id: t.id,
+        name: t.name, phone: t.phone, status: t.status,
+        present: c.present, absent: c.absent, late: c.late, leave: c.leave,
+        total,
+        daysMarked: total, days_marked: total,
+        percent: total > 0 ? Math.round((c.present / total) * 100) : null,
+      });
+      const todayStatus = todayByTeacher[t.id];
+      if (t.status === "active" && todayStatus === undefined) {
+        absentToday.push({ teacherId: t.id, teacher_id: t.id, name: t.name, phone: t.phone, reason: "not-marked", todayStatus: null, today_status: null });
+      } else if (t.status === "active" && todayStatus === "Absent") {
+        absentToday.push({ teacherId: t.id, teacher_id: t.id, name: t.name, phone: t.phone, reason: "absent", todayStatus: "Absent", today_status: "Absent" });
+      }
+    }
+    return json({ month, today, teachers: report, absentToday });
+  }
+
+  // ---- Admin: teacher preview and message threads (v4) ----
+  if (method === "GET" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "teachers" && seg[4] === "preview") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const teacherId = Number(seg[3]);
+    if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
+    const teacher = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+    if (!teacher) return err("Teacher not found.", 404);
+    const classRows = await env.DB.prepare(
+      "SELECT c.* FROM teacher_classes tc JOIN classes c ON c.id = tc.class_id WHERE tc.teacher_id = ? ORDER BY c.name ASC"
+    ).bind(teacherId).all();
+    const classes = classRows.results || [];
+    const month = currentMonthInPKT();
+    let students = [];
+    if (classes.length) {
+      const classIds = classes.map((c) => c.id);
+      const ph = classIds.map(() => "?").join(",");
+      const studentRows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id IN (" + ph + ") ORDER BY c.name ASC, s.name ASC"
+      ).bind(...classIds).all();
+      const list = studentRows.results || [];
+      const studentIds = list.map((s) => s.id);
+      const parentsByStudent = {};
+      const attCounts = {};
+      if (studentIds.length) {
+        const sph = studentIds.map(() => "?").join(",");
+        const parentRows = await env.DB.prepare(
+          "SELECT pl.student_id AS student_id, u.name AS parent_name, u.phone AS parent_phone FROM parent_links pl JOIN users u ON u.id = pl.parent_id WHERE u.role = 'parent' AND pl.student_id IN (" + sph + ") ORDER BY pl.rowid ASC"
+        ).bind(...studentIds).all();
+        for (const r of parentRows.results || []) {
+          if (!parentsByStudent[r.student_id]) parentsByStudent[r.student_id] = { name: r.parent_name, phone: r.parent_phone };
+        }
+        const attRows = await env.DB.prepare(
+          "SELECT student_id, status, COUNT(*) AS n FROM attendance WHERE student_id IN (" + sph + ") AND substr(date, 1, 7) = ? GROUP BY student_id, status"
+        ).bind(...studentIds, month).all();
+        for (const r of attRows.results || []) {
+          if (!attCounts[r.student_id]) attCounts[r.student_id] = { present: 0, absent: 0, late: 0, leave: 0 };
+          const c = attCounts[r.student_id];
+          if (r.status === "Present") c.present += Number(r.n);
+          else if (r.status === "Absent") c.absent += Number(r.n);
+          else if (r.status === "Late") c.late += Number(r.n);
+          else if (r.status === "Leave") c.leave += Number(r.n);
         }
       }
-      return json({
-        teacher: { id: teacher.id, name: teacher.name, phone: teacher.phone, email: teacher.email || null },
-        classes,
-        students,
-        attendance,
-        homework: homeworkRows.results || [],
-        diary: diaryRows.results || [],
-        timetable: timetableRows.results || [],
-        teachingLogs: (logRows.results || []).map(teachingLogRow),
-        teaching_logs: (logRows.results || []).map(teachingLogRow),
-        notesFiles: (fileRows.results || []).map(notesFileRow),
-        notes_files: (fileRows.results || []).map(notesFileRow),
-        threads: [...seenThreads.values()],
+      students = list.map((s) => {
+        const parent = parentsByStudent[s.id] || null;
+        return {
+          id: s.id, name: s.name,
+          classId: s.class_id, class_id: s.class_id,
+          className: s.class_name, class_name: s.class_name,
+          parentName: parent ? parent.name : null, parent_name: parent ? parent.name : null,
+          parentPhone: parent ? parent.phone : null, parent_phone: parent ? parent.phone : null,
+          attendanceThisMonth: attCounts[s.id] || { present: 0, absent: 0, late: 0, leave: 0 },
+          attendance_this_month: attCounts[s.id] || { present: 0, absent: 0, late: 0, leave: 0 },
+        };
       });
     }
-
-    if (method === "GET" && path === "/api/admin/threads") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const rows = await env.DB.prepare(
-        "SELECT m.*, s.name AS sender_name, s.role AS sender_role, r.name AS receiver_name, r.role AS receiver_role FROM messages m JOIN users s ON s.id = m.sender_id JOIN users r ON r.id = m.receiver_id WHERE (s.role = 'teacher' AND r.role = 'parent') OR (s.role = 'parent' AND r.role = 'teacher') ORDER BY m.created_at DESC, m.id DESC"
-      ).all();
-      const seen = new Map();
-      for (const m of rows.results || []) {
-        const isTeacherSender = m.sender_role === "teacher";
-        const teacherId = isTeacherSender ? m.sender_id : m.receiver_id;
-        const teacherName = isTeacherSender ? m.sender_name : m.receiver_name;
-        const parentId = isTeacherSender ? m.receiver_id : m.sender_id;
-        const parentName = isTeacherSender ? m.receiver_name : m.sender_name;
-        const key = teacherId + ":" + parentId;
-        if (!seen.has(key)) {
-          seen.set(key, { teacherId, teacher_id: teacherId, teacherName, teacher_name: teacherName, parentId, parent_id: parentId, parentName, parent_name: parentName, lastMessage: m.body, last_message: m.body, lastAt: m.created_at, last_at: m.created_at });
-        }
+    const attRows = await env.DB.prepare(
+      "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.marked_by = ? ORDER BY a.date DESC, a.id DESC"
+    ).bind(teacherId).all();
+    const attendance = (attRows.results || []).map((r) => ({
+      id: r.id,
+      studentId: r.student_id, student_id: r.student_id,
+      studentName: r.student_name, student_name: r.student_name,
+      classId: r.class_id, class_id: r.class_id,
+      date: r.date, status: r.status,
+      markedAt: r.marked_at || null, marked_at: r.marked_at || null,
+      markedByName: r.marked_by_name || null, marked_by_name: r.marked_by_name || null,
+    }));
+    const homeworkRows = await env.DB.prepare("SELECT * FROM homework WHERE teacher_id = ? ORDER BY created_at DESC, id DESC").bind(teacherId).all();
+    const diaryRows = await env.DB.prepare("SELECT * FROM diary WHERE teacher_id = ? ORDER BY date DESC, id DESC").bind(teacherId).all();
+    const timetableRows = await env.DB.prepare(
+      "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
+    ).bind(teacherId).all();
+    const logRows = await env.DB.prepare("SELECT * FROM teaching_logs WHERE teacher_id = ? ORDER BY date DESC, id DESC").bind(teacherId).all();
+    const fileRows = await env.DB.prepare("SELECT * FROM notes_files WHERE teacher_id = ? ORDER BY created_at DESC, id DESC").bind(teacherId).all();
+    const threadRows = await env.DB.prepare(
+      "SELECT m.*, u.name AS other_name, u.role AS other_role, u.phone AS other_phone FROM messages m JOIN users u ON u.id = CASE WHEN m.sender_id = ? THEN m.receiver_id ELSE m.sender_id END WHERE m.sender_id = ? OR m.receiver_id = ? ORDER BY m.created_at DESC, m.id DESC"
+    ).bind(teacherId, teacherId, teacherId).all();
+    const seenThreads = new Map();
+    for (const r of threadRows.results || []) {
+      const otherId = r.sender_id === teacherId ? r.receiver_id : r.sender_id;
+      if (!seenThreads.has(otherId)) {
+        seenThreads.set(otherId, { otherUserId: otherId, other_user_id: otherId, otherName: r.other_name, other_name: r.other_name, otherRole: r.other_role, other_role: r.other_role, lastMessage: r.body, last_message: r.body, lastAt: r.created_at, last_at: r.created_at });
       }
-      return json({ threads: [...seen.values()] });
     }
+    return json({
+      teacher: { id: teacher.id, name: teacher.name, phone: teacher.phone, email: teacher.email || null },
+      classes,
+      students,
+      attendance,
+      homework: homeworkRows.results || [],
+      diary: diaryRows.results || [],
+      timetable: timetableRows.results || [],
+      teachingLogs: (logRows.results || []).map(teachingLogRow),
+      teaching_logs: (logRows.results || []).map(teachingLogRow),
+      notesFiles: (fileRows.results || []).map(notesFileRow),
+      notes_files: (fileRows.results || []).map(notesFileRow),
+      threads: [...seenThreads.values()],
+    });
+  }
 
-    if (method === "GET" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "threads") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const teacherId = Number(seg[3]);
-      const parentId = Number(seg[4]);
-      if (!Number.isInteger(teacherId) || !Number.isInteger(parentId)) return err("Teacher or parent not found.", 404);
-      const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
-      const parent = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'parent'").bind(parentId).first();
-      if (!teacher || !parent) return err("Teacher or parent not found.", 404);
-      const rows = await env.DB.prepare(
-        "SELECT m.*, u.name AS sender_name FROM messages m JOIN users u ON u.id = m.sender_id WHERE (m.sender_id = ? AND m.receiver_id = ?) OR (m.sender_id = ? AND m.receiver_id = ?) ORDER BY m.created_at ASC, m.id ASC"
-      ).bind(teacherId, parentId, parentId, teacherId).all();
-      const messages = (rows.results || []).map((m) => ({
-        id: m.id,
-        senderId: m.sender_id, sender_id: m.sender_id,
-        senderName: m.sender_name, sender_name: m.sender_name,
-        body: m.body,
-        createdAt: m.created_at, created_at: m.created_at,
-      }));
-      return json({ messages });
+  if (method === "GET" && path === "/api/admin/threads") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const rows = await env.DB.prepare(
+      "SELECT m.*, s.name AS sender_name, s.role AS sender_role, r.name AS receiver_name, r.role AS receiver_role FROM messages m JOIN users s ON s.id = m.sender_id JOIN users r ON r.id = m.receiver_id WHERE (s.role = 'teacher' AND r.role = 'parent') OR (s.role = 'parent' AND r.role = 'teacher') ORDER BY m.created_at DESC, m.id DESC"
+    ).all();
+    const seen = new Map();
+    for (const m of rows.results || []) {
+      const isTeacherSender = m.sender_role === "teacher";
+      const teacherId = isTeacherSender ? m.sender_id : m.receiver_id;
+      const teacherName = isTeacherSender ? m.sender_name : m.receiver_name;
+      const parentId = isTeacherSender ? m.receiver_id : m.sender_id;
+      const parentName = isTeacherSender ? m.receiver_name : m.sender_name;
+      const key = teacherId + ":" + parentId;
+      if (!seen.has(key)) {
+        seen.set(key, { teacherId, teacher_id: teacherId, teacherName, teacher_name: teacherName, parentId, parent_id: parentId, parentName, parent_name: parentName, lastMessage: m.body, last_message: m.body, lastAt: m.created_at, last_at: m.created_at });
+      }
     }
+    return json({ threads: [...seen.values()] });
+  }
 
-    // ---- Classes and students (admin only for writes) ----
-    if (method === "GET" && path === "/api/classes") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const rows = await env.DB.prepare("SELECT * FROM classes ORDER BY name ASC").all();
-      return json({ classes: rows.results || [] });
+  if (method === "GET" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "threads") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const teacherId = Number(seg[3]);
+    const parentId = Number(seg[4]);
+    if (!Number.isInteger(teacherId) || !Number.isInteger(parentId)) return err("Teacher or parent not found.", 404);
+    const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+    const parent = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'parent'").bind(parentId).first();
+    if (!teacher || !parent) return err("Teacher or parent not found.", 404);
+    const rows = await env.DB.prepare(
+      "SELECT m.*, u.name AS sender_name FROM messages m JOIN users u ON u.id = m.sender_id WHERE (m.sender_id = ? AND m.receiver_id = ?) OR (m.sender_id = ? AND m.receiver_id = ?) ORDER BY m.created_at ASC, m.id ASC"
+    ).bind(teacherId, parentId, parentId, teacherId).all();
+    const messages = (rows.results || []).map((m) => ({
+      id: m.id,
+      senderId: m.sender_id, sender_id: m.sender_id,
+      senderName: m.sender_name, sender_name: m.sender_name,
+      body: m.body,
+      createdAt: m.created_at, created_at: m.created_at,
+    }));
+    return json({ messages });
+  }
+
+  // ---- Classes and students (admin only for writes) ----
+  if (method === "GET" && path === "/api/classes") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const rows = await env.DB.prepare("SELECT * FROM classes ORDER BY name ASC").all();
+    return json({ classes: rows.results || [] });
+  }
+
+  if (method === "POST" && path === "/api/classes") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    if (!isNonEmptyString(body.name)) return err("Class name is required.", 400);
+    try {
+      const res = await env.DB.prepare("INSERT INTO classes (name) VALUES (?)").bind(body.name.trim()).run();
+      const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(res.meta.last_row_id).first();
+      return json({ class: cls }, 201);
+    } catch {
+      return err("A class with this name already exists.", 409);
     }
+  }
 
-    if (method === "POST" && path === "/api/classes") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
+  if ((method === "PUT" || method === "DELETE") && seg.length === 3 && seg[0] === "api" && seg[1] === "classes") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const classId = Number(seg[2]);
+    if (!Number.isInteger(classId)) return err("Class not found.", 404);
+    const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    if (method === "PUT") {
       const body = await readBody(request);
       if (body === null) return err("Invalid JSON.", 400);
       if (!isNonEmptyString(body.name)) return err("Class name is required.", 400);
       try {
-        const res = await env.DB.prepare("INSERT INTO classes (name) VALUES (?)").bind(body.name.trim()).run();
-        const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(res.meta.last_row_id).first();
-        return json({ class: cls }, 201);
+        await env.DB.prepare("UPDATE classes SET name = ? WHERE id = ?").bind(body.name.trim(), classId).run();
       } catch {
         return err("A class with this name already exists.", 409);
       }
+      const updated = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+      return json({ class: updated });
     }
+    const checks = [
+      ["students", "SELECT COUNT(*) AS n FROM students WHERE class_id = ?"],
+      ["attendance", "SELECT COUNT(*) AS n FROM attendance WHERE class_id = ?"],
+      ["homework", "SELECT COUNT(*) AS n FROM homework WHERE class_id = ?"],
+      ["exams", "SELECT COUNT(*) AS n FROM exams WHERE class_id = ?"],
+      ["diary", "SELECT COUNT(*) AS n FROM diary WHERE class_id = ?"],
+      ["timetable", "SELECT COUNT(*) AS n FROM timetable WHERE class_id = ?"],
+    ];
+    for (const [label, sql] of checks) {
+      const r = await env.DB.prepare(sql).bind(classId).first();
+      if ((r?.n || 0) > 0) return err("This class cannot be deleted because it has " + label + ".", 409);
+    }
+    await env.DB.prepare("DELETE FROM teacher_classes WHERE class_id = ?").bind(classId).run();
+    await env.DB.prepare("DELETE FROM classes WHERE id = ?").bind(classId).run();
+    return json({ ok: true });
+  }
 
-    if ((method === "PUT" || method === "DELETE") && seg.length === 3 && seg[0] === "api" && seg[1] === "classes") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const classId = Number(seg[2]);
-      if (!Number.isInteger(classId)) return err("Class not found.", 404);
-      const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+  if (method === "GET" && path === "/api/students") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    let rows;
+    if (classId) {
+      if (user.role !== "admin" && !(await canAccessClass(env, user, Number(classId)))) {
+        return err("You are not allowed to see this class.", 403);
+      }
+      rows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY c.name ASC, s.name ASC"
+      ).bind(Number(classId)).all();
+    } else if (user.role === "teacher") {
+      const ids = await teacherClassIds(env, user.id);
+      if (!ids.length) return json({ students: [] });
+      const placeholders = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id IN (" + placeholders + ") ORDER BY c.name ASC, s.name ASC"
+      ).bind(...ids).all();
+    } else if (user.role === "parent") {
+      const ids = await parentStudentIds(env, user.id);
+      if (!ids.length) return json({ students: [] });
+      const placeholders = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id IN (" + placeholders + ") ORDER BY s.name ASC"
+      ).bind(...ids).all();
+    } else {
+      rows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC"
+      ).all();
+    }
+    const list = rows.results || [];
+    // Parent responses stay exactly as before: only their linked children,
+    // no parent or attendance fields.
+    if (user.role === "parent") return json({ students: list });
+    if (!list.length) return json({ students: [] });
+    const month = currentMonthInPKT();
+    const studentIds = list.map((s) => s.id);
+    const placeholders = studentIds.map(() => "?").join(",");
+    // First linked parent per student. parent_links has no id column, so
+    // the lowest rowid is the first link created for that student. Only
+    // users with role parent count.
+    const parentRows = await env.DB.prepare(
+      "SELECT pl.student_id AS student_id, u.name AS parent_name, u.phone AS parent_phone FROM parent_links pl JOIN users u ON u.id = pl.parent_id WHERE u.role = 'parent' AND pl.student_id IN (" + placeholders + ") ORDER BY pl.rowid ASC"
+    ).bind(...studentIds).all();
+    const parentsByStudent = {};
+    for (const r of parentRows.results || []) {
+      if (!parentsByStudent[r.student_id]) {
+        parentsByStudent[r.student_id] = { name: r.parent_name, phone: r.parent_phone };
+      }
+    }
+    // Current month attendance counts per student, in one grouped query.
+    const attRows = await env.DB.prepare(
+      "SELECT student_id, status, COUNT(*) AS n FROM attendance WHERE student_id IN (" + placeholders + ") AND substr(date, 1, 7) = ? GROUP BY student_id, status"
+    ).bind(...studentIds, month).all();
+    const countsByStudent = {};
+    for (const r of attRows.results || []) {
+      if (!countsByStudent[r.student_id]) countsByStudent[r.student_id] = { present: 0, absent: 0, late: 0, leave: 0 };
+      const c = countsByStudent[r.student_id];
+      if (r.status === "Present") c.present += Number(r.n);
+      else if (r.status === "Absent") c.absent += Number(r.n);
+      else if (r.status === "Late") c.late += Number(r.n);
+      else if (r.status === "Leave") c.leave += Number(r.n);
+    }
+    const students = list.map((s) => {
+      const parent = parentsByStudent[s.id] || null;
+      const c = countsByStudent[s.id] || { present: 0, absent: 0, late: 0, leave: 0 };
+      const total = c.present + c.absent + c.late + c.leave;
+      return {
+        id: s.id,
+        name: s.name,
+        class_id: s.class_id,
+        class_name: s.class_name,
+        created_at: s.created_at,
+        parent_name: parent ? parent.name : null,
+        parent_phone: parent ? parent.phone : null,
+        attendance: {
+          month,
+          present: c.present,
+          absent: c.absent,
+          late: c.late,
+          leave: c.leave,
+          total,
+          percent: total > 0 ? Math.round((c.present / total) * 100) : null,
+        },
+      };
+    });
+    return json({ students });
+  }
+
+  if (method === "POST" && path === "/api/students") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    if (!isNonEmptyString(body.name) || !body.classId) return err("Student name and class are required.", 400);
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(body.classId)).first();
+    if (!cls) return err("Class not found.", 404);
+    const res = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)")
+      .bind(body.name.trim(), Number(body.classId)).run();
+    const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ student }, 201);
+  }
+
+  if ((method === "PUT" || method === "DELETE") && seg.length === 3 && seg[0] === "api" && seg[1] === "students") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const studentId = Number(seg[2]);
+    if (!Number.isInteger(studentId)) return err("Student not found.", 404);
+    const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
+    if (!student) return err("Student not found.", 404);
+    if (method === "PUT") {
+      const body = await readBody(request);
+      if (body === null) return err("Invalid JSON.", 400);
+      const name = isNonEmptyString(body.name) ? body.name.trim() : student.name;
+      const classId = body.classId ? Number(body.classId) : student.class_id;
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
       if (!cls) return err("Class not found.", 404);
-      if (method === "PUT") {
-        const body = await readBody(request);
-        if (body === null) return err("Invalid JSON.", 400);
-        if (!isNonEmptyString(body.name)) return err("Class name is required.", 400);
-        try {
-          await env.DB.prepare("UPDATE classes SET name = ? WHERE id = ?").bind(body.name.trim(), classId).run();
-        } catch {
-          return err("A class with this name already exists.", 409);
-        }
-        const updated = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
-        return json({ class: updated });
-      }
-      const checks = [
-        ["students", "SELECT COUNT(*) AS n FROM students WHERE class_id = ?"],
-        ["attendance", "SELECT COUNT(*) AS n FROM attendance WHERE class_id = ?"],
-        ["homework", "SELECT COUNT(*) AS n FROM homework WHERE class_id = ?"],
-        ["exams", "SELECT COUNT(*) AS n FROM exams WHERE class_id = ?"],
-        ["diary", "SELECT COUNT(*) AS n FROM diary WHERE class_id = ?"],
-        ["timetable", "SELECT COUNT(*) AS n FROM timetable WHERE class_id = ?"],
-      ];
-      for (const [label, sql] of checks) {
-        const r = await env.DB.prepare(sql).bind(classId).first();
-        if ((r?.n || 0) > 0) return err("This class cannot be deleted because it has " + label + ".", 409);
-      }
-      await env.DB.prepare("DELETE FROM teacher_classes WHERE class_id = ?").bind(classId).run();
-      await env.DB.prepare("DELETE FROM classes WHERE id = ?").bind(classId).run();
-      return json({ ok: true });
+      await env.DB.prepare("UPDATE students SET name = ?, class_id = ? WHERE id = ?").bind(name, classId, studentId).run();
+      const updated = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
+      return json({ student: updated });
     }
+    await env.DB.prepare("DELETE FROM parent_links WHERE student_id = ?").bind(studentId).run();
+    await env.DB.prepare("DELETE FROM attendance WHERE student_id = ?").bind(studentId).run();
+    await env.DB.prepare("DELETE FROM marks WHERE student_id = ?").bind(studentId).run();
+    await env.DB.prepare("DELETE FROM students WHERE id = ?").bind(studentId).run();
+    return json({ ok: true });
+  }
 
-    if (method === "GET" && path === "/api/students") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      let rows;
-      if (classId) {
-        if (user.role !== "admin" && !(await canAccessClass(env, user, Number(classId)))) {
-          return err("You are not allowed to see this class.", 403);
-        }
-        rows = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY c.name ASC, s.name ASC"
-        ).bind(Number(classId)).all();
-      } else if (user.role === "teacher") {
-        const ids = await teacherClassIds(env, user.id);
-        if (!ids.length) return json({ students: [] });
-        const placeholders = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id IN (" + placeholders + ") ORDER BY c.name ASC, s.name ASC"
-        ).bind(...ids).all();
-      } else if (user.role === "parent") {
-        const ids = await parentStudentIds(env, user.id);
-        if (!ids.length) return json({ students: [] });
-        const placeholders = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id IN (" + placeholders + ") ORDER BY s.name ASC"
-        ).bind(...ids).all();
-      } else {
-        rows = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC"
-        ).all();
-      }
-      const list = rows.results || [];
-      // Parent responses stay exactly as before: only their linked children,
-      // no parent or attendance fields.
-      if (user.role === "parent") return json({ students: list });
-      if (!list.length) return json({ students: [] });
-      const month = currentMonthInPKT();
-      const studentIds = list.map((s) => s.id);
-      const placeholders = studentIds.map(() => "?").join(",");
-      // First linked parent per student. parent_links has no id column, so
-      // the lowest rowid is the first link created for that student. Only
-      // users with role parent count.
-      const parentRows = await env.DB.prepare(
-        "SELECT pl.student_id AS student_id, u.name AS parent_name, u.phone AS parent_phone FROM parent_links pl JOIN users u ON u.id = pl.parent_id WHERE u.role = 'parent' AND pl.student_id IN (" + placeholders + ") ORDER BY pl.rowid ASC"
-      ).bind(...studentIds).all();
-      const parentsByStudent = {};
-      for (const r of parentRows.results || []) {
-        if (!parentsByStudent[r.student_id]) {
-          parentsByStudent[r.student_id] = { name: r.parent_name, phone: r.parent_phone };
-        }
-      }
-      // Current month attendance counts per student, in one grouped query.
-      const attRows = await env.DB.prepare(
-        "SELECT student_id, status, COUNT(*) AS n FROM attendance WHERE student_id IN (" + placeholders + ") AND substr(date, 1, 7) = ? GROUP BY student_id, status"
-      ).bind(...studentIds, month).all();
-      const countsByStudent = {};
-      for (const r of attRows.results || []) {
-        if (!countsByStudent[r.student_id]) countsByStudent[r.student_id] = { present: 0, absent: 0, late: 0, leave: 0 };
-        const c = countsByStudent[r.student_id];
-        if (r.status === "Present") c.present += Number(r.n);
-        else if (r.status === "Absent") c.absent += Number(r.n);
-        else if (r.status === "Late") c.late += Number(r.n);
-        else if (r.status === "Leave") c.leave += Number(r.n);
-      }
-      const students = list.map((s) => {
-        const parent = parentsByStudent[s.id] || null;
-        const c = countsByStudent[s.id] || { present: 0, absent: 0, late: 0, leave: 0 };
-        const total = c.present + c.absent + c.late + c.leave;
-        return {
-          id: s.id,
-          name: s.name,
-          class_id: s.class_id,
-          class_name: s.class_name,
-          created_at: s.created_at,
-          parent_name: parent ? parent.name : null,
-          parent_phone: parent ? parent.phone : null,
-          attendance: {
-            month,
-            present: c.present,
-            absent: c.absent,
-            late: c.late,
-            leave: c.leave,
-            total,
-            percent: total > 0 ? Math.round((c.present / total) * 100) : null,
-          },
-        };
-      });
-      return json({ students });
+  // ---- Admin: assign teacher, link parent ----
+  if (method === "POST" && path === "/api/admin/assign-teacher") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { teacherId, classId } = body;
+    if (!teacherId || !classId) return err("Teacher and class are required.", 400);
+    const teacher = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'teacher'").bind(Number(teacherId)).first();
+    if (!teacher) return err("Teacher not found.", 404);
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(classId)).first();
+    if (!cls) return err("Class not found.", 404);
+    await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
+      .bind(Number(teacherId), Number(classId)).run();
+    return json({ ok: true });
+  }
+
+  if (method === "POST" && path === "/api/admin/link-parent") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { parentId, studentId } = body;
+    if (!parentId || !studentId) return err("Parent and student are required.", 400);
+    const parent = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'parent'").bind(Number(parentId)).first();
+    if (!parent) return err("Parent not found.", 404);
+    const student = await env.DB.prepare("SELECT id FROM students WHERE id = ?").bind(Number(studentId)).first();
+    if (!student) return err("Student not found.", 404);
+    await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)")
+      .bind(Number(parentId), Number(studentId)).run();
+    return json({ ok: true });
+  }
+
+  // ---- Attendance ----
+  if (method === "POST" && path === "/api/attendance") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    const date = body.date || todayInPKT();
+    if (!classId || !isValidDate(date)) return err("Class and a valid date are required.", 400);
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
+      return err("You are not allowed to mark attendance for this class.", 403);
     }
-
-    if (method === "POST" && path === "/api/students") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      if (!isNonEmptyString(body.name) || !body.classId) return err("Student name and class are required.", 400);
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(body.classId)).first();
-      if (!cls) return err("Class not found.", 404);
-      const res = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)")
-        .bind(body.name.trim(), Number(body.classId)).run();
-      const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ student }, 201);
+    let entries = [];
+    if (body.markAllPresent === true || body.allPresent === true) {
+      const students = await env.DB.prepare("SELECT id FROM students WHERE class_id = ?").bind(classId).all();
+      entries = (students.results || []).map((s) => ({ studentId: s.id, status: "Present" }));
+    } else if (Array.isArray(body.entries) && body.entries.length) {
+      entries = body.entries;
+    } else if (Array.isArray(body.students) && body.students.length) {
+      entries = body.students;
+    } else if (body.studentId && body.status) {
+      entries = [{ studentId: body.studentId, status: body.status }];
+    } else {
+      return err("Give one student, a list of entries, or markAllPresent.", 400);
     }
-
-    if ((method === "PUT" || method === "DELETE") && seg.length === 3 && seg[0] === "api" && seg[1] === "students") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const studentId = Number(seg[2]);
-      if (!Number.isInteger(studentId)) return err("Student not found.", 404);
-      const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
-      if (!student) return err("Student not found.", 404);
-      if (method === "PUT") {
-        const body = await readBody(request);
-        if (body === null) return err("Invalid JSON.", 400);
-        const name = isNonEmptyString(body.name) ? body.name.trim() : student.name;
-        const classId = body.classId ? Number(body.classId) : student.class_id;
-        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-        if (!cls) return err("Class not found.", 404);
-        await env.DB.prepare("UPDATE students SET name = ?, class_id = ? WHERE id = ?").bind(name, classId, studentId).run();
-        const updated = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
-        return json({ student: updated });
+    const saved = [];
+    for (const e of entries) {
+      const studentId = Number(e.studentId || e.student_id);
+      const status = e.status;
+      if (!Number.isInteger(studentId) || !ATTENDANCE_STATUSES.includes(status)) {
+        return err("Each entry needs a valid student and status.", 400);
       }
-      await env.DB.prepare("DELETE FROM parent_links WHERE student_id = ?").bind(studentId).run();
-      await env.DB.prepare("DELETE FROM attendance WHERE student_id = ?").bind(studentId).run();
-      await env.DB.prepare("DELETE FROM marks WHERE student_id = ?").bind(studentId).run();
-      await env.DB.prepare("DELETE FROM students WHERE id = ?").bind(studentId).run();
-      return json({ ok: true });
+      const student = await env.DB.prepare("SELECT id FROM students WHERE id = ? AND class_id = ?").bind(studentId, classId).first();
+      if (!student) return err("Student " + studentId + " is not in this class.", 400);
+      await env.DB.prepare(
+        "INSERT INTO attendance (student_id, class_id, date, status, marked_by, marked_at) VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(student_id, date) DO UPDATE SET status = excluded.status, class_id = excluded.class_id, marked_by = excluded.marked_by, marked_at = datetime('now')"
+      ).bind(studentId, classId, date, status, user.id).run();
+      const markedRow = await env.DB.prepare("SELECT marked_at FROM attendance WHERE student_id = ? AND date = ?").bind(studentId, date).first();
+      saved.push({ studentId, status, date, markedAt: markedRow?.marked_at || null, marked_at: markedRow?.marked_at || null });
     }
+    return json({ ok: true, date, classId, marked: saved.length, entries: saved });
+  }
 
-    // ---- Admin: assign teacher, link parent ----
-    if (method === "POST" && path === "/api/admin/assign-teacher") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const { teacherId, classId } = body;
-      if (!teacherId || !classId) return err("Teacher and class are required.", 400);
-      const teacher = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'teacher'").bind(Number(teacherId)).first();
-      if (!teacher) return err("Teacher not found.", 404);
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(Number(classId)).first();
-      if (!cls) return err("Class not found.", 404);
-      await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
-        .bind(Number(teacherId), Number(classId)).run();
-      return json({ ok: true });
-    }
-
-    if (method === "POST" && path === "/api/admin/link-parent") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const { parentId, studentId } = body;
-      if (!parentId || !studentId) return err("Parent and student are required.", 400);
-      const parent = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND role = 'parent'").bind(Number(parentId)).first();
-      if (!parent) return err("Parent not found.", 404);
-      const student = await env.DB.prepare("SELECT id FROM students WHERE id = ?").bind(Number(studentId)).first();
-      if (!student) return err("Student not found.", 404);
-      await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)")
-        .bind(Number(parentId), Number(studentId)).run();
-      return json({ ok: true });
-    }
-
-    // ---- Attendance ----
-    if (method === "POST" && path === "/api/attendance") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      const date = body.date || todayInPKT();
-      if (!classId || !isValidDate(date)) return err("Class and a valid date are required.", 400);
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
-        return err("You are not allowed to mark attendance for this class.", 403);
-      }
-      let entries = [];
-      if (body.markAllPresent === true || body.allPresent === true) {
-        const students = await env.DB.prepare("SELECT id FROM students WHERE class_id = ?").bind(classId).all();
-        entries = (students.results || []).map((s) => ({ studentId: s.id, status: "Present" }));
-      } else if (Array.isArray(body.entries) && body.entries.length) {
-        entries = body.entries;
-      } else if (Array.isArray(body.students) && body.students.length) {
-        entries = body.students;
-      } else if (body.studentId && body.status) {
-        entries = [{ studentId: body.studentId, status: body.status }];
-      } else {
-        return err("Give one student, a list of entries, or markAllPresent.", 400);
-      }
-      const saved = [];
-      for (const e of entries) {
-        const studentId = Number(e.studentId || e.student_id);
-        const status = e.status;
-        if (!Number.isInteger(studentId) || !ATTENDANCE_STATUSES.includes(status)) {
-          return err("Each entry needs a valid student and status.", 400);
-        }
-        const student = await env.DB.prepare("SELECT id FROM students WHERE id = ? AND class_id = ?").bind(studentId, classId).first();
-        if (!student) return err("Student " + studentId + " is not in this class.", 400);
-        await env.DB.prepare(
-          "INSERT INTO attendance (student_id, class_id, date, status, marked_by, marked_at) VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(student_id, date) DO UPDATE SET status = excluded.status, class_id = excluded.class_id, marked_by = excluded.marked_by, marked_at = datetime('now')"
-        ).bind(studentId, classId, date, status, user.id).run();
-        const markedRow = await env.DB.prepare("SELECT marked_at FROM attendance WHERE student_id = ? AND date = ?").bind(studentId, date).first();
-        saved.push({ studentId, status, date, markedAt: markedRow?.marked_at || null, marked_at: markedRow?.marked_at || null });
-      }
-      return json({ ok: true, date, classId, marked: saved.length, entries: saved });
-    }
-
-    if (method === "GET" && path === "/api/attendance") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      const date = url.searchParams.get("date") || todayInPKT();
-      const studentId = url.searchParams.get("studentId");
-      if (!isValidDate(date)) return err("Date must be YYYY-MM-DD.", 400);
-      let rows;
-      if (studentId) {
-        if (!(await canAccessStudent(env, user, Number(studentId)))) return err("You are not allowed to see this student.", 403);
-        rows = await env.DB.prepare(
-          "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND a.date = ?"
-        ).bind(Number(studentId), date).all();
-      } else if (classId) {
-        if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
-        rows = await env.DB.prepare(
-          "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.class_id = ? AND a.date = ? ORDER BY s.name ASC"
-        ).bind(Number(classId), date).all();
-      } else {
-        return err("classId or studentId is required.", 400);
-      }
-      return json({ attendance: (rows.results || []).map(attendanceRow), date });
-    }
-
-    if (method === "GET" && path === "/api/attendance/monthly") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      const month = url.searchParams.get("month") || currentMonthInPKT();
-      if (!classId) return err("classId is required.", 400);
-      if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
+  if (method === "GET" && path === "/api/attendance") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    const date = url.searchParams.get("date") || todayInPKT();
+    const studentId = url.searchParams.get("studentId");
+    if (!isValidDate(date)) return err("Date must be YYYY-MM-DD.", 400);
+    let rows;
+    if (studentId) {
+      if (!(await canAccessStudent(env, user, Number(studentId)))) return err("You are not allowed to see this student.", 403);
+      rows = await env.DB.prepare(
+        "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND a.date = ?"
+      ).bind(Number(studentId), date).all();
+    } else if (classId) {
       if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
-      const rows = await env.DB.prepare(
-        "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.class_id = ? AND substr(a.date, 1, 7) = ? ORDER BY a.date ASC, s.name ASC"
-      ).bind(Number(classId), month).all();
-      const students = await env.DB.prepare("SELECT id, name FROM students WHERE class_id = ? ORDER BY name ASC").bind(Number(classId)).all();
-      const summary = {};
-      for (const s of students.results || []) summary[s.id] = { studentId: s.id, name: s.name, Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
-      for (const r of rows.results || []) {
-        if (summary[r.student_id]) { summary[r.student_id][r.status] += 1; summary[r.student_id].total += 1; }
-      }
-      return json({ month, classId: Number(classId), attendance: (rows.results || []).map(attendanceRow), summary: Object.values(summary) });
+      rows = await env.DB.prepare(
+        "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.class_id = ? AND a.date = ? ORDER BY s.name ASC"
+      ).bind(Number(classId), date).all();
+    } else {
+      return err("classId or studentId is required.", 400);
     }
+    return json({ attendance: (rows.results || []).map(attendanceRow), date });
+  }
 
-    if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "attendance" && seg[2] === "student") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const studentId = Number(seg[3]);
-      if (!Number.isInteger(studentId)) return err("Student not found.", 404);
-      if (!(await canAccessStudent(env, user, studentId))) return err("You are not allowed to see this student.", 403);
-      const month = url.searchParams.get("month") || currentMonthInPKT();
-      if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
-      const today = todayInPKT();
+  if (method === "GET" && path === "/api/attendance/monthly") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    const month = url.searchParams.get("month") || currentMonthInPKT();
+    if (!classId) return err("classId is required.", 400);
+    if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
+    if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
+    const rows = await env.DB.prepare(
+      "SELECT a.*, s.name AS student_name, mb.name AS marked_by_name FROM attendance a JOIN students s ON s.id = a.student_id LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.class_id = ? AND substr(a.date, 1, 7) = ? ORDER BY a.date ASC, s.name ASC"
+    ).bind(Number(classId), month).all();
+    const students = await env.DB.prepare("SELECT id, name FROM students WHERE class_id = ? ORDER BY name ASC").bind(Number(classId)).all();
+    const summary = {};
+    for (const s of students.results || []) summary[s.id] = { studentId: s.id, name: s.name, Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
+    for (const r of rows.results || []) {
+      if (summary[r.student_id]) { summary[r.student_id][r.status] += 1; summary[r.student_id].total += 1; }
+    }
+    return json({ month, classId: Number(classId), attendance: (rows.results || []).map(attendanceRow), summary: Object.values(summary) });
+  }
+
+  if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "attendance" && seg[2] === "student") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const studentId = Number(seg[3]);
+    if (!Number.isInteger(studentId)) return err("Student not found.", 404);
+    if (!(await canAccessStudent(env, user, studentId))) return err("You are not allowed to see this student.", 403);
+    const month = url.searchParams.get("month") || currentMonthInPKT();
+    if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
+    const today = todayInPKT();
+    const todayRows = await env.DB.prepare("SELECT a.*, mb.name AS marked_by_name FROM attendance a LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND a.date = ?").bind(studentId, today).all();
+    const monthRows = await env.DB.prepare(
+      "SELECT a.*, mb.name AS marked_by_name FROM attendance a LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND substr(a.date, 1, 7) = ? ORDER BY a.date ASC"
+    ).bind(studentId, month).all();
+    const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
+    for (const r of monthRows.results || []) { counts[r.status] += 1; counts.total += 1; }
+    return json({ studentId, today: attendanceRow(todayRows.results?.[0] || null), todayDate: today, month, attendance: (monthRows.results || []).map(attendanceRow), counts });
+  }
+
+  // ---- Staff attendance ----
+  if (method === "POST" && path === "/api/staff-attendance") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const teacherId = Number(body.teacherId);
+    const date = body.date || todayInPKT();
+    const status = body.status;
+    if (!teacherId || !isValidDate(date) || !ATTENDANCE_STATUSES.includes(status)) {
+      return err("Teacher, a valid date and a valid status are required.", 400);
+    }
+    if (user.role === "teacher" && teacherId !== user.id) {
+      return err("You can only check in for yourself.", 403);
+    }
+    const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+    if (!teacher && user.role === "admin") {
+      // Admin may also mark an admin account, but the register is for teachers.
+      const anyUser = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(teacherId).first();
+      if (!anyUser) return err("Teacher not found.", 404);
+    } else if (!teacher) {
+      return err("Teacher not found.", 404);
+    }
+    await env.DB.prepare(
+      "INSERT INTO staff_attendance (teacher_id, date, status, marked_by, marked_at) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(teacher_id, date) DO UPDATE SET status = excluded.status, marked_by = excluded.marked_by, marked_at = datetime('now')"
+    ).bind(teacherId, date, status, user.id).run();
+    const markedRow = await env.DB.prepare("SELECT marked_at FROM staff_attendance WHERE teacher_id = ? AND date = ?").bind(teacherId, date).first();
+    return json({ ok: true, teacherId, date, status, markedAt: markedRow?.marked_at || null, marked_at: markedRow?.marked_at || null });
+  }
+
+  if (method === "GET" && path === "/api/staff-attendance") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const month = url.searchParams.get("month") || currentMonthInPKT();
+    if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
+    let rows;
+    if (user.role === "admin") {
+      rows = await env.DB.prepare(
+        "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE substr(sa.date, 1, 7) = ? ORDER BY sa.date ASC, u.name ASC"
+      ).bind(month).all();
+    } else if (user.role === "teacher") {
+      rows = await env.DB.prepare(
+        "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE sa.teacher_id = ? AND substr(sa.date, 1, 7) = ? ORDER BY sa.date ASC"
+      ).bind(user.id, month).all();
+    } else {
+      return err("You are not allowed to see staff attendance.", 403);
+    }
+    return json({ month, staffAttendance: (rows.results || []).map(attendanceRow) });
+  }
+
+  if (method === "GET" && seg.length === 6 && seg[0] === "api" && seg[1] === "staff-attendance" && seg[2] === "teacher" && seg[4] === "day") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const teacherId = Number(seg[3]);
+    const date = seg[5];
+    if (!Number.isInteger(teacherId) || !isValidDate(date)) return err("Valid teacher and date are required.", 400);
+    if (user.role === "teacher" && teacherId !== user.id) return err("You can only see your own attendance.", 403);
+    if (user.role === "parent") return err("You are not allowed to see staff attendance.", 403);
+    const row = await env.DB.prepare(
+      "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE sa.teacher_id = ? AND sa.date = ?"
+    ).bind(teacherId, date).first();
+    return json({ teacherId, date, record: attendanceRow(row) });
+  }
+
+  if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "staff-attendance" && seg[2] === "teacher") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const teacherId = Number(seg[3]);
+    if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
+    if (user.role === "teacher" && teacherId !== user.id) return err("You can only see your own attendance.", 403);
+    if (user.role === "parent") return err("You are not allowed to see staff attendance.", 403);
+    const month = url.searchParams.get("month") || currentMonthInPKT();
+    if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
+    const rows = await env.DB.prepare(
+      "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE sa.teacher_id = ? AND substr(sa.date, 1, 7) = ? ORDER BY sa.date ASC"
+    ).bind(teacherId, month).all();
+    const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
+    for (const r of rows.results || []) { counts[r.status] += 1; counts.total += 1; }
+    return json({ teacherId, month, staffAttendance: (rows.results || []).map(attendanceRow), counts });
+  }
+
+  // ---- Homework ----
+  if (method === "POST" && path === "/api/homework") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    if (!classId || !isNonEmptyString(body.title)) return err("Class and title are required.", 400);
+    if (body.dueDate && !isValidDate(body.dueDate)) return err("Due date must be YYYY-MM-DD.", 400);
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
+      return err("You are not allowed to set homework for this class.", 403);
+    }
+    const res = await env.DB.prepare(
+      "INSERT INTO homework (class_id, teacher_id, title, details, due_date) VALUES (?, ?, ?, ?, ?)"
+    ).bind(classId, user.id, body.title.trim(), body.details ? String(body.details) : null, body.dueDate || null).run();
+    const row = await env.DB.prepare("SELECT * FROM homework WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ homework: row }, 201);
+  }
+
+  if (method === "GET" && path === "/api/homework") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    let rows;
+    if (classId) {
+      if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
+      rows = await env.DB.prepare("SELECT * FROM homework WHERE class_id = ? ORDER BY created_at DESC").bind(Number(classId)).all();
+    } else if (user.role === "teacher") {
+      const ids = await teacherClassIds(env, user.id);
+      if (!ids.length) return json({ homework: [] });
+      const ph = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare("SELECT * FROM homework WHERE class_id IN (" + ph + ") ORDER BY created_at DESC").bind(...ids).all();
+    } else if (user.role === "parent") {
+      const ids = await parentClassIds(env, user.id);
+      if (!ids.length) return json({ homework: [] });
+      const ph = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare("SELECT * FROM homework WHERE class_id IN (" + ph + ") ORDER BY created_at DESC").bind(...ids).all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM homework ORDER BY created_at DESC").all();
+    }
+    return json({ homework: rows.results || [] });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "homework") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT * FROM homework WHERE id = ?").bind(id).first();
+    if (!row) return err("Homework not found.", 404);
+    if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete homework you set.", 403);
+    await env.DB.prepare("DELETE FROM homework WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  // ---- Exams, marks, report card ----
+  if (method === "POST" && path === "/api/exams") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    const totalMarks = Number(body.totalMarks ?? body.total_marks);
+    if (!classId || !isNonEmptyString(body.title) || !Number.isFinite(totalMarks) || totalMarks <= 0) {
+      return err("Class, title and total marks above 0 are required.", 400);
+    }
+    if (body.date && !isValidDate(body.date)) return err("Date must be YYYY-MM-DD.", 400);
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
+      return err("You are not allowed to create exams for this class.", 403);
+    }
+    const res = await env.DB.prepare(
+      "INSERT INTO exams (class_id, teacher_id, title, total_marks, date) VALUES (?, ?, ?, ?, ?)"
+    ).bind(classId, user.id, body.title.trim(), totalMarks, body.date || null).run();
+    const row = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ exam: row }, 201);
+  }
+
+  if (method === "GET" && path === "/api/exams") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    let rows;
+    if (classId) {
+      if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
+      rows = await env.DB.prepare("SELECT * FROM exams WHERE class_id = ? ORDER BY date DESC, id DESC").bind(Number(classId)).all();
+    } else if (user.role === "teacher") {
+      const ids = await teacherClassIds(env, user.id);
+      if (!ids.length) return json({ exams: [] });
+      const ph = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare("SELECT * FROM exams WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
+    } else if (user.role === "parent") {
+      const ids = await parentClassIds(env, user.id);
+      if (!ids.length) return json({ exams: [] });
+      const ph = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare("SELECT * FROM exams WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM exams ORDER BY date DESC, id DESC").all();
+    }
+    return json({ exams: rows.results || [] });
+  }
+
+  if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "exams" && seg[3] === "marks") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const examId = Number(seg[2]);
+    const exam = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(examId).first();
+    if (!exam) return err("Exam not found.", 404);
+    if (user.role === "teacher" && exam.teacher_id !== user.id && !(await teacherClassIds(env, user.id)).includes(exam.class_id)) {
+      return err("You are not allowed to enter marks for this exam.", 403);
+    }
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const list = Array.isArray(body.marks) ? body.marks : Array.isArray(body.entries) ? body.entries : null;
+    if (!list || !list.length) return err("A list of marks is required.", 400);
+    for (const e of list) {
+      const studentId = Number(e.studentId ?? e.student_id);
+      const obtained = Number(e.marksObtained ?? e.marks_obtained);
+      if (!Number.isInteger(studentId) || !Number.isFinite(obtained) || obtained < 0 || obtained > Number(exam.total_marks)) {
+        return err("Marks must be between 0 and the exam total.", 400);
+      }
+      const student = await env.DB.prepare("SELECT id FROM students WHERE id = ? AND class_id = ?").bind(studentId, exam.class_id).first();
+      if (!student) return err("Student " + studentId + " is not in this exam class.", 400);
+      await env.DB.prepare(
+        "INSERT INTO marks (exam_id, student_id, marks_obtained) VALUES (?, ?, ?) ON CONFLICT(exam_id, student_id) DO UPDATE SET marks_obtained = excluded.marks_obtained"
+      ).bind(examId, studentId, obtained).run();
+    }
+    const rows = await env.DB.prepare("SELECT * FROM marks WHERE exam_id = ? ORDER BY student_id ASC").bind(examId).all();
+    return json({ ok: true, examId, marks: rows.results || [] });
+  }
+
+  if (method === "GET" && seg.length === 3 && seg[0] === "api" && seg[1] === "report-card") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const studentId = Number(seg[2]);
+    if (!Number.isInteger(studentId)) return err("Student not found.", 404);
+    if (!(await canAccessStudent(env, user, studentId))) return err("You are not allowed to see this student.", 403);
+    const card = await computeReportCard(env, studentId);
+    if (!card) return err("Student not found.", 404);
+    return json({ reportCard: card, report_card: card });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "exams") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const examId = Number(seg[2]);
+    const exam = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(examId).first();
+    if (!exam) return err("Exam not found.", 404);
+    if (user.role === "teacher" && exam.teacher_id !== user.id) return err("You can only delete exams you created.", 403);
+    await env.DB.prepare("DELETE FROM marks WHERE exam_id = ?").bind(examId).run();
+    await env.DB.prepare("DELETE FROM exams WHERE id = ?").bind(examId).run();
+    return json({ ok: true });
+  }
+
+  // ---- Diary ----
+  if (method === "POST" && path === "/api/diary") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    const date = body.date || todayInPKT();
+    if (!classId || !isNonEmptyString(body.text) || !isValidDate(date)) {
+      return err("Class, text and a valid date are required.", 400);
+    }
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
+      return err("You are not allowed to write diary notes for this class.", 403);
+    }
+    const res = await env.DB.prepare("INSERT INTO diary (class_id, teacher_id, text, date) VALUES (?, ?, ?, ?)")
+      .bind(classId, user.id, body.text.trim(), date).run();
+    const row = await env.DB.prepare("SELECT * FROM diary WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ diary: row }, 201);
+  }
+
+  if (method === "GET" && path === "/api/diary") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    let rows;
+    if (classId) {
+      if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
+      rows = await env.DB.prepare("SELECT * FROM diary WHERE class_id = ? ORDER BY date DESC, id DESC").bind(Number(classId)).all();
+    } else if (user.role === "teacher") {
+      const ids = await teacherClassIds(env, user.id);
+      if (!ids.length) return json({ diary: [] });
+      const ph = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare("SELECT * FROM diary WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
+    } else if (user.role === "parent") {
+      const ids = await parentClassIds(env, user.id);
+      if (!ids.length) return json({ diary: [] });
+      const ph = ids.map(() => "?").join(",");
+      rows = await env.DB.prepare("SELECT * FROM diary WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM diary ORDER BY date DESC, id DESC").all();
+    }
+    return json({ diary: rows.results || [] });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "diary") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT * FROM diary WHERE id = ?").bind(id).first();
+    if (!row) return err("Diary note not found.", 404);
+    if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete diary notes you wrote.", 403);
+    await env.DB.prepare("DELETE FROM diary WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  // ---- Notices ----
+  if (method === "POST" && path === "/api/notices") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    if (!isNonEmptyString(body.title) || !isNonEmptyString(body.body)) return err("Title and body are required.", 400);
+    const scope = ["all", "teachers", "parents"].includes(body.scope) ? body.scope : "all";
+    const res = await env.DB.prepare("INSERT INTO notices (author_id, title, body, scope) VALUES (?, ?, ?, ?)")
+      .bind(user.id, body.title.trim(), body.body.trim(), scope).run();
+    const row = await env.DB.prepare("SELECT * FROM notices WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ notice: row }, 201);
+  }
+
+  if (method === "GET" && path === "/api/notices") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    let rows;
+    if (user.role === "admin") {
+      rows = await env.DB.prepare("SELECT * FROM notices ORDER BY created_at DESC, id DESC").all();
+    } else if (user.role === "teacher") {
+      rows = await env.DB.prepare("SELECT * FROM notices WHERE scope IN ('all', 'teachers') ORDER BY created_at DESC, id DESC").all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM notices WHERE scope IN ('all', 'parents') ORDER BY created_at DESC, id DESC").all();
+    }
+    return json({ notices: rows.results || [] });
+  }
+
+  // ---- Timetable ----
+  if (method === "GET" && path === "/api/timetable/my-day") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const day = weekdayInPKT();
+    const rows = await env.DB.prepare(
+      "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? AND t.day = ? ORDER BY t.start_time ASC"
+    ).bind(user.id, day).all();
+    return json({ day, date: todayInPKT(), lectures: rows.results || [] });
+  }
+
+  if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "timetable" && seg[2] === "teacher") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const teacherId = Number(seg[3]);
+    if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
+    const rows = await env.DB.prepare(
+      "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
+    ).bind(teacherId).all();
+    const byDay = {};
+    for (const d of DAYS) byDay[d] = [];
+    for (const r of rows.results || []) {
+      if (byDay[r.day]) byDay[r.day].push(r);
+      else byDay[r.day] = [r];
+    }
+    return json({ teacherId, timetable: rows.results || [], byDay });
+  }
+
+  if (method === "GET" && path === "/api/timetable") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const classId = url.searchParams.get("classId");
+    const teacherId = url.searchParams.get("teacherId");
+    let rows;
+    if (classId) {
+      rows = await env.DB.prepare(
+        "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY t.start_time ASC"
+      ).bind(Number(classId)).all();
+    } else if (teacherId) {
+      rows = await env.DB.prepare(
+        "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
+      ).bind(Number(teacherId)).all();
+    } else {
+      rows = await env.DB.prepare(
+        "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id ORDER BY t.start_time ASC"
+      ).all();
+    }
+    return json({ timetable: rows.results || [] });
+  }
+
+  if (method === "POST" && path === "/api/timetable") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    const teacherId = Number(body.teacherId || user.id);
+    if (!classId || !teacherId || !isNonEmptyString(body.day) || !isNonEmptyString(body.subject) || !isNonEmptyString(body.startTime) || !isNonEmptyString(body.endTime)) {
+      return err("Class, teacher, day, subject, start time and end time are required.", 400);
+    }
+    if (!DAYS.includes(body.day)) return err("Day must be a weekday name, for example Monday.", 400);
+    if (user.role === "teacher") {
+      if (teacherId !== user.id) return err("You can only add your own lectures.", 403);
+      if (!(await teacherClassIds(env, user.id)).includes(classId)) {
+        return err("You are not allowed to edit the timetable for this class.", 403);
+      }
+    }
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+    if (!teacher) return err("Teacher not found.", 404);
+    const res = await env.DB.prepare(
+      "INSERT INTO timetable (class_id, teacher_id, day, subject, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(classId, teacherId, body.day, body.subject.trim(), body.startTime, body.endTime).run();
+    const row = await env.DB.prepare("SELECT * FROM timetable WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ timetable: row }, 201);
+  }
+
+  if ((method === "PUT" || method === "DELETE") && seg.length === 3 && seg[0] === "api" && seg[1] === "timetable") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT * FROM timetable WHERE id = ?").bind(id).first();
+    if (!row) return err("Timetable entry not found.", 404);
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(row.class_id)) {
+      return err("You are not allowed to edit the timetable for this class.", 403);
+    }
+    if (method === "DELETE") {
+      await env.DB.prepare("DELETE FROM timetable WHERE id = ?").bind(id).run();
+      return json({ ok: true });
+    }
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = body.classId ? Number(body.classId) : row.class_id;
+    const teacherId = body.teacherId ? Number(body.teacherId) : row.teacher_id;
+    const day = body.day || row.day;
+    const subject = isNonEmptyString(body.subject) ? body.subject.trim() : row.subject;
+    const startTime = body.startTime || row.start_time;
+    const endTime = body.endTime || row.end_time;
+    if (!DAYS.includes(day)) return err("Day must be a weekday name, for example Monday.", 400);
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
+      return err("You are not allowed to edit the timetable for this class.", 403);
+    }
+    await env.DB.prepare(
+      "UPDATE timetable SET class_id = ?, teacher_id = ?, day = ?, subject = ?, start_time = ?, end_time = ? WHERE id = ?"
+    ).bind(classId, teacherId, day, subject, startTime, endTime, id).run();
+    const updated = await env.DB.prepare("SELECT * FROM timetable WHERE id = ?").bind(id).first();
+    return json({ timetable: updated });
+  }
+
+  // ---- Instructions ----
+  if (method === "POST" && path === "/api/instructions") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    if (!isNonEmptyString(body.title) || !isNonEmptyString(body.body)) return err("Title and body are required.", 400);
+    if (body.dueDate && !isValidDate(body.dueDate)) return err("Due date must be YYYY-MM-DD.", 400);
+    const targetId = body.targetTeacherId ? Number(body.targetTeacherId) : null;
+    if (targetId) {
+      const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(targetId).first();
+      if (!teacher) return err("Teacher not found.", 404);
+    }
+    const res = await env.DB.prepare(
+      "INSERT INTO instructions (target_teacher_id, title, body, due_date, created_by) VALUES (?, ?, ?, ?, ?)"
+    ).bind(targetId, body.title.trim(), body.body.trim(), body.dueDate || null, user.id).run();
+    const row = await env.DB.prepare("SELECT * FROM instructions WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ instruction: row }, 201);
+  }
+
+  if (method === "GET" && path === "/api/instructions") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    let rows;
+    if (user.role === "admin") {
+      rows = await env.DB.prepare(
+        "SELECT i.*, u.name AS teacher_name FROM instructions i LEFT JOIN users u ON u.id = i.target_teacher_id ORDER BY i.created_at DESC, i.id DESC"
+      ).all();
+    } else if (user.role === "teacher") {
+      rows = await env.DB.prepare(
+        "SELECT i.*, (SELECT COUNT(*) FROM instruction_acks a WHERE a.instruction_id = i.id AND a.teacher_id = ?) AS acknowledged FROM instructions i WHERE i.target_teacher_id IS NULL OR i.target_teacher_id = ? ORDER BY i.created_at DESC, i.id DESC"
+      ).bind(user.id, user.id).all();
+    } else {
+      return json({ instructions: [] });
+    }
+    return json({ instructions: rows.results || [] });
+  }
+
+  if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "instructions" && seg[3] === "ack") {
+    const roleErr = requireRole(user, ["teacher"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT * FROM instructions WHERE id = ?").bind(id).first();
+    if (!row) return err("Instruction not found.", 404);
+    if (row.target_teacher_id && row.target_teacher_id !== user.id) {
+      return err("This instruction is not for you.", 403);
+    }
+    await env.DB.prepare("INSERT OR IGNORE INTO instruction_acks (instruction_id, teacher_id) VALUES (?, ?)")
+      .bind(id, user.id).run();
+    return json({ ok: true, instructionId: id });
+  }
+
+  // ---- Messages ----
+  if (method === "POST" && path === "/api/messages") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const receiverId = Number(body.receiverId);
+    if (!receiverId || !isNonEmptyString(body.body)) return err("Receiver and message text are required.", 400);
+    const receiver = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(receiverId).first();
+    if (!receiver) return err("Receiver not found.", 404);
+    if (receiver.id === user.id) return err("You cannot message yourself.", 400);
+    if (user.role !== "admin") {
+      let allowed = false;
+      if (user.role === "teacher" && receiver.role === "parent") {
+        const classIds = await teacherClassIds(env, user.id);
+        const linked = await env.DB.prepare(
+          "SELECT s.class_id AS class_id FROM parent_links pl JOIN students s ON s.id = pl.student_id WHERE pl.parent_id = ?"
+        ).bind(receiverId).all();
+        allowed = (linked.results || []).some((r) => classIds.includes(r.class_id));
+      } else if (user.role === "parent" && receiver.role === "teacher") {
+        const classIds = await parentClassIds(env, user.id);
+        const taught = await teacherClassIds(env, receiverId);
+        allowed = classIds.some((c) => taught.includes(c));
+      }
+      if (!allowed) return err("You can only message the teacher or parent linked to your class or child.", 403);
+    }
+    const res = await env.DB.prepare("INSERT INTO messages (sender_id, receiver_id, body) VALUES (?, ?, ?)")
+      .bind(user.id, receiverId, body.body.trim()).run();
+    const row = await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ message: row }, 201);
+  }
+
+  if (method === "GET" && path === "/api/messages/threads") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const rows = await env.DB.prepare(
+      "SELECT m.*, u.name AS other_name, u.role AS other_role, u.phone AS other_phone FROM messages m JOIN users u ON u.id = CASE WHEN m.sender_id = ? THEN m.receiver_id ELSE m.sender_id END WHERE m.sender_id = ? OR m.receiver_id = ? ORDER BY m.created_at DESC, m.id DESC"
+    ).bind(user.id, user.id, user.id).all();
+    const unreadRows = await env.DB.prepare(
+      "SELECT sender_id, COUNT(*) AS n FROM messages WHERE receiver_id = ? AND read_at IS NULL GROUP BY sender_id"
+    ).bind(user.id).all();
+    const unreadBySender = {};
+    let unreadTotal = 0;
+    for (const r of unreadRows.results || []) {
+      unreadBySender[r.sender_id] = Number(r.n);
+      unreadTotal += Number(r.n);
+    }
+    const seen = new Map();
+    for (const r of rows.results || []) {
+      const otherId = r.sender_id === user.id ? r.receiver_id : r.sender_id;
+      if (!seen.has(otherId)) {
+        seen.set(otherId, { userId: otherId, name: r.other_name, role: r.other_role, phone: r.other_phone, lastMessage: r.body, lastAt: r.created_at, lastMessageId: r.id, unreadCount: unreadBySender[otherId] || 0 });
+      }
+    }
+    return json({ threads: [...seen.values()], unreadTotal });
+  }
+
+  if (method === "GET" && path === "/api/messages") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const withUserId = Number(url.searchParams.get("withUserId"));
+    if (!withUserId) return err("withUserId is required.", 400);
+    const rows = await env.DB.prepare(
+      "SELECT * FROM messages WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ORDER BY created_at ASC, id ASC"
+    ).bind(user.id, withUserId, withUserId, user.id).all();
+    await env.DB.prepare("UPDATE messages SET read_at = datetime('now') WHERE receiver_id = ? AND sender_id = ? AND read_at IS NULL")
+      .bind(user.id, withUserId).run();
+    return json({ messages: rows.results || [], withUserId });
+  }
+
+  // ---- v4: admin deletes ----
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "attendance") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT id FROM attendance WHERE id = ?").bind(id).first();
+    if (!row) return err("Attendance record not found.", 404);
+    await env.DB.prepare("DELETE FROM attendance WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "staff-attendance") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT id FROM staff_attendance WHERE id = ?").bind(id).first();
+    if (!row) return err("Staff attendance record not found.", 404);
+    await env.DB.prepare("DELETE FROM staff_attendance WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "messages") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT id FROM messages WHERE id = ?").bind(id).first();
+    if (!row) return err("Message not found.", 404);
+    await env.DB.prepare("DELETE FROM messages WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "notices") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT id FROM notices WHERE id = ?").bind(id).first();
+    if (!row) return err("Notice not found.", 404);
+    await env.DB.prepare("DELETE FROM notices WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  // ---- v4: courses and syllabus topics ----
+  if (method === "POST" && path === "/api/courses") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId ?? body.class_id);
+    const teacherId = body.teacherId ?? body.teacher_id ? Number(body.teacherId ?? body.teacher_id) : null;
+    if (!isNonEmptyString(body.name) || !isNonEmptyString(body.subject) || !classId) {
+      return err("Name, subject and class are required.", 400);
+    }
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    if (teacherId) {
+      const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+      if (!teacher) return err("Teacher not found.", 404);
+    }
+    const res = await env.DB.prepare(
+      "INSERT INTO courses (name, subject, class_id, teacher_id, description, created_by) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(body.name.trim(), body.subject.trim(), classId, teacherId, body.description ? String(body.description) : null, user.id).run();
+    const row = await fetchCourse(env, res.meta.last_row_id);
+    return json({ course: await courseJson(env, row) }, 201);
+  }
+
+  if (method === "GET" && path === "/api/courses") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    if (user.role === "parent") return err("You are not allowed to see courses.", 403);
+    let rows;
+    if (user.role === "admin") {
+      rows = await env.DB.prepare(
+        "SELECT c.*, cl.name AS class_name, u.name AS teacher_name FROM courses c JOIN classes cl ON cl.id = c.class_id LEFT JOIN users u ON u.id = c.teacher_id ORDER BY c.name ASC"
+      ).all();
+    } else {
+      const classIds = await teacherClassIds(env, user.id);
+      if (!classIds.length) {
+        rows = await env.DB.prepare(
+          "SELECT c.*, cl.name AS class_name, u.name AS teacher_name FROM courses c JOIN classes cl ON cl.id = c.class_id LEFT JOIN users u ON u.id = c.teacher_id WHERE c.teacher_id = ? ORDER BY c.name ASC"
+        ).bind(user.id).all();
+      } else {
+        const ph = classIds.map(() => "?").join(",");
+        rows = await env.DB.prepare(
+          "SELECT c.*, cl.name AS class_name, u.name AS teacher_name FROM courses c JOIN classes cl ON cl.id = c.class_id LEFT JOIN users u ON u.id = c.teacher_id WHERE c.teacher_id = ? OR c.class_id IN (" + ph + ") ORDER BY c.name ASC"
+        ).bind(user.id, ...classIds).all();
+      }
+    }
+    const courses = [];
+    for (const r of rows.results || []) courses.push(await courseJson(env, r));
+    return json({ courses });
+  }
+
+  if (method === "GET" && seg.length === 3 && seg[0] === "api" && seg[1] === "courses") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    if (user.role === "parent") return err("You are not allowed to see courses.", 403);
+    const courseId = Number(seg[2]);
+    if (!Number.isInteger(courseId)) return err("Course not found.", 404);
+    const row = await fetchCourse(env, courseId);
+    if (!row) return err("Course not found.", 404);
+    if (user.role === "teacher") {
+      const classIds = await teacherClassIds(env, user.id);
+      if (row.teacher_id !== user.id && !classIds.includes(row.class_id)) {
+        return err("You are not allowed to see this course.", 403);
+      }
+    }
+    return json({ course: await courseJson(env, row) });
+  }
+
+  if (method === "PUT" && seg.length === 3 && seg[0] === "api" && seg[1] === "courses") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const courseId = Number(seg[2]);
+    if (!Number.isInteger(courseId)) return err("Course not found.", 404);
+    const row = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(courseId).first();
+    if (!row) return err("Course not found.", 404);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const name = isNonEmptyString(body.name) ? body.name.trim() : row.name;
+    const subject = isNonEmptyString(body.subject) ? body.subject.trim() : row.subject;
+    const classId = (body.classId ?? body.class_id) ? Number(body.classId ?? body.class_id) : row.class_id;
+    const teacherId = (body.teacherId ?? body.teacher_id) ? Number(body.teacherId ?? body.teacher_id) : row.teacher_id;
+    const description = body.description !== undefined ? (body.description ? String(body.description) : null) : row.description;
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    if (teacherId) {
+      const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
+      if (!teacher) return err("Teacher not found.", 404);
+    }
+    await env.DB.prepare("UPDATE courses SET name = ?, subject = ?, class_id = ?, teacher_id = ?, description = ? WHERE id = ?")
+      .bind(name, subject, classId, teacherId, description, courseId).run();
+    const updated = await fetchCourse(env, courseId);
+    return json({ course: await courseJson(env, updated) });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "courses") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const courseId = Number(seg[2]);
+    if (!Number.isInteger(courseId)) return err("Course not found.", 404);
+    const row = await env.DB.prepare("SELECT id FROM courses WHERE id = ?").bind(courseId).first();
+    if (!row) return err("Course not found.", 404);
+    await env.DB.prepare("DELETE FROM syllabus_topics WHERE course_id = ?").bind(courseId).run();
+    await env.DB.prepare("DELETE FROM courses WHERE id = ?").bind(courseId).run();
+    return json({ ok: true });
+  }
+
+  if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "courses" && seg[3] === "topics") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const courseId = Number(seg[2]);
+    if (!Number.isInteger(courseId)) return err("Course not found.", 404);
+    const course = await env.DB.prepare("SELECT id FROM courses WHERE id = ?").bind(courseId).first();
+    if (!course) return err("Course not found.", 404);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    if (!isNonEmptyString(body.title)) return err("Topic title is required.", 400);
+    const maxRow = await env.DB.prepare("SELECT MAX(position) AS m FROM syllabus_topics WHERE course_id = ?").bind(courseId).first();
+    const position = (maxRow?.m === null || maxRow?.m === undefined) ? 0 : Number(maxRow.m) + 1;
+    const res = await env.DB.prepare("INSERT INTO syllabus_topics (course_id, position, title, details) VALUES (?, ?, ?, ?)")
+      .bind(courseId, position, body.title.trim(), body.details ? String(body.details) : null).run();
+    const topic = await env.DB.prepare("SELECT * FROM syllabus_topics WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ topic: { id: topic.id, courseId: topic.course_id, course_id: topic.course_id, position: topic.position, title: topic.title, details: topic.details || null } }, 201);
+  }
+
+  if (method === "DELETE" && seg.length === 5 && seg[0] === "api" && seg[1] === "courses" && seg[3] === "topics") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const courseId = Number(seg[2]);
+    const topicId = Number(seg[4]);
+    if (!Number.isInteger(courseId) || !Number.isInteger(topicId)) return err("Topic not found.", 404);
+    const topic = await env.DB.prepare("SELECT id FROM syllabus_topics WHERE id = ? AND course_id = ?").bind(topicId, courseId).first();
+    if (!topic) return err("Topic not found.", 404);
+    await env.DB.prepare("DELETE FROM syllabus_topics WHERE id = ?").bind(topicId).run();
+    return json({ ok: true });
+  }
+
+  // ---- v4: teaching logs ----
+  if (method === "POST" && path === "/api/teaching-logs") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId ?? body.class_id);
+    const courseId = (body.courseId ?? body.course_id) ? Number(body.courseId ?? body.course_id) : null;
+    const date = body.date || todayInPKT();
+    if (!classId || !isValidDate(date) || !isNonEmptyString(body.subject)) {
+      return err("Class, a valid date and subject are required.", 400);
+    }
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
+      return err("You are not allowed to log teaching for this class.", 403);
+    }
+    if (courseId) {
+      const course = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(courseId).first();
+      if (!course) return err("Course not found.", 404);
+      if (course.class_id !== classId) return err("This course does not belong to this class.", 400);
+    }
+    const res = await env.DB.prepare(
+      "INSERT INTO teaching_logs (teacher_id, class_id, course_id, date, subject, topic, notes) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(user.id, classId, courseId, date, body.subject.trim(), body.topic ? String(body.topic) : null, body.notes ? String(body.notes) : null).run();
+    const row = await env.DB.prepare("SELECT * FROM teaching_logs WHERE id = ?").bind(res.meta.last_row_id).first();
+    return json({ teachingLog: teachingLogRow(row), teaching_log: teachingLogRow(row) }, 201);
+  }
+
+  if (method === "GET" && path === "/api/teaching-logs") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    if (user.role === "parent") return err("You are not allowed to see teaching logs.", 403);
+    const teacherIdParam = url.searchParams.get("teacherId");
+    const classIdParam = url.searchParams.get("classId");
+    const dateParam = url.searchParams.get("date");
+    if (dateParam && !isValidDate(dateParam)) return err("Date must be YYYY-MM-DD.", 400);
+    let rows;
+    if (user.role === "teacher") {
+      if (teacherIdParam && Number(teacherIdParam) !== user.id) {
+        return err("You can only see your own teaching logs.", 403);
+      }
+      if (classIdParam && !(await teacherClassIds(env, user.id)).includes(Number(classIdParam))) {
+        return err("You are not allowed to see this class.", 403);
+      }
+      let sql = "SELECT * FROM teaching_logs WHERE teacher_id = ?";
+      const binds = [user.id];
+      if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
+      if (dateParam) { sql += " AND date = ?"; binds.push(dateParam); }
+      sql += " ORDER BY date DESC, id DESC";
+      rows = await env.DB.prepare(sql).bind(...binds).all();
+    } else {
+      let sql = "SELECT * FROM teaching_logs WHERE 1 = 1";
+      const binds = [];
+      if (teacherIdParam) { sql += " AND teacher_id = ?"; binds.push(Number(teacherIdParam)); }
+      if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
+      if (dateParam) { sql += " AND date = ?"; binds.push(dateParam); }
+      sql += " ORDER BY date DESC, id DESC";
+      rows = await env.DB.prepare(sql).bind(...binds).all();
+    }
+    const logs = (rows.results || []).map(teachingLogRow);
+    return json({ teachingLogs: logs, teaching_logs: logs });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "teaching-logs") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    if (!Number.isInteger(id)) return err("Teaching log not found.", 404);
+    const row = await env.DB.prepare("SELECT * FROM teaching_logs WHERE id = ?").bind(id).first();
+    if (!row) return err("Teaching log not found.", 404);
+    if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete your own teaching logs.", 403);
+    await env.DB.prepare("DELETE FROM teaching_logs WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  // ---- v4: notes files (R2) ----
+  if (method === "POST" && path === "/api/notes-files/upload") {
+    const roleErr = requireRole(user, ["teacher"]);
+    if (roleErr) return roleErr;
+    if (!env.FILES) return err("File storage is not configured.", 500);
+    let form;
+    try {
+      form = await request.formData();
+    } catch {
+      return err("Upload must be multipart form data with a file.", 400);
+    }
+    const file = form.get("file");
+    if (!file || typeof file.arrayBuffer !== "function" || !file.name) {
+      return err("A file is required.", 400);
+    }
+    if (file.size > NOTES_MAX_BYTES) return err("File is too large. Maximum size is 10 MB.", 413);
+    if (file.size <= 0) return err("The uploaded file is empty.", 400);
+    const ext = String(file.name).split(".").pop().toLowerCase();
+    if (!NOTES_ALLOWED_EXTS[ext]) {
+      return err("Only pdf, png, jpg, jpeg, webp, doc and docx files are allowed.", 400);
+    }
+    const mime = NOTES_ALLOWED_EXTS[ext];
+    const title = form.get("title") ? String(form.get("title")).trim() : "";
+    const classIdRaw = form.get("classId");
+    const courseIdRaw = form.get("courseId");
+    const classId = classIdRaw ? Number(classIdRaw) : null;
+    const courseId = courseIdRaw ? Number(courseIdRaw) : null;
+    if (classId) {
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+      if (!cls) return err("Class not found.", 404);
+      if (!(await teacherClassIds(env, user.id)).includes(classId)) {
+        return err("You are not allowed to upload notes for this class.", 403);
+      }
+    }
+    if (courseId) {
+      const course = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(courseId).first();
+      if (!course) return err("Course not found.", 404);
+      if (classId && course.class_id !== classId) return err("This course does not belong to this class.", 400);
+    }
+    const filename = sanitizeFilename(file.name);
+    const r2Key = "notes/" + user.id + "/" + Date.now() + "-" + filename;
+    const bytes = await file.arrayBuffer();
+    try {
+      await env.FILES.put(r2Key, bytes, { httpMetadata: { contentType: mime } });
+    } catch {
+      return err("Could not save the file. Please try again.", 500);
+    }
+    let res;
+    try {
+      res = await env.DB.prepare(
+        "INSERT INTO notes_files (teacher_id, class_id, course_id, title, filename, r2_key, mime, size) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(user.id, classId, courseId, title || filename, filename, r2Key, mime, file.size).run();
+    } catch {
+      try { await env.FILES.delete(r2Key); } catch { /* best effort cleanup */ }
+      return err("Could not save the file record. Please try again.", 500);
+    }
+    const row = await env.DB.prepare("SELECT * FROM notes_files WHERE id = ?").bind(res.meta.last_row_id).first();
+    const pub = notesFileRow(row);
+    return json({ file: { id: pub.id, title: pub.title, filename: pub.filename, mime: pub.mime, size: pub.size, createdAt: pub.createdAt, created_at: pub.created_at, classId: pub.classId, class_id: pub.class_id, courseId: pub.courseId, course_id: pub.course_id } }, 201);
+  }
+
+  if (method === "GET" && path === "/api/notes-files") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    if (user.role === "parent") return err("You are not allowed to see notes files.", 403);
+    const teacherIdParam = url.searchParams.get("teacherId");
+    const classIdParam = url.searchParams.get("classId");
+    let rows;
+    if (user.role === "teacher") {
+      if (teacherIdParam && Number(teacherIdParam) !== user.id) {
+        return err("You can only see your own notes files.", 403);
+      }
+      if (classIdParam && !(await teacherClassIds(env, user.id)).includes(Number(classIdParam))) {
+        return err("You are not allowed to see this class.", 403);
+      }
+      let sql = "SELECT * FROM notes_files WHERE teacher_id = ?";
+      const binds = [user.id];
+      if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
+      sql += " ORDER BY created_at DESC, id DESC";
+      rows = await env.DB.prepare(sql).bind(...binds).all();
+    } else {
+      let sql = "SELECT * FROM notes_files WHERE 1 = 1";
+      const binds = [];
+      if (teacherIdParam) { sql += " AND teacher_id = ?"; binds.push(Number(teacherIdParam)); }
+      if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
+      sql += " ORDER BY created_at DESC, id DESC";
+      rows = await env.DB.prepare(sql).bind(...binds).all();
+    }
+    const files = (rows.results || []).map(notesFileRow);
+    return json({ files });
+  }
+
+  if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "notes-files" && seg[3] === "download") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const id = Number(seg[2]);
+    if (!Number.isInteger(id)) return err("File not found.", 404);
+    const row = await env.DB.prepare("SELECT * FROM notes_files WHERE id = ?").bind(id).first();
+    if (!row) return err("File not found.", 404);
+    if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only download your own notes files.", 403);
+    if (user.role === "parent") return err("You are not allowed to download notes files.", 403);
+    if (!env.FILES) return err("File storage is not configured.", 500);
+    const obj = await env.FILES.get(row.r2_key);
+    if (!obj) return err("File not found in storage.", 404);
+    const safeName = String(row.filename).replace(/["\r\n]/g, "_");
+    return new Response(obj.body, {
+      status: 200,
+      headers: {
+        "Content-Type": obj.httpMetadata?.contentType || row.mime || "application/octet-stream",
+        "Content-Disposition": 'attachment; filename="' + safeName + '"',
+        ...CORS_HEADERS,
+      },
+    });
+  }
+
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "notes-files") {
+    const roleErr = requireRole(user, ["teacher", "admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    if (!Number.isInteger(id)) return err("File not found.", 404);
+    const row = await env.DB.prepare("SELECT * FROM notes_files WHERE id = ?").bind(id).first();
+    if (!row) return err("File not found.", 404);
+    if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete your own notes files.", 403);
+    if (env.FILES) {
+      try { await env.FILES.delete(row.r2_key); } catch { /* keep deleting the record */ }
+    }
+    await env.DB.prepare("DELETE FROM notes_files WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
+  // ---- Backup (admin only) ----
+  if (method === "GET" && path === "/api/admin/backup") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const tables = ["users", "access_requests", "classes", "students", "teacher_classes", "parent_links", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "instructions", "instruction_acks", "messages", "sessions", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
+    const dump = { school: SCHOOL, exported_at: new Date().toISOString() };
+    for (const t of tables) {
+      const rows = await env.DB.prepare("SELECT * FROM " + t).all();
+      if (t === "users") {
+        dump[t] = (rows.results || []).map((r) => {
+          const copy = { ...r };
+          delete copy.password_hash;
+          delete copy.salt;
+          return copy;
+        });
+      } else if (t === "sessions" || t === "access_requests") {
+        dump[t] = (rows.results || []).map((r) => {
+          const copy = { ...r };
+          delete copy.password_hash;
+          delete copy.salt;
+          return copy;
+        });
+      } else {
+        dump[t] = rows.results || [];
+      }
+    }
+    return json(dump);
+  }
+
+  if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "backup") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const file = seg[3];
+    if (!file.endsWith(".csv")) return err("Register not found.", 404);
+    const register = file.slice(0, -4);
+    const allowed = ["users", "students", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
+    if (!allowed.includes(register)) return err("Register not found.", 404);
+    let rows;
+    if (register === "users") {
+      rows = await env.DB.prepare("SELECT id, name, phone, role, status, created_at FROM users ORDER BY id ASC").all();
+    } else if (register === "students") {
+      rows = await env.DB.prepare("SELECT s.id, s.name, s.class_id, c.name AS class_name, s.created_at FROM students s JOIN classes c ON c.id = s.class_id ORDER BY s.id ASC").all();
+    } else {
+      rows = await env.DB.prepare("SELECT * FROM " + register + " ORDER BY id ASC").all();
+    }
+    const list = rows.results || [];
+    if (!list.length) return textResponse("", 200);
+    return textResponse(toCsv(list), 200);
+  }
+
+  // ---- Automated daily snapshots (admin only) ----
+  // Stored in the backups table by the daily cron and by a manual run.
+  // A restore replaces table contents from a snapshot. sessions is
+  // never restored, so nobody is logged out by a restore, and the
+  // backups table itself is never wiped by a restore.
+  if (method === "GET" && path === "/api/admin/backups") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const rows = await env.DB.prepare("SELECT id, created_at, tables_json FROM backups ORDER BY id DESC").all();
+    const backups = (rows.results || []).map((r) => {
+      let tables = {};
+      try { tables = JSON.parse(r.tables_json || "{}"); } catch { tables = {}; }
+      return backupSummary(r.id, r.created_at, tables);
+    });
+    return json({ backups });
+  }
+
+  if (method === "POST" && path === "/api/admin/backups/run") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const backup = await createSnapshot(env);
+    return json({ backup }, 201);
+  }
+
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "backups" && seg[4] === "restore") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[3]);
+    if (!Number.isInteger(id)) return err("Snapshot not found.", 404);
+    const snapshot = await env.DB.prepare("SELECT * FROM backups WHERE id = ?").bind(id).first();
+    if (!snapshot) return err("Snapshot not found.", 404);
+    const restored = await restoreSnapshot(env, snapshot);
+    return json({ ok: true, restored });
+  }
+
+  // ---- Fees: admin settings, report, payments, export ----
+  if (method === "GET" && path === "/api/admin/fees/settings") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const rows = await env.DB.prepare(
+      "SELECT fs.*, c.name AS class_name FROM fee_settings fs JOIN classes c ON c.id = fs.class_id ORDER BY c.name ASC"
+    ).all();
+    return json({ settings: (rows.results || []).map(feeSettingRow) });
+  }
+
+  if (method === "PUT" && path === "/api/admin/fees/settings") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    const amount = body.amount;
+    const periodLabel = body.periodLabel ? String(body.periodLabel).trim() : "Monthly";
+    if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
+    if (!Number.isInteger(amount) || amount <= 0) return err("Amount must be a whole number of rupees greater than 0.", 400);
+    if (!isNonEmptyString(periodLabel)) return err("Period label is required.", 400);
+    const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    await env.DB.prepare(
+      "INSERT INTO fee_settings (class_id, amount, period_label, updated_by, updated_at) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(class_id) DO UPDATE SET amount = excluded.amount, period_label = excluded.period_label, updated_by = excluded.updated_by, updated_at = datetime('now')"
+    ).bind(classId, amount, periodLabel, user.id).run();
+    const setting = await fetchFeeSetting(env, classId);
+    return json({ setting: feeSettingRow(setting) });
+  }
+
+  if (method === "GET" && path === "/api/admin/fees/report") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const period = url.searchParams.get("period") || currentMonthInPKT();
+    if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+    const classIdParam = url.searchParams.get("classId");
+    const classId = classIdParam ? Number(classIdParam) : null;
+    if (classIdParam && (!Number.isInteger(classId) || classId <= 0)) return err("Class not found.", 404);
+    if (classId) {
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+      if (!cls) return err("Class not found.", 404);
+    }
+    const studentRows = classId
+      ? await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY c.name ASC, s.name ASC").bind(classId).all()
+      : await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC").all();
+    const rows = await feeRowsForStudents(env, studentRows.results || [], period);
+    const totals = {
+      due: 0, collected: 0, pending: 0, students: rows.length,
+      paidCount: 0, partialCount: 0, unpaidCount: 0,
+    };
+    for (const r of rows) {
+      totals.due += r.due;
+      totals.collected += r.paid;
+      if (r.status === "paid") totals.paidCount += 1;
+      else if (r.status === "partial") totals.partialCount += 1;
+      else totals.unpaidCount += 1;
+    }
+    totals.pending = totals.due - totals.collected;
+    return json({ period, totals, rows });
+  }
+
+  if (method === "POST" && path === "/api/admin/fees/payments") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const studentId = Number(body.studentId);
+    const period = body.period ? String(body.period).trim() : currentMonthInPKT();
+    const amountPaid = body.amountPaid;
+    const method = body.method ? String(body.method).trim() : "";
+    if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
+    if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+    if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
+    if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
+    const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
+    if (!student) return err("Student not found.", 404);
+    const setting = await fetchFeeSetting(env, student.class_id);
+    const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+    const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
+    if (due === null) return err("Fee not set for this class", 400);
+    const status = feeStatusFor(amountPaid, due);
+    const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
+    const note = body.note ? String(body.note).trim() : null;
+    await env.DB.prepare(
+      "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
+    ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
+    const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+    return json({ record: feeRecordRow(record) }, 201);
+  }
+
+  if (method === "PUT" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "records") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const recordId = Number(seg[4]);
+    if (!Number.isInteger(recordId)) return err("Fee record not found.", 404);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const record = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
+    if (!record) return err("Fee record not found.", 404);
+    const amountPaid = body.amountPaid === undefined ? Number(record.amount_paid) : body.amountPaid;
+    if (!Number.isInteger(amountPaid) || amountPaid < 0) return err("Amount paid must be a whole number of rupees, 0 or more.", 400);
+    const method = body.method === undefined ? record.method : (body.method ? String(body.method).trim() : null);
+    if (method !== null && !["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
+    const receiptNo = body.receiptNo === undefined ? record.receipt_no : (body.receiptNo ? String(body.receiptNo).trim() : null);
+    const note = body.note === undefined ? record.note : (body.note ? String(body.note).trim() : null);
+    const status = feeStatusFor(amountPaid, Number(record.amount_due));
+    await env.DB.prepare(
+      "UPDATE fee_records SET amount_paid = ?, status = ?, paid_at = CASE WHEN ? > 0 THEN COALESCE(paid_at, datetime('now')) ELSE NULL END, method = ?, receipt_no = ?, note = ?, recorded_by = ?, updated_at = datetime('now') WHERE id = ?"
+    ).bind(amountPaid, status, amountPaid, method, receiptNo, note, user.id, recordId).run();
+    const updated = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
+    return json({ record: feeRecordRow(updated) });
+  }
+
+  if (method === "DELETE" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "records") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const recordId = Number(seg[4]);
+    if (!Number.isInteger(recordId)) return err("Fee record not found.", 404);
+    const record = await env.DB.prepare("SELECT id FROM fee_records WHERE id = ?").bind(recordId).first();
+    if (!record) return err("Fee record not found.", 404);
+    await env.DB.prepare("DELETE FROM fee_records WHERE id = ?").bind(recordId).run();
+    return json({ ok: true });
+  }
+
+  if (method === "GET" && path === "/api/admin/fees/export") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const period = url.searchParams.get("period") || currentMonthInPKT();
+    if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+    const studentRows = await env.DB.prepare(
+      "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC"
+    ).all();
+    const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
+    const csvRows = feeRows.map((r) => ({
+      student: r.studentName,
+      class: r.className,
+      period: r.period,
+      due: r.due,
+      paid: r.paid,
+      status: r.status,
+      method: r.method || "",
+      receipt_no: r.receiptNo || "",
+      paid_at: r.paidAt || "",
+    }));
+    const header = "student,class,period,due,paid,status,method,receipt_no,paid_at\n";
+    return textResponse(csvRows.length ? toCsv(csvRows) : header, 200);
+  }
+
+  // ---- Fees: teacher view (own classes only) ----
+  if (method === "GET" && path === "/api/teacher/fees") {
+    const roleErr = requireRole(user, ["teacher"]);
+    if (roleErr) return roleErr;
+    const period = url.searchParams.get("period") || currentMonthInPKT();
+    if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+    const classIds = await teacherClassIds(env, user.id);
+    const classes = [];
+    for (const classId of classIds) {
+      const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+      if (!cls) continue;
+      const studentRows = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY s.name ASC"
+      ).bind(classId).all();
+      const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
+      const totals = { due: 0, collected: 0, pending: 0, students: feeRows.length };
+      for (const r of feeRows) { totals.due += r.due; totals.collected += r.paid; }
+      totals.pending = totals.due - totals.collected;
+      classes.push({
+        classId: cls.id, class_id: cls.id,
+        className: cls.name, class_name: cls.name,
+        totals,
+        students: feeRows.map((r) => ({
+          studentId: r.studentId, student_id: r.studentId,
+          name: r.studentName,
+          due: r.due, paid: r.paid, status: r.status, feeSet: r.feeSet,
+        })),
+      });
+    }
+    return json({ period, classes });
+  }
+
+  // ---- Fees: teacher records a payment (own classes only) ----
+  // Same payment logic as the admin endpoint, plus the student must belong
+  // to one of the calling teacher's own classes. Teachers do not get
+  // edit or delete of fee records, that stays admin only.
+  if (method === "POST" && path === "/api/teacher/fees/payments") {
+    const roleErr = requireRole(user, ["teacher"]);
+    if (roleErr) return roleErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const studentId = Number(body.studentId);
+    const period = body.period ? String(body.period).trim() : currentMonthInPKT();
+    const amountPaid = body.amountPaid;
+    const method = body.method ? String(body.method).trim() : "";
+    if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
+    if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
+    if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
+    if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
+    const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
+    if (!student) return err("Student not found.", 404);
+    const own = await env.DB.prepare(
+      "SELECT 1 AS ok FROM teacher_classes tc JOIN students s ON s.class_id = tc.class_id WHERE tc.teacher_id = ? AND s.id = ?"
+    ).bind(user.id, studentId).first();
+    if (!own) return err("You can only record fees for students in your own classes.", 403);
+    const setting = await fetchFeeSetting(env, student.class_id);
+    const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+    const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
+    if (due === null) return err("Fee not set for this class", 400);
+    const status = feeStatusFor(amountPaid, due);
+    const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
+    const note = body.note ? String(body.note).trim() : null;
+    await env.DB.prepare(
+      "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
+    ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
+    const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
+    return json({ record: feeRecordRow(record) }, 201);
+  }
+
+  // ---- Fees: parent view (own children only) ----
+  if (method === "GET" && path === "/api/parent/fees") {
+    const roleErr = requireRole(user, ["parent"]);
+    if (roleErr) return roleErr;
+    const period = currentMonthInPKT();
+    const studentIds = await parentStudentIds(env, user.id);
+    const children = [];
+    for (const studentId of studentIds) {
+      const student = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
+      ).bind(studentId).first();
+      if (!student) continue;
+      const current = (await feeRowsForStudents(env, [student], period))[0];
+      const historyRows = await env.DB.prepare(
+        "SELECT * FROM fee_records WHERE student_id = ? ORDER BY period_key DESC, id DESC"
+      ).bind(studentId).all();
+      children.push({
+        studentId: student.id, student_id: student.id,
+        name: student.name,
+        className: student.class_name, class_name: student.class_name,
+        period,
+        due: current.due,
+        paid: current.paid,
+        status: current.status,
+        feeSet: current.feeSet,
+        history: (historyRows.results || []).map((r) => ({
+          period: r.period_key, period_key: r.period_key,
+          due: r.amount_due, paid: r.amount_paid,
+          status: r.status,
+          paidAt: r.paid_at || null, paid_at: r.paid_at || null,
+          method: r.method || null,
+          receiptNo: r.receipt_no || null, receipt_no: r.receipt_no || null,
+        })),
+      });
+    }
+    return json({ children });
+  }
+
+  // ---- Admissions: admin list, add as student, dismiss, CSV import ----
+  if (method === "GET" && path === "/api/admin/admissions") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const status = url.searchParams.get("status") || "";
+    const q = (url.searchParams.get("q") || "").trim();
+    const conditions = [];
+    const binds = [];
+    if (["pending", "added", "dismissed"].includes(status)) {
+      conditions.push("status = ?");
+      binds.push(status);
+    }
+    if (q) {
+      conditions.push("(student_name LIKE ? OR father_name LIKE ? OR contact LIKE ?)");
+      binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%");
+    }
+    const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
+    const rows = await env.DB.prepare(
+      "SELECT * FROM admissions" + where + " ORDER BY received_at DESC, id DESC"
+    ).bind(...binds).all();
+    return json({ admissions: (rows.results || []).map(admissionRow) });
+  }
+
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "admissions" && seg[4] === "add-student") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const admissionId = Number(seg[3]);
+    if (!Number.isInteger(admissionId)) return err("Admission not found.", 404);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const classId = Number(body.classId);
+    if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
+    const admission = await env.DB.prepare("SELECT * FROM admissions WHERE id = ?").bind(admissionId).first();
+    if (!admission) return err("Admission not found.", 404);
+    if (admission.status !== "pending") return err("This admission has already been decided.", 400);
+    const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
+    if (!cls) return err("Class not found.", 404);
+    const studentName = (admission.student_name || "").trim() || "Unnamed";
+    const res = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)").bind(studentName, classId).run();
+    const student = await env.DB.prepare(
+      "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
+    ).bind(res.meta.last_row_id).first();
+    let parentLinked = false;
+    let parentName = null;
+    const contactDigits = normalizePhone(admission.contact);
+    if (contactDigits) {
+      const parents = await env.DB.prepare("SELECT * FROM users WHERE role = 'parent'").all();
+      for (const p of parents.results || []) {
+        if (normalizePhone(p.phone) === contactDigits) {
+          await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)").bind(p.id, student.id).run();
+          parentLinked = true;
+          parentName = p.name;
+          break;
+        }
+      }
+    }
+    await env.DB.prepare(
+      "UPDATE admissions SET status = 'added', decided_by = ?, decided_at = datetime('now') WHERE id = ?"
+    ).bind(user.id, admissionId).run();
+    return json({
+      student: { id: student.id, name: student.name, classId: student.class_id, class_id: student.class_id, className: student.class_name, class_name: student.class_name },
+      parentLinked,
+      parentName,
+    }, 201);
+  }
+
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "admissions" && seg[4] === "dismiss") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const admissionId = Number(seg[3]);
+    if (!Number.isInteger(admissionId)) return err("Admission not found.", 404);
+    const admission = await env.DB.prepare("SELECT * FROM admissions WHERE id = ?").bind(admissionId).first();
+    if (!admission) return err("Admission not found.", 404);
+    if (admission.status !== "pending") return err("This admission has already been decided.", 400);
+    await env.DB.prepare(
+      "UPDATE admissions SET status = 'dismissed', decided_by = ?, decided_at = datetime('now') WHERE id = ?"
+    ).bind(user.id, admissionId).run();
+    return json({ ok: true });
+  }
+
+  if (method === "POST" && path === "/api/admin/admissions/import") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const rawText = await request.text();
+    let csvText = rawText;
+    const contentType = request.headers.get("Content-Type") || "";
+    if (contentType.includes("application/json")) {
+      try {
+        const parsed = JSON.parse(rawText);
+        csvText = parsed.csv || "";
+      } catch {
+        return err("Invalid JSON.", 400);
+      }
+    }
+    if (!csvText || !String(csvText).trim()) return err("CSV text is required.", 400);
+    const parsedRows = parseCsvText(csvText);
+    if (parsedRows.length < 2) return err("CSV must have a header row and at least one data row.", 400);
+    const headerIdx = csvHeaderIndex(parsedRows[0]);
+    if (headerIdx.studentName === undefined) return err("CSV header is missing: Student Name.", 400);
+    let created = 0, updated = 0, skipped = 0;
+    let received = 0;
+    for (const dataRow of parsedRows.slice(1)) {
+      const cell = (key) => (dataRow[headerIdx[key]] || "").trim();
+      const row = {
+        studentName: cell("studentName"),
+        fatherName: cell("fatherName"),
+        dob: cell("dob"),
+        contact: cell("contact"),
+        className: cell("className"),
+        previousSchool: cell("previousSchool"),
+      };
+      received += 1;
+      if (!row.studentName && !row.contact) { skipped += 1; continue; }
+      const outcome = await upsertAdmission(env, row, "csv");
+      if (outcome === "created") created += 1;
+      else if (outcome === "updated") updated += 1;
+      else skipped += 1;
+    }
+    return json({ received, created, updated, skipped });
+  }
+
+  // ---- Parent view ----
+  if (method === "GET" && (path === "/api/parent/child" || path === "/api/parent/overview")) {
+    const roleErr = requireRole(user, ["parent"]);
+    if (roleErr) return roleErr;
+    const studentIds = await parentStudentIds(env, user.id);
+    const month = url.searchParams.get("month") || currentMonthInPKT();
+    const today = todayInPKT();
+    const children = [];
+    for (const studentId of studentIds) {
+      const student = await env.DB.prepare(
+        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
+      ).bind(studentId).first();
+      if (!student) continue;
       const todayRows = await env.DB.prepare("SELECT a.*, mb.name AS marked_by_name FROM attendance a LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND a.date = ?").bind(studentId, today).all();
       const monthRows = await env.DB.prepare(
         "SELECT a.*, mb.name AS marked_by_name FROM attendance a LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND substr(a.date, 1, 7) = ? ORDER BY a.date ASC"
       ).bind(studentId, month).all();
       const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
       for (const r of monthRows.results || []) { counts[r.status] += 1; counts.total += 1; }
-      return json({ studentId, today: attendanceRow(todayRows.results?.[0] || null), todayDate: today, month, attendance: (monthRows.results || []).map(attendanceRow), counts });
-    }
-
-    // ---- Staff attendance ----
-    if (method === "POST" && path === "/api/staff-attendance") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const teacherId = Number(body.teacherId);
-      const date = body.date || todayInPKT();
-      const status = body.status;
-      if (!teacherId || !isValidDate(date) || !ATTENDANCE_STATUSES.includes(status)) {
-        return err("Teacher, a valid date and a valid status are required.", 400);
-      }
-      if (user.role === "teacher" && teacherId !== user.id) {
-        return err("You can only check in for yourself.", 403);
-      }
-      const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
-      if (!teacher && user.role === "admin") {
-        // Admin may also mark an admin account, but the register is for teachers.
-        const anyUser = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(teacherId).first();
-        if (!anyUser) return err("Teacher not found.", 404);
-      } else if (!teacher) {
-        return err("Teacher not found.", 404);
-      }
-      await env.DB.prepare(
-        "INSERT INTO staff_attendance (teacher_id, date, status, marked_by, marked_at) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(teacher_id, date) DO UPDATE SET status = excluded.status, marked_by = excluded.marked_by, marked_at = datetime('now')"
-      ).bind(teacherId, date, status, user.id).run();
-      const markedRow = await env.DB.prepare("SELECT marked_at FROM staff_attendance WHERE teacher_id = ? AND date = ?").bind(teacherId, date).first();
-      return json({ ok: true, teacherId, date, status, markedAt: markedRow?.marked_at || null, marked_at: markedRow?.marked_at || null });
-    }
-
-    if (method === "GET" && path === "/api/staff-attendance") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const month = url.searchParams.get("month") || currentMonthInPKT();
-      if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
-      let rows;
-      if (user.role === "admin") {
-        rows = await env.DB.prepare(
-          "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE substr(sa.date, 1, 7) = ? ORDER BY sa.date ASC, u.name ASC"
-        ).bind(month).all();
-      } else if (user.role === "teacher") {
-        rows = await env.DB.prepare(
-          "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE sa.teacher_id = ? AND substr(sa.date, 1, 7) = ? ORDER BY sa.date ASC"
-        ).bind(user.id, month).all();
-      } else {
-        return err("You are not allowed to see staff attendance.", 403);
-      }
-      return json({ month, staffAttendance: (rows.results || []).map(attendanceRow) });
-    }
-
-    if (method === "GET" && seg.length === 6 && seg[0] === "api" && seg[1] === "staff-attendance" && seg[2] === "teacher" && seg[4] === "day") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const teacherId = Number(seg[3]);
-      const date = seg[5];
-      if (!Number.isInteger(teacherId) || !isValidDate(date)) return err("Valid teacher and date are required.", 400);
-      if (user.role === "teacher" && teacherId !== user.id) return err("You can only see your own attendance.", 403);
-      if (user.role === "parent") return err("You are not allowed to see staff attendance.", 403);
-      const row = await env.DB.prepare(
-        "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE sa.teacher_id = ? AND sa.date = ?"
-      ).bind(teacherId, date).first();
-      return json({ teacherId, date, record: attendanceRow(row) });
-    }
-
-    if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "staff-attendance" && seg[2] === "teacher") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const teacherId = Number(seg[3]);
-      if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
-      if (user.role === "teacher" && teacherId !== user.id) return err("You can only see your own attendance.", 403);
-      if (user.role === "parent") return err("You are not allowed to see staff attendance.", 403);
-      const month = url.searchParams.get("month") || currentMonthInPKT();
-      if (!isValidMonth(month)) return err("Month must be YYYY-MM.", 400);
-      const rows = await env.DB.prepare(
-        "SELECT sa.*, u.name AS teacher_name, mb.name AS marked_by_name FROM staff_attendance sa JOIN users u ON u.id = sa.teacher_id LEFT JOIN users mb ON mb.id = sa.marked_by WHERE sa.teacher_id = ? AND substr(sa.date, 1, 7) = ? ORDER BY sa.date ASC"
-      ).bind(teacherId, month).all();
-      const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
-      for (const r of rows.results || []) { counts[r.status] += 1; counts.total += 1; }
-      return json({ teacherId, month, staffAttendance: (rows.results || []).map(attendanceRow), counts });
-    }
-
-    // ---- Homework ----
-    if (method === "POST" && path === "/api/homework") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      if (!classId || !isNonEmptyString(body.title)) return err("Class and title are required.", 400);
-      if (body.dueDate && !isValidDate(body.dueDate)) return err("Due date must be YYYY-MM-DD.", 400);
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
-        return err("You are not allowed to set homework for this class.", 403);
-      }
-      const res = await env.DB.prepare(
-        "INSERT INTO homework (class_id, teacher_id, title, details, due_date) VALUES (?, ?, ?, ?, ?)"
-      ).bind(classId, user.id, body.title.trim(), body.details ? String(body.details) : null, body.dueDate || null).run();
-      const row = await env.DB.prepare("SELECT * FROM homework WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ homework: row }, 201);
-    }
-
-    if (method === "GET" && path === "/api/homework") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      let rows;
-      if (classId) {
-        if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
-        rows = await env.DB.prepare("SELECT * FROM homework WHERE class_id = ? ORDER BY created_at DESC").bind(Number(classId)).all();
-      } else if (user.role === "teacher") {
-        const ids = await teacherClassIds(env, user.id);
-        if (!ids.length) return json({ homework: [] });
-        const ph = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare("SELECT * FROM homework WHERE class_id IN (" + ph + ") ORDER BY created_at DESC").bind(...ids).all();
-      } else if (user.role === "parent") {
-        const ids = await parentClassIds(env, user.id);
-        if (!ids.length) return json({ homework: [] });
-        const ph = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare("SELECT * FROM homework WHERE class_id IN (" + ph + ") ORDER BY created_at DESC").bind(...ids).all();
-      } else {
-        rows = await env.DB.prepare("SELECT * FROM homework ORDER BY created_at DESC").all();
-      }
-      return json({ homework: rows.results || [] });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "homework") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT * FROM homework WHERE id = ?").bind(id).first();
-      if (!row) return err("Homework not found.", 404);
-      if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete homework you set.", 403);
-      await env.DB.prepare("DELETE FROM homework WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    // ---- Exams, marks, report card ----
-    if (method === "POST" && path === "/api/exams") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      const totalMarks = Number(body.totalMarks ?? body.total_marks);
-      if (!classId || !isNonEmptyString(body.title) || !Number.isFinite(totalMarks) || totalMarks <= 0) {
-        return err("Class, title and total marks above 0 are required.", 400);
-      }
-      if (body.date && !isValidDate(body.date)) return err("Date must be YYYY-MM-DD.", 400);
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
-        return err("You are not allowed to create exams for this class.", 403);
-      }
-      const res = await env.DB.prepare(
-        "INSERT INTO exams (class_id, teacher_id, title, total_marks, date) VALUES (?, ?, ?, ?, ?)"
-      ).bind(classId, user.id, body.title.trim(), totalMarks, body.date || null).run();
-      const row = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ exam: row }, 201);
-    }
-
-    if (method === "GET" && path === "/api/exams") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      let rows;
-      if (classId) {
-        if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
-        rows = await env.DB.prepare("SELECT * FROM exams WHERE class_id = ? ORDER BY date DESC, id DESC").bind(Number(classId)).all();
-      } else if (user.role === "teacher") {
-        const ids = await teacherClassIds(env, user.id);
-        if (!ids.length) return json({ exams: [] });
-        const ph = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare("SELECT * FROM exams WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
-      } else if (user.role === "parent") {
-        const ids = await parentClassIds(env, user.id);
-        if (!ids.length) return json({ exams: [] });
-        const ph = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare("SELECT * FROM exams WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
-      } else {
-        rows = await env.DB.prepare("SELECT * FROM exams ORDER BY date DESC, id DESC").all();
-      }
-      return json({ exams: rows.results || [] });
-    }
-
-    if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "exams" && seg[3] === "marks") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const examId = Number(seg[2]);
-      const exam = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(examId).first();
-      if (!exam) return err("Exam not found.", 404);
-      if (user.role === "teacher" && exam.teacher_id !== user.id && !(await teacherClassIds(env, user.id)).includes(exam.class_id)) {
-        return err("You are not allowed to enter marks for this exam.", 403);
-      }
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const list = Array.isArray(body.marks) ? body.marks : Array.isArray(body.entries) ? body.entries : null;
-      if (!list || !list.length) return err("A list of marks is required.", 400);
-      for (const e of list) {
-        const studentId = Number(e.studentId ?? e.student_id);
-        const obtained = Number(e.marksObtained ?? e.marks_obtained);
-        if (!Number.isInteger(studentId) || !Number.isFinite(obtained) || obtained < 0 || obtained > Number(exam.total_marks)) {
-          return err("Marks must be between 0 and the exam total.", 400);
-        }
-        const student = await env.DB.prepare("SELECT id FROM students WHERE id = ? AND class_id = ?").bind(studentId, exam.class_id).first();
-        if (!student) return err("Student " + studentId + " is not in this exam class.", 400);
-        await env.DB.prepare(
-          "INSERT INTO marks (exam_id, student_id, marks_obtained) VALUES (?, ?, ?) ON CONFLICT(exam_id, student_id) DO UPDATE SET marks_obtained = excluded.marks_obtained"
-        ).bind(examId, studentId, obtained).run();
-      }
-      const rows = await env.DB.prepare("SELECT * FROM marks WHERE exam_id = ? ORDER BY student_id ASC").bind(examId).all();
-      return json({ ok: true, examId, marks: rows.results || [] });
-    }
-
-    if (method === "GET" && seg.length === 3 && seg[0] === "api" && seg[1] === "report-card") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const studentId = Number(seg[2]);
-      if (!Number.isInteger(studentId)) return err("Student not found.", 404);
-      if (!(await canAccessStudent(env, user, studentId))) return err("You are not allowed to see this student.", 403);
-      const card = await computeReportCard(env, studentId);
-      if (!card) return err("Student not found.", 404);
-      return json({ reportCard: card, report_card: card });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "exams") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const examId = Number(seg[2]);
-      const exam = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(examId).first();
-      if (!exam) return err("Exam not found.", 404);
-      if (user.role === "teacher" && exam.teacher_id !== user.id) return err("You can only delete exams you created.", 403);
-      await env.DB.prepare("DELETE FROM marks WHERE exam_id = ?").bind(examId).run();
-      await env.DB.prepare("DELETE FROM exams WHERE id = ?").bind(examId).run();
-      return json({ ok: true });
-    }
-
-    // ---- Diary ----
-    if (method === "POST" && path === "/api/diary") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      const date = body.date || todayInPKT();
-      if (!classId || !isNonEmptyString(body.text) || !isValidDate(date)) {
-        return err("Class, text and a valid date are required.", 400);
-      }
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
-        return err("You are not allowed to write diary notes for this class.", 403);
-      }
-      const res = await env.DB.prepare("INSERT INTO diary (class_id, teacher_id, text, date) VALUES (?, ?, ?, ?)")
-        .bind(classId, user.id, body.text.trim(), date).run();
-      const row = await env.DB.prepare("SELECT * FROM diary WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ diary: row }, 201);
-    }
-
-    if (method === "GET" && path === "/api/diary") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      let rows;
-      if (classId) {
-        if (!(await canAccessClass(env, user, Number(classId)))) return err("You are not allowed to see this class.", 403);
-        rows = await env.DB.prepare("SELECT * FROM diary WHERE class_id = ? ORDER BY date DESC, id DESC").bind(Number(classId)).all();
-      } else if (user.role === "teacher") {
-        const ids = await teacherClassIds(env, user.id);
-        if (!ids.length) return json({ diary: [] });
-        const ph = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare("SELECT * FROM diary WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
-      } else if (user.role === "parent") {
-        const ids = await parentClassIds(env, user.id);
-        if (!ids.length) return json({ diary: [] });
-        const ph = ids.map(() => "?").join(",");
-        rows = await env.DB.prepare("SELECT * FROM diary WHERE class_id IN (" + ph + ") ORDER BY date DESC, id DESC").bind(...ids).all();
-      } else {
-        rows = await env.DB.prepare("SELECT * FROM diary ORDER BY date DESC, id DESC").all();
-      }
-      return json({ diary: rows.results || [] });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "diary") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT * FROM diary WHERE id = ?").bind(id).first();
-      if (!row) return err("Diary note not found.", 404);
-      if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete diary notes you wrote.", 403);
-      await env.DB.prepare("DELETE FROM diary WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    // ---- Notices ----
-    if (method === "POST" && path === "/api/notices") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      if (!isNonEmptyString(body.title) || !isNonEmptyString(body.body)) return err("Title and body are required.", 400);
-      const scope = ["all", "teachers", "parents"].includes(body.scope) ? body.scope : "all";
-      const res = await env.DB.prepare("INSERT INTO notices (author_id, title, body, scope) VALUES (?, ?, ?, ?)")
-        .bind(user.id, body.title.trim(), body.body.trim(), scope).run();
-      const row = await env.DB.prepare("SELECT * FROM notices WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ notice: row }, 201);
-    }
-
-    if (method === "GET" && path === "/api/notices") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      let rows;
-      if (user.role === "admin") {
-        rows = await env.DB.prepare("SELECT * FROM notices ORDER BY created_at DESC, id DESC").all();
-      } else if (user.role === "teacher") {
-        rows = await env.DB.prepare("SELECT * FROM notices WHERE scope IN ('all', 'teachers') ORDER BY created_at DESC, id DESC").all();
-      } else {
-        rows = await env.DB.prepare("SELECT * FROM notices WHERE scope IN ('all', 'parents') ORDER BY created_at DESC, id DESC").all();
-      }
-      return json({ notices: rows.results || [] });
-    }
-
-    // ---- Timetable ----
-    if (method === "GET" && path === "/api/timetable/my-day") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const day = weekdayInPKT();
-      const rows = await env.DB.prepare(
-        "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? AND t.day = ? ORDER BY t.start_time ASC"
-      ).bind(user.id, day).all();
-      return json({ day, date: todayInPKT(), lectures: rows.results || [] });
-    }
-
-    if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "timetable" && seg[2] === "teacher") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const teacherId = Number(seg[3]);
-      if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
-      const rows = await env.DB.prepare(
-        "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
-      ).bind(teacherId).all();
-      const byDay = {};
-      for (const d of DAYS) byDay[d] = [];
-      for (const r of rows.results || []) {
-        if (byDay[r.day]) byDay[r.day].push(r);
-        else byDay[r.day] = [r];
-      }
-      return json({ teacherId, timetable: rows.results || [], byDay });
-    }
-
-    if (method === "GET" && path === "/api/timetable") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const classId = url.searchParams.get("classId");
-      const teacherId = url.searchParams.get("teacherId");
-      let rows;
-      if (classId) {
-        rows = await env.DB.prepare(
-          "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY t.start_time ASC"
-        ).bind(Number(classId)).all();
-      } else if (teacherId) {
-        rows = await env.DB.prepare(
-          "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
-        ).bind(Number(teacherId)).all();
-      } else {
-        rows = await env.DB.prepare(
-          "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id ORDER BY t.start_time ASC"
-        ).all();
-      }
-      return json({ timetable: rows.results || [] });
-    }
-
-    if (method === "POST" && path === "/api/timetable") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      const teacherId = Number(body.teacherId || user.id);
-      if (!classId || !teacherId || !isNonEmptyString(body.day) || !isNonEmptyString(body.subject) || !isNonEmptyString(body.startTime) || !isNonEmptyString(body.endTime)) {
-        return err("Class, teacher, day, subject, start time and end time are required.", 400);
-      }
-      if (!DAYS.includes(body.day)) return err("Day must be a weekday name, for example Monday.", 400);
-      if (user.role === "teacher") {
-        if (teacherId !== user.id) return err("You can only add your own lectures.", 403);
-        if (!(await teacherClassIds(env, user.id)).includes(classId)) {
-          return err("You are not allowed to edit the timetable for this class.", 403);
-        }
-      }
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-      if (!cls) return err("Class not found.", 404);
-      const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
-      if (!teacher) return err("Teacher not found.", 404);
-      const res = await env.DB.prepare(
-        "INSERT INTO timetable (class_id, teacher_id, day, subject, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)"
-      ).bind(classId, teacherId, body.day, body.subject.trim(), body.startTime, body.endTime).run();
-      const row = await env.DB.prepare("SELECT * FROM timetable WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ timetable: row }, 201);
-    }
-
-    if ((method === "PUT" || method === "DELETE") && seg.length === 3 && seg[0] === "api" && seg[1] === "timetable") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT * FROM timetable WHERE id = ?").bind(id).first();
-      if (!row) return err("Timetable entry not found.", 404);
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(row.class_id)) {
-        return err("You are not allowed to edit the timetable for this class.", 403);
-      }
-      if (method === "DELETE") {
-        await env.DB.prepare("DELETE FROM timetable WHERE id = ?").bind(id).run();
-        return json({ ok: true });
-      }
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = body.classId ? Number(body.classId) : row.class_id;
-      const teacherId = body.teacherId ? Number(body.teacherId) : row.teacher_id;
-      const day = body.day || row.day;
-      const subject = isNonEmptyString(body.subject) ? body.subject.trim() : row.subject;
-      const startTime = body.startTime || row.start_time;
-      const endTime = body.endTime || row.end_time;
-      if (!DAYS.includes(day)) return err("Day must be a weekday name, for example Monday.", 400);
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
-        return err("You are not allowed to edit the timetable for this class.", 403);
-      }
-      await env.DB.prepare(
-        "UPDATE timetable SET class_id = ?, teacher_id = ?, day = ?, subject = ?, start_time = ?, end_time = ? WHERE id = ?"
-      ).bind(classId, teacherId, day, subject, startTime, endTime, id).run();
-      const updated = await env.DB.prepare("SELECT * FROM timetable WHERE id = ?").bind(id).first();
-      return json({ timetable: updated });
-    }
-
-    // ---- Instructions ----
-    if (method === "POST" && path === "/api/instructions") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      if (!isNonEmptyString(body.title) || !isNonEmptyString(body.body)) return err("Title and body are required.", 400);
-      if (body.dueDate && !isValidDate(body.dueDate)) return err("Due date must be YYYY-MM-DD.", 400);
-      const targetId = body.targetTeacherId ? Number(body.targetTeacherId) : null;
-      if (targetId) {
-        const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(targetId).first();
-        if (!teacher) return err("Teacher not found.", 404);
-      }
-      const res = await env.DB.prepare(
-        "INSERT INTO instructions (target_teacher_id, title, body, due_date, created_by) VALUES (?, ?, ?, ?, ?)"
-      ).bind(targetId, body.title.trim(), body.body.trim(), body.dueDate || null, user.id).run();
-      const row = await env.DB.prepare("SELECT * FROM instructions WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ instruction: row }, 201);
-    }
-
-    if (method === "GET" && path === "/api/instructions") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      let rows;
-      if (user.role === "admin") {
-        rows = await env.DB.prepare(
-          "SELECT i.*, u.name AS teacher_name FROM instructions i LEFT JOIN users u ON u.id = i.target_teacher_id ORDER BY i.created_at DESC, i.id DESC"
-        ).all();
-      } else if (user.role === "teacher") {
-        rows = await env.DB.prepare(
-          "SELECT i.*, (SELECT COUNT(*) FROM instruction_acks a WHERE a.instruction_id = i.id AND a.teacher_id = ?) AS acknowledged FROM instructions i WHERE i.target_teacher_id IS NULL OR i.target_teacher_id = ? ORDER BY i.created_at DESC, i.id DESC"
-        ).bind(user.id, user.id).all();
-      } else {
-        return json({ instructions: [] });
-      }
-      return json({ instructions: rows.results || [] });
-    }
-
-    if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "instructions" && seg[3] === "ack") {
-      const roleErr = requireRole(user, ["teacher"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT * FROM instructions WHERE id = ?").bind(id).first();
-      if (!row) return err("Instruction not found.", 404);
-      if (row.target_teacher_id && row.target_teacher_id !== user.id) {
-        return err("This instruction is not for you.", 403);
-      }
-      await env.DB.prepare("INSERT OR IGNORE INTO instruction_acks (instruction_id, teacher_id) VALUES (?, ?)")
-        .bind(id, user.id).run();
-      return json({ ok: true, instructionId: id });
-    }
-
-    // ---- Messages ----
-    if (method === "POST" && path === "/api/messages") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const receiverId = Number(body.receiverId);
-      if (!receiverId || !isNonEmptyString(body.body)) return err("Receiver and message text are required.", 400);
-      const receiver = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(receiverId).first();
-      if (!receiver) return err("Receiver not found.", 404);
-      if (receiver.id === user.id) return err("You cannot message yourself.", 400);
-      if (user.role !== "admin") {
-        let allowed = false;
-        if (user.role === "teacher" && receiver.role === "parent") {
-          const classIds = await teacherClassIds(env, user.id);
-          const linked = await env.DB.prepare(
-            "SELECT s.class_id AS class_id FROM parent_links pl JOIN students s ON s.id = pl.student_id WHERE pl.parent_id = ?"
-          ).bind(receiverId).all();
-          allowed = (linked.results || []).some((r) => classIds.includes(r.class_id));
-        } else if (user.role === "parent" && receiver.role === "teacher") {
-          const classIds = await parentClassIds(env, user.id);
-          const taught = await teacherClassIds(env, receiverId);
-          allowed = classIds.some((c) => taught.includes(c));
-        }
-        if (!allowed) return err("You can only message the teacher or parent linked to your class or child.", 403);
-      }
-      const res = await env.DB.prepare("INSERT INTO messages (sender_id, receiver_id, body) VALUES (?, ?, ?)")
-        .bind(user.id, receiverId, body.body.trim()).run();
-      const row = await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ message: row }, 201);
-    }
-
-    if (method === "GET" && path === "/api/messages/threads") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const rows = await env.DB.prepare(
-        "SELECT m.*, u.name AS other_name, u.role AS other_role, u.phone AS other_phone FROM messages m JOIN users u ON u.id = CASE WHEN m.sender_id = ? THEN m.receiver_id ELSE m.sender_id END WHERE m.sender_id = ? OR m.receiver_id = ? ORDER BY m.created_at DESC, m.id DESC"
-      ).bind(user.id, user.id, user.id).all();
-      const unreadRows = await env.DB.prepare(
-        "SELECT sender_id, COUNT(*) AS n FROM messages WHERE receiver_id = ? AND read_at IS NULL GROUP BY sender_id"
-      ).bind(user.id).all();
-      const unreadBySender = {};
-      let unreadTotal = 0;
-      for (const r of unreadRows.results || []) {
-        unreadBySender[r.sender_id] = Number(r.n);
-        unreadTotal += Number(r.n);
-      }
-      const seen = new Map();
-      for (const r of rows.results || []) {
-        const otherId = r.sender_id === user.id ? r.receiver_id : r.sender_id;
-        if (!seen.has(otherId)) {
-          seen.set(otherId, { userId: otherId, name: r.other_name, role: r.other_role, phone: r.other_phone, lastMessage: r.body, lastAt: r.created_at, lastMessageId: r.id, unreadCount: unreadBySender[otherId] || 0 });
-        }
-      }
-      return json({ threads: [...seen.values()], unreadTotal });
-    }
-
-    if (method === "GET" && path === "/api/messages") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const withUserId = Number(url.searchParams.get("withUserId"));
-      if (!withUserId) return err("withUserId is required.", 400);
-      const rows = await env.DB.prepare(
-        "SELECT * FROM messages WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ORDER BY created_at ASC, id ASC"
-      ).bind(user.id, withUserId, withUserId, user.id).all();
-      await env.DB.prepare("UPDATE messages SET read_at = datetime('now') WHERE receiver_id = ? AND sender_id = ? AND read_at IS NULL")
-        .bind(user.id, withUserId).run();
-      return json({ messages: rows.results || [], withUserId });
-    }
-
-    // ---- v4: admin deletes ----
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "attendance") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT id FROM attendance WHERE id = ?").bind(id).first();
-      if (!row) return err("Attendance record not found.", 404);
-      await env.DB.prepare("DELETE FROM attendance WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "staff-attendance") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT id FROM staff_attendance WHERE id = ?").bind(id).first();
-      if (!row) return err("Staff attendance record not found.", 404);
-      await env.DB.prepare("DELETE FROM staff_attendance WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "messages") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT id FROM messages WHERE id = ?").bind(id).first();
-      if (!row) return err("Message not found.", 404);
-      await env.DB.prepare("DELETE FROM messages WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "notices") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      const row = await env.DB.prepare("SELECT id FROM notices WHERE id = ?").bind(id).first();
-      if (!row) return err("Notice not found.", 404);
-      await env.DB.prepare("DELETE FROM notices WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    // ---- v4: courses and syllabus topics ----
-    if (method === "POST" && path === "/api/courses") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId ?? body.class_id);
-      const teacherId = body.teacherId ?? body.teacher_id ? Number(body.teacherId ?? body.teacher_id) : null;
-      if (!isNonEmptyString(body.name) || !isNonEmptyString(body.subject) || !classId) {
-        return err("Name, subject and class are required.", 400);
-      }
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-      if (!cls) return err("Class not found.", 404);
-      if (teacherId) {
-        const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
-        if (!teacher) return err("Teacher not found.", 404);
-      }
-      const res = await env.DB.prepare(
-        "INSERT INTO courses (name, subject, class_id, teacher_id, description, created_by) VALUES (?, ?, ?, ?, ?, ?)"
-      ).bind(body.name.trim(), body.subject.trim(), classId, teacherId, body.description ? String(body.description) : null, user.id).run();
-      const row = await fetchCourse(env, res.meta.last_row_id);
-      return json({ course: await courseJson(env, row) }, 201);
-    }
-
-    if (method === "GET" && path === "/api/courses") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      if (user.role === "parent") return err("You are not allowed to see courses.", 403);
-      let rows;
-      if (user.role === "admin") {
-        rows = await env.DB.prepare(
-          "SELECT c.*, cl.name AS class_name, u.name AS teacher_name FROM courses c JOIN classes cl ON cl.id = c.class_id LEFT JOIN users u ON u.id = c.teacher_id ORDER BY c.name ASC"
-        ).all();
-      } else {
-        const classIds = await teacherClassIds(env, user.id);
-        if (!classIds.length) {
-          rows = await env.DB.prepare(
-            "SELECT c.*, cl.name AS class_name, u.name AS teacher_name FROM courses c JOIN classes cl ON cl.id = c.class_id LEFT JOIN users u ON u.id = c.teacher_id WHERE c.teacher_id = ? ORDER BY c.name ASC"
-          ).bind(user.id).all();
-        } else {
-          const ph = classIds.map(() => "?").join(",");
-          rows = await env.DB.prepare(
-            "SELECT c.*, cl.name AS class_name, u.name AS teacher_name FROM courses c JOIN classes cl ON cl.id = c.class_id LEFT JOIN users u ON u.id = c.teacher_id WHERE c.teacher_id = ? OR c.class_id IN (" + ph + ") ORDER BY c.name ASC"
-          ).bind(user.id, ...classIds).all();
-        }
-      }
-      const courses = [];
-      for (const r of rows.results || []) courses.push(await courseJson(env, r));
-      return json({ courses });
-    }
-
-    if (method === "GET" && seg.length === 3 && seg[0] === "api" && seg[1] === "courses") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      if (user.role === "parent") return err("You are not allowed to see courses.", 403);
-      const courseId = Number(seg[2]);
-      if (!Number.isInteger(courseId)) return err("Course not found.", 404);
-      const row = await fetchCourse(env, courseId);
-      if (!row) return err("Course not found.", 404);
-      if (user.role === "teacher") {
-        const classIds = await teacherClassIds(env, user.id);
-        if (row.teacher_id !== user.id && !classIds.includes(row.class_id)) {
-          return err("You are not allowed to see this course.", 403);
-        }
-      }
-      return json({ course: await courseJson(env, row) });
-    }
-
-    if (method === "PUT" && seg.length === 3 && seg[0] === "api" && seg[1] === "courses") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const courseId = Number(seg[2]);
-      if (!Number.isInteger(courseId)) return err("Course not found.", 404);
-      const row = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(courseId).first();
-      if (!row) return err("Course not found.", 404);
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const name = isNonEmptyString(body.name) ? body.name.trim() : row.name;
-      const subject = isNonEmptyString(body.subject) ? body.subject.trim() : row.subject;
-      const classId = (body.classId ?? body.class_id) ? Number(body.classId ?? body.class_id) : row.class_id;
-      const teacherId = (body.teacherId ?? body.teacher_id) ? Number(body.teacherId ?? body.teacher_id) : row.teacher_id;
-      const description = body.description !== undefined ? (body.description ? String(body.description) : null) : row.description;
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-      if (!cls) return err("Class not found.", 404);
-      if (teacherId) {
-        const teacher = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND role = 'teacher'").bind(teacherId).first();
-        if (!teacher) return err("Teacher not found.", 404);
-      }
-      await env.DB.prepare("UPDATE courses SET name = ?, subject = ?, class_id = ?, teacher_id = ?, description = ? WHERE id = ?")
-        .bind(name, subject, classId, teacherId, description, courseId).run();
-      const updated = await fetchCourse(env, courseId);
-      return json({ course: await courseJson(env, updated) });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "courses") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const courseId = Number(seg[2]);
-      if (!Number.isInteger(courseId)) return err("Course not found.", 404);
-      const row = await env.DB.prepare("SELECT id FROM courses WHERE id = ?").bind(courseId).first();
-      if (!row) return err("Course not found.", 404);
-      await env.DB.prepare("DELETE FROM syllabus_topics WHERE course_id = ?").bind(courseId).run();
-      await env.DB.prepare("DELETE FROM courses WHERE id = ?").bind(courseId).run();
-      return json({ ok: true });
-    }
-
-    if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "courses" && seg[3] === "topics") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const courseId = Number(seg[2]);
-      if (!Number.isInteger(courseId)) return err("Course not found.", 404);
-      const course = await env.DB.prepare("SELECT id FROM courses WHERE id = ?").bind(courseId).first();
-      if (!course) return err("Course not found.", 404);
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      if (!isNonEmptyString(body.title)) return err("Topic title is required.", 400);
-      const maxRow = await env.DB.prepare("SELECT MAX(position) AS m FROM syllabus_topics WHERE course_id = ?").bind(courseId).first();
-      const position = (maxRow?.m === null || maxRow?.m === undefined) ? 0 : Number(maxRow.m) + 1;
-      const res = await env.DB.prepare("INSERT INTO syllabus_topics (course_id, position, title, details) VALUES (?, ?, ?, ?)")
-        .bind(courseId, position, body.title.trim(), body.details ? String(body.details) : null).run();
-      const topic = await env.DB.prepare("SELECT * FROM syllabus_topics WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ topic: { id: topic.id, courseId: topic.course_id, course_id: topic.course_id, position: topic.position, title: topic.title, details: topic.details || null } }, 201);
-    }
-
-    if (method === "DELETE" && seg.length === 5 && seg[0] === "api" && seg[1] === "courses" && seg[3] === "topics") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const courseId = Number(seg[2]);
-      const topicId = Number(seg[4]);
-      if (!Number.isInteger(courseId) || !Number.isInteger(topicId)) return err("Topic not found.", 404);
-      const topic = await env.DB.prepare("SELECT id FROM syllabus_topics WHERE id = ? AND course_id = ?").bind(topicId, courseId).first();
-      if (!topic) return err("Topic not found.", 404);
-      await env.DB.prepare("DELETE FROM syllabus_topics WHERE id = ?").bind(topicId).run();
-      return json({ ok: true });
-    }
-
-    // ---- v4: teaching logs ----
-    if (method === "POST" && path === "/api/teaching-logs") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId ?? body.class_id);
-      const courseId = (body.courseId ?? body.course_id) ? Number(body.courseId ?? body.course_id) : null;
-      const date = body.date || todayInPKT();
-      if (!classId || !isValidDate(date) || !isNonEmptyString(body.subject)) {
-        return err("Class, a valid date and subject are required.", 400);
-      }
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-      if (!cls) return err("Class not found.", 404);
-      if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
-        return err("You are not allowed to log teaching for this class.", 403);
-      }
-      if (courseId) {
-        const course = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(courseId).first();
-        if (!course) return err("Course not found.", 404);
-        if (course.class_id !== classId) return err("This course does not belong to this class.", 400);
-      }
-      const res = await env.DB.prepare(
-        "INSERT INTO teaching_logs (teacher_id, class_id, course_id, date, subject, topic, notes) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      ).bind(user.id, classId, courseId, date, body.subject.trim(), body.topic ? String(body.topic) : null, body.notes ? String(body.notes) : null).run();
-      const row = await env.DB.prepare("SELECT * FROM teaching_logs WHERE id = ?").bind(res.meta.last_row_id).first();
-      return json({ teachingLog: teachingLogRow(row), teaching_log: teachingLogRow(row) }, 201);
-    }
-
-    if (method === "GET" && path === "/api/teaching-logs") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      if (user.role === "parent") return err("You are not allowed to see teaching logs.", 403);
-      const teacherIdParam = url.searchParams.get("teacherId");
-      const classIdParam = url.searchParams.get("classId");
-      const dateParam = url.searchParams.get("date");
-      if (dateParam && !isValidDate(dateParam)) return err("Date must be YYYY-MM-DD.", 400);
-      let rows;
-      if (user.role === "teacher") {
-        if (teacherIdParam && Number(teacherIdParam) !== user.id) {
-          return err("You can only see your own teaching logs.", 403);
-        }
-        if (classIdParam && !(await teacherClassIds(env, user.id)).includes(Number(classIdParam))) {
-          return err("You are not allowed to see this class.", 403);
-        }
-        let sql = "SELECT * FROM teaching_logs WHERE teacher_id = ?";
-        const binds = [user.id];
-        if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
-        if (dateParam) { sql += " AND date = ?"; binds.push(dateParam); }
-        sql += " ORDER BY date DESC, id DESC";
-        rows = await env.DB.prepare(sql).bind(...binds).all();
-      } else {
-        let sql = "SELECT * FROM teaching_logs WHERE 1 = 1";
-        const binds = [];
-        if (teacherIdParam) { sql += " AND teacher_id = ?"; binds.push(Number(teacherIdParam)); }
-        if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
-        if (dateParam) { sql += " AND date = ?"; binds.push(dateParam); }
-        sql += " ORDER BY date DESC, id DESC";
-        rows = await env.DB.prepare(sql).bind(...binds).all();
-      }
-      const logs = (rows.results || []).map(teachingLogRow);
-      return json({ teachingLogs: logs, teaching_logs: logs });
-    }
-
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "teaching-logs") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      if (!Number.isInteger(id)) return err("Teaching log not found.", 404);
-      const row = await env.DB.prepare("SELECT * FROM teaching_logs WHERE id = ?").bind(id).first();
-      if (!row) return err("Teaching log not found.", 404);
-      if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete your own teaching logs.", 403);
-      await env.DB.prepare("DELETE FROM teaching_logs WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    // ---- v4: notes files (R2) ----
-    if (method === "POST" && path === "/api/notes-files/upload") {
-      const roleErr = requireRole(user, ["teacher"]);
-      if (roleErr) return roleErr;
-      if (!env.FILES) return err("File storage is not configured.", 500);
-      let form;
-      try {
-        form = await request.formData();
-      } catch {
-        return err("Upload must be multipart form data with a file.", 400);
-      }
-      const file = form.get("file");
-      if (!file || typeof file.arrayBuffer !== "function" || !file.name) {
-        return err("A file is required.", 400);
-      }
-      if (file.size > NOTES_MAX_BYTES) return err("File is too large. Maximum size is 10 MB.", 413);
-      if (file.size <= 0) return err("The uploaded file is empty.", 400);
-      const ext = String(file.name).split(".").pop().toLowerCase();
-      if (!NOTES_ALLOWED_EXTS[ext]) {
-        return err("Only pdf, png, jpg, jpeg, webp, doc and docx files are allowed.", 400);
-      }
-      const mime = NOTES_ALLOWED_EXTS[ext];
-      const title = form.get("title") ? String(form.get("title")).trim() : "";
-      const classIdRaw = form.get("classId");
-      const courseIdRaw = form.get("courseId");
-      const classId = classIdRaw ? Number(classIdRaw) : null;
-      const courseId = courseIdRaw ? Number(courseIdRaw) : null;
-      if (classId) {
-        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-        if (!cls) return err("Class not found.", 404);
-        if (!(await teacherClassIds(env, user.id)).includes(classId)) {
-          return err("You are not allowed to upload notes for this class.", 403);
-        }
-      }
-      if (courseId) {
-        const course = await env.DB.prepare("SELECT * FROM courses WHERE id = ?").bind(courseId).first();
-        if (!course) return err("Course not found.", 404);
-        if (classId && course.class_id !== classId) return err("This course does not belong to this class.", 400);
-      }
-      const filename = sanitizeFilename(file.name);
-      const r2Key = "notes/" + user.id + "/" + Date.now() + "-" + filename;
-      const bytes = await file.arrayBuffer();
-      try {
-        await env.FILES.put(r2Key, bytes, { httpMetadata: { contentType: mime } });
-      } catch {
-        return err("Could not save the file. Please try again.", 500);
-      }
-      let res;
-      try {
-        res = await env.DB.prepare(
-          "INSERT INTO notes_files (teacher_id, class_id, course_id, title, filename, r2_key, mime, size) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-        ).bind(user.id, classId, courseId, title || filename, filename, r2Key, mime, file.size).run();
-      } catch {
-        try { await env.FILES.delete(r2Key); } catch { /* best effort cleanup */ }
-        return err("Could not save the file record. Please try again.", 500);
-      }
-      const row = await env.DB.prepare("SELECT * FROM notes_files WHERE id = ?").bind(res.meta.last_row_id).first();
-      const pub = notesFileRow(row);
-      return json({ file: { id: pub.id, title: pub.title, filename: pub.filename, mime: pub.mime, size: pub.size, createdAt: pub.createdAt, created_at: pub.created_at, classId: pub.classId, class_id: pub.class_id, courseId: pub.courseId, course_id: pub.course_id } }, 201);
-    }
-
-    if (method === "GET" && path === "/api/notes-files") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      if (user.role === "parent") return err("You are not allowed to see notes files.", 403);
-      const teacherIdParam = url.searchParams.get("teacherId");
-      const classIdParam = url.searchParams.get("classId");
-      let rows;
-      if (user.role === "teacher") {
-        if (teacherIdParam && Number(teacherIdParam) !== user.id) {
-          return err("You can only see your own notes files.", 403);
-        }
-        if (classIdParam && !(await teacherClassIds(env, user.id)).includes(Number(classIdParam))) {
-          return err("You are not allowed to see this class.", 403);
-        }
-        let sql = "SELECT * FROM notes_files WHERE teacher_id = ?";
-        const binds = [user.id];
-        if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
-        sql += " ORDER BY created_at DESC, id DESC";
-        rows = await env.DB.prepare(sql).bind(...binds).all();
-      } else {
-        let sql = "SELECT * FROM notes_files WHERE 1 = 1";
-        const binds = [];
-        if (teacherIdParam) { sql += " AND teacher_id = ?"; binds.push(Number(teacherIdParam)); }
-        if (classIdParam) { sql += " AND class_id = ?"; binds.push(Number(classIdParam)); }
-        sql += " ORDER BY created_at DESC, id DESC";
-        rows = await env.DB.prepare(sql).bind(...binds).all();
-      }
-      const files = (rows.results || []).map(notesFileRow);
-      return json({ files });
-    }
-
-    if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "notes-files" && seg[3] === "download") {
-      const authErr = requireAuth(user);
-      if (authErr) return authErr;
-      const id = Number(seg[2]);
-      if (!Number.isInteger(id)) return err("File not found.", 404);
-      const row = await env.DB.prepare("SELECT * FROM notes_files WHERE id = ?").bind(id).first();
-      if (!row) return err("File not found.", 404);
-      if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only download your own notes files.", 403);
-      if (user.role === "parent") return err("You are not allowed to download notes files.", 403);
-      if (!env.FILES) return err("File storage is not configured.", 500);
-      const obj = await env.FILES.get(row.r2_key);
-      if (!obj) return err("File not found in storage.", 404);
-      const safeName = String(row.filename).replace(/["\r\n]/g, "_");
-      return new Response(obj.body, {
-        status: 200,
-        headers: {
-          "Content-Type": obj.httpMetadata?.contentType || row.mime || "application/octet-stream",
-          "Content-Disposition": 'attachment; filename="' + safeName + '"',
-          ...CORS_HEADERS,
-        },
+      const homework = await env.DB.prepare("SELECT * FROM homework WHERE class_id = ? ORDER BY created_at DESC LIMIT 20").bind(student.class_id).all();
+      const diary = await env.DB.prepare("SELECT * FROM diary WHERE class_id = ? ORDER BY date DESC, id DESC LIMIT 20").bind(student.class_id).all();
+      const reportCard = await computeReportCard(env, studentId);
+      const timetable = await env.DB.prepare(
+        "SELECT t.*, u.name AS teacher_name FROM timetable t JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY t.start_time ASC"
+      ).bind(student.class_id).all();
+      children.push({
+        student: { id: student.id, name: student.name, classId: student.class_id, className: student.class_name },
+        className: student.class_name,
+        todayAttendance: attendanceRow(todayRows.results?.[0] || null),
+        todayDate: today,
+        monthlyAttendance: (monthRows.results || []).map(attendanceRow),
+        attendanceCounts: counts,
+        month,
+        homework: homework.results || [],
+        diary: diary.results || [],
+        reportCard,
+        timetable: timetable.results || [],
+        timings: SCHOOL.timings,
       });
     }
+    const notices = await env.DB.prepare("SELECT * FROM notices WHERE scope IN ('all', 'parents') ORDER BY created_at DESC, id DESC LIMIT 20").all();
+    const data = { children, notices: notices.results || [], school: SCHOOL, timings: SCHOOL.timings };
+    if (path === "/api/parent/overview") return json({ overview: data, ...data });
+    return json(data);
+  }
 
-    if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "notes-files") {
-      const roleErr = requireRole(user, ["teacher", "admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[2]);
-      if (!Number.isInteger(id)) return err("File not found.", 404);
-      const row = await env.DB.prepare("SELECT * FROM notes_files WHERE id = ?").bind(id).first();
-      if (!row) return err("File not found.", 404);
-      if (user.role === "teacher" && row.teacher_id !== user.id) return err("You can only delete your own notes files.", 403);
-      if (env.FILES) {
-        try { await env.FILES.delete(row.r2_key); } catch { /* keep deleting the record */ }
-      }
-      await env.DB.prepare("DELETE FROM notes_files WHERE id = ?").bind(id).run();
-      return json({ ok: true });
-    }
-
-    // ---- Backup (admin only) ----
-    if (method === "GET" && path === "/api/admin/backup") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const tables = ["users", "access_requests", "classes", "students", "teacher_classes", "parent_links", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "instructions", "instruction_acks", "messages", "sessions", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
-      const dump = { school: SCHOOL, exported_at: new Date().toISOString() };
-      for (const t of tables) {
-        const rows = await env.DB.prepare("SELECT * FROM " + t).all();
-        if (t === "users") {
-          dump[t] = (rows.results || []).map((r) => {
-            const copy = { ...r };
-            delete copy.password_hash;
-            delete copy.salt;
-            return copy;
-          });
-        } else if (t === "sessions" || t === "access_requests") {
-          dump[t] = (rows.results || []).map((r) => {
-            const copy = { ...r };
-            delete copy.password_hash;
-            delete copy.salt;
-            return copy;
-          });
-        } else {
-          dump[t] = rows.results || [];
-        }
-      }
-      return json(dump);
-    }
-
-    if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "backup") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const file = seg[3];
-      if (!file.endsWith(".csv")) return err("Register not found.", 404);
-      const register = file.slice(0, -4);
-      const allowed = ["users", "students", "attendance", "staff_attendance", "homework", "exams", "marks", "diary", "notices", "timetable", "courses", "syllabus_topics", "teaching_logs", "notes_files", "fee_settings", "fee_records", "admissions"];
-      if (!allowed.includes(register)) return err("Register not found.", 404);
-      let rows;
-      if (register === "users") {
-        rows = await env.DB.prepare("SELECT id, name, phone, role, status, created_at FROM users ORDER BY id ASC").all();
-      } else if (register === "students") {
-        rows = await env.DB.prepare("SELECT s.id, s.name, s.class_id, c.name AS class_name, s.created_at FROM students s JOIN classes c ON c.id = s.class_id ORDER BY s.id ASC").all();
-      } else {
-        rows = await env.DB.prepare("SELECT * FROM " + register + " ORDER BY id ASC").all();
-      }
-      const list = rows.results || [];
-      if (!list.length) return textResponse("", 200);
-      return textResponse(toCsv(list), 200);
-    }
-
-    // ---- Automated daily snapshots (admin only) ----
-    // Stored in the backups table by the daily cron and by a manual run.
-    // A restore replaces table contents from a snapshot. sessions is
-    // never restored, so nobody is logged out by a restore, and the
-    // backups table itself is never wiped by a restore.
-    if (method === "GET" && path === "/api/admin/backups") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const rows = await env.DB.prepare("SELECT id, created_at, tables_json FROM backups ORDER BY id DESC").all();
-      const backups = (rows.results || []).map((r) => {
-        let tables = {};
-        try { tables = JSON.parse(r.tables_json || "{}"); } catch { tables = {}; }
-        return backupSummary(r.id, r.created_at, tables);
-      });
-      return json({ backups });
-    }
-
-    if (method === "POST" && path === "/api/admin/backups/run") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const backup = await createSnapshot(env);
-      return json({ backup }, 201);
-    }
-
-    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "backups" && seg[4] === "restore") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const id = Number(seg[3]);
-      if (!Number.isInteger(id)) return err("Snapshot not found.", 404);
-      const snapshot = await env.DB.prepare("SELECT * FROM backups WHERE id = ?").bind(id).first();
-      if (!snapshot) return err("Snapshot not found.", 404);
-      const restored = await restoreSnapshot(env, snapshot);
-      return json({ ok: true, restored });
-    }
-
-    // ---- Fees: admin settings, report, payments, export ----
-    if (method === "GET" && path === "/api/admin/fees/settings") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const rows = await env.DB.prepare(
-        "SELECT fs.*, c.name AS class_name FROM fee_settings fs JOIN classes c ON c.id = fs.class_id ORDER BY c.name ASC"
-      ).all();
-      return json({ settings: (rows.results || []).map(feeSettingRow) });
-    }
-
-    if (method === "PUT" && path === "/api/admin/fees/settings") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      const amount = body.amount;
-      const periodLabel = body.periodLabel ? String(body.periodLabel).trim() : "Monthly";
-      if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
-      if (!Number.isInteger(amount) || amount <= 0) return err("Amount must be a whole number of rupees greater than 0.", 400);
-      if (!isNonEmptyString(periodLabel)) return err("Period label is required.", 400);
-      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-      if (!cls) return err("Class not found.", 404);
-      await env.DB.prepare(
-        "INSERT INTO fee_settings (class_id, amount, period_label, updated_by, updated_at) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(class_id) DO UPDATE SET amount = excluded.amount, period_label = excluded.period_label, updated_by = excluded.updated_by, updated_at = datetime('now')"
-      ).bind(classId, amount, periodLabel, user.id).run();
-      const setting = await fetchFeeSetting(env, classId);
-      return json({ setting: feeSettingRow(setting) });
-    }
-
-    if (method === "GET" && path === "/api/admin/fees/report") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const period = url.searchParams.get("period") || currentMonthInPKT();
-      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-      const classIdParam = url.searchParams.get("classId");
-      const classId = classIdParam ? Number(classIdParam) : null;
-      if (classIdParam && (!Number.isInteger(classId) || classId <= 0)) return err("Class not found.", 404);
-      if (classId) {
-        const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
-        if (!cls) return err("Class not found.", 404);
-      }
-      const studentRows = classId
-        ? await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY c.name ASC, s.name ASC").bind(classId).all()
-        : await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC").all();
-      const rows = await feeRowsForStudents(env, studentRows.results || [], period);
-      const totals = {
-        due: 0, collected: 0, pending: 0, students: rows.length,
-        paidCount: 0, partialCount: 0, unpaidCount: 0,
-      };
-      for (const r of rows) {
-        totals.due += r.due;
-        totals.collected += r.paid;
-        if (r.status === "paid") totals.paidCount += 1;
-        else if (r.status === "partial") totals.partialCount += 1;
-        else totals.unpaidCount += 1;
-      }
-      totals.pending = totals.due - totals.collected;
-      return json({ period, totals, rows });
-    }
-
-    if (method === "POST" && path === "/api/admin/fees/payments") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const studentId = Number(body.studentId);
-      const period = body.period ? String(body.period).trim() : currentMonthInPKT();
-      const amountPaid = body.amountPaid;
-      const method = body.method ? String(body.method).trim() : "";
-      if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
-      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-      if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
-      if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
-      const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
-      if (!student) return err("Student not found.", 404);
-      const setting = await fetchFeeSetting(env, student.class_id);
-      const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
-      const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
-      if (due === null) return err("Fee not set for this class", 400);
-      const status = feeStatusFor(amountPaid, due);
-      const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
-      const note = body.note ? String(body.note).trim() : null;
-      await env.DB.prepare(
-        "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
-      ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
-      const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
-      return json({ record: feeRecordRow(record) }, 201);
-    }
-
-    if (method === "PUT" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "records") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const recordId = Number(seg[4]);
-      if (!Number.isInteger(recordId)) return err("Fee record not found.", 404);
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const record = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
-      if (!record) return err("Fee record not found.", 404);
-      const amountPaid = body.amountPaid === undefined ? Number(record.amount_paid) : body.amountPaid;
-      if (!Number.isInteger(amountPaid) || amountPaid < 0) return err("Amount paid must be a whole number of rupees, 0 or more.", 400);
-      const method = body.method === undefined ? record.method : (body.method ? String(body.method).trim() : null);
-      if (method !== null && !["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
-      const receiptNo = body.receiptNo === undefined ? record.receipt_no : (body.receiptNo ? String(body.receiptNo).trim() : null);
-      const note = body.note === undefined ? record.note : (body.note ? String(body.note).trim() : null);
-      const status = feeStatusFor(amountPaid, Number(record.amount_due));
-      await env.DB.prepare(
-        "UPDATE fee_records SET amount_paid = ?, status = ?, paid_at = CASE WHEN ? > 0 THEN COALESCE(paid_at, datetime('now')) ELSE NULL END, method = ?, receipt_no = ?, note = ?, recorded_by = ?, updated_at = datetime('now') WHERE id = ?"
-      ).bind(amountPaid, status, amountPaid, method, receiptNo, note, user.id, recordId).run();
-      const updated = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
-      return json({ record: feeRecordRow(updated) });
-    }
-
-    if (method === "DELETE" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "records") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const recordId = Number(seg[4]);
-      if (!Number.isInteger(recordId)) return err("Fee record not found.", 404);
-      const record = await env.DB.prepare("SELECT id FROM fee_records WHERE id = ?").bind(recordId).first();
-      if (!record) return err("Fee record not found.", 404);
-      await env.DB.prepare("DELETE FROM fee_records WHERE id = ?").bind(recordId).run();
-      return json({ ok: true });
-    }
-
-    if (method === "GET" && path === "/api/admin/fees/export") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const period = url.searchParams.get("period") || currentMonthInPKT();
-      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-      const studentRows = await env.DB.prepare(
-        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC"
-      ).all();
-      const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
-      const csvRows = feeRows.map((r) => ({
-        student: r.studentName,
-        class: r.className,
-        period: r.period,
-        due: r.due,
-        paid: r.paid,
-        status: r.status,
-        method: r.method || "",
-        receipt_no: r.receiptNo || "",
-        paid_at: r.paidAt || "",
-      }));
-      const header = "student,class,period,due,paid,status,method,receipt_no,paid_at\n";
-      return textResponse(csvRows.length ? toCsv(csvRows) : header, 200);
-    }
-
-    // ---- Fees: teacher view (own classes only) ----
-    if (method === "GET" && path === "/api/teacher/fees") {
-      const roleErr = requireRole(user, ["teacher"]);
-      if (roleErr) return roleErr;
-      const period = url.searchParams.get("period") || currentMonthInPKT();
-      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-      const classIds = await teacherClassIds(env, user.id);
-      const classes = [];
-      for (const classId of classIds) {
-        const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
-        if (!cls) continue;
-        const studentRows = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY s.name ASC"
-        ).bind(classId).all();
-        const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
-        const totals = { due: 0, collected: 0, pending: 0, students: feeRows.length };
-        for (const r of feeRows) { totals.due += r.due; totals.collected += r.paid; }
-        totals.pending = totals.due - totals.collected;
-        classes.push({
-          classId: cls.id, class_id: cls.id,
-          className: cls.name, class_name: cls.name,
-          totals,
-          students: feeRows.map((r) => ({
-            studentId: r.studentId, student_id: r.studentId,
-            name: r.studentName,
-            due: r.due, paid: r.paid, status: r.status, feeSet: r.feeSet,
-          })),
-        });
-      }
-      return json({ period, classes });
-    }
-
-    // ---- Fees: teacher records a payment (own classes only) ----
-    // Same payment logic as the admin endpoint, plus the student must belong
-    // to one of the calling teacher's own classes. Teachers do not get
-    // edit or delete of fee records, that stays admin only.
-    if (method === "POST" && path === "/api/teacher/fees/payments") {
-      const roleErr = requireRole(user, ["teacher"]);
-      if (roleErr) return roleErr;
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const studentId = Number(body.studentId);
-      const period = body.period ? String(body.period).trim() : currentMonthInPKT();
-      const amountPaid = body.amountPaid;
-      const method = body.method ? String(body.method).trim() : "";
-      if (!Number.isInteger(studentId) || studentId <= 0) return err("A student is required.", 400);
-      if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-      if (!Number.isInteger(amountPaid) || amountPaid <= 0) return err("Amount paid must be a whole number of rupees greater than 0.", 400);
-      if (!["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
-      const student = await env.DB.prepare("SELECT * FROM students WHERE id = ?").bind(studentId).first();
-      if (!student) return err("Student not found.", 404);
-      const own = await env.DB.prepare(
-        "SELECT 1 AS ok FROM teacher_classes tc JOIN students s ON s.class_id = tc.class_id WHERE tc.teacher_id = ? AND s.id = ?"
-      ).bind(user.id, studentId).first();
-      if (!own) return err("You can only record fees for students in your own classes.", 403);
-      const setting = await fetchFeeSetting(env, student.class_id);
-      const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
-      const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
-      if (due === null) return err("Fee not set for this class", 400);
-      const status = feeStatusFor(amountPaid, due);
-      const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
-      const note = body.note ? String(body.note).trim() : null;
-      await env.DB.prepare(
-        "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
-      ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
-      const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
-      return json({ record: feeRecordRow(record) }, 201);
-    }
-
-    // ---- Fees: parent view (own children only) ----
-    if (method === "GET" && path === "/api/parent/fees") {
-      const roleErr = requireRole(user, ["parent"]);
-      if (roleErr) return roleErr;
-      const period = currentMonthInPKT();
-      const studentIds = await parentStudentIds(env, user.id);
-      const children = [];
-      for (const studentId of studentIds) {
-        const student = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
-        ).bind(studentId).first();
-        if (!student) continue;
-        const current = (await feeRowsForStudents(env, [student], period))[0];
-        const historyRows = await env.DB.prepare(
-          "SELECT * FROM fee_records WHERE student_id = ? ORDER BY period_key DESC, id DESC"
-        ).bind(studentId).all();
-        children.push({
-          studentId: student.id, student_id: student.id,
-          name: student.name,
-          className: student.class_name, class_name: student.class_name,
-          period,
-          due: current.due,
-          paid: current.paid,
-          status: current.status,
-          feeSet: current.feeSet,
-          history: (historyRows.results || []).map((r) => ({
-            period: r.period_key, period_key: r.period_key,
-            due: r.amount_due, paid: r.amount_paid,
-            status: r.status,
-            paidAt: r.paid_at || null, paid_at: r.paid_at || null,
-            method: r.method || null,
-            receiptNo: r.receipt_no || null, receipt_no: r.receipt_no || null,
-          })),
-        });
-      }
-      return json({ children });
-    }
-
-    // ---- Admissions: admin list, add as student, dismiss, CSV import ----
-    if (method === "GET" && path === "/api/admin/admissions") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const status = url.searchParams.get("status") || "";
-      const q = (url.searchParams.get("q") || "").trim();
-      const conditions = [];
-      const binds = [];
-      if (["pending", "added", "dismissed"].includes(status)) {
-        conditions.push("status = ?");
-        binds.push(status);
-      }
-      if (q) {
-        conditions.push("(student_name LIKE ? OR father_name LIKE ? OR contact LIKE ?)");
-        binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%");
-      }
-      const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
-      const rows = await env.DB.prepare(
-        "SELECT * FROM admissions" + where + " ORDER BY received_at DESC, id DESC"
-      ).bind(...binds).all();
-      return json({ admissions: (rows.results || []).map(admissionRow) });
-    }
-
-    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "admissions" && seg[4] === "add-student") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const admissionId = Number(seg[3]);
-      if (!Number.isInteger(admissionId)) return err("Admission not found.", 404);
-      const body = await readBody(request);
-      if (body === null) return err("Invalid JSON.", 400);
-      const classId = Number(body.classId);
-      if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
-      const admission = await env.DB.prepare("SELECT * FROM admissions WHERE id = ?").bind(admissionId).first();
-      if (!admission) return err("Admission not found.", 404);
-      if (admission.status !== "pending") return err("This admission has already been decided.", 400);
-      const cls = await env.DB.prepare("SELECT * FROM classes WHERE id = ?").bind(classId).first();
-      if (!cls) return err("Class not found.", 404);
-      const studentName = (admission.student_name || "").trim() || "Unnamed";
-      const res = await env.DB.prepare("INSERT INTO students (name, class_id) VALUES (?, ?)").bind(studentName, classId).run();
-      const student = await env.DB.prepare(
-        "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
-      ).bind(res.meta.last_row_id).first();
-      let parentLinked = false;
-      let parentName = null;
-      const contactDigits = normalizePhone(admission.contact);
-      if (contactDigits) {
-        const parents = await env.DB.prepare("SELECT * FROM users WHERE role = 'parent'").all();
-        for (const p of parents.results || []) {
-          if (normalizePhone(p.phone) === contactDigits) {
-            await env.DB.prepare("INSERT OR IGNORE INTO parent_links (parent_id, student_id) VALUES (?, ?)").bind(p.id, student.id).run();
-            parentLinked = true;
-            parentName = p.name;
-            break;
-          }
-        }
-      }
-      await env.DB.prepare(
-        "UPDATE admissions SET status = 'added', decided_by = ?, decided_at = datetime('now') WHERE id = ?"
-      ).bind(user.id, admissionId).run();
-      return json({
-        student: { id: student.id, name: student.name, classId: student.class_id, class_id: student.class_id, className: student.class_name, class_name: student.class_name },
-        parentLinked,
-        parentName,
-      }, 201);
-    }
-
-    if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "admissions" && seg[4] === "dismiss") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const admissionId = Number(seg[3]);
-      if (!Number.isInteger(admissionId)) return err("Admission not found.", 404);
-      const admission = await env.DB.prepare("SELECT * FROM admissions WHERE id = ?").bind(admissionId).first();
-      if (!admission) return err("Admission not found.", 404);
-      if (admission.status !== "pending") return err("This admission has already been decided.", 400);
-      await env.DB.prepare(
-        "UPDATE admissions SET status = 'dismissed', decided_by = ?, decided_at = datetime('now') WHERE id = ?"
-      ).bind(user.id, admissionId).run();
-      return json({ ok: true });
-    }
-
-    if (method === "POST" && path === "/api/admin/admissions/import") {
-      const roleErr = requireRole(user, ["admin"]);
-      if (roleErr) return roleErr;
-      const rawText = await request.text();
-      let csvText = rawText;
-      const contentType = request.headers.get("Content-Type") || "";
-      if (contentType.includes("application/json")) {
-        try {
-          const parsed = JSON.parse(rawText);
-          csvText = parsed.csv || "";
-        } catch {
-          return err("Invalid JSON.", 400);
-        }
-      }
-      if (!csvText || !String(csvText).trim()) return err("CSV text is required.", 400);
-      const parsedRows = parseCsvText(csvText);
-      if (parsedRows.length < 2) return err("CSV must have a header row and at least one data row.", 400);
-      const headerIdx = csvHeaderIndex(parsedRows[0]);
-      if (headerIdx.studentName === undefined) return err("CSV header is missing: Student Name.", 400);
-      let created = 0, updated = 0, skipped = 0;
-      let received = 0;
-      for (const dataRow of parsedRows.slice(1)) {
-        const cell = (key) => (dataRow[headerIdx[key]] || "").trim();
-        const row = {
-          studentName: cell("studentName"),
-          fatherName: cell("fatherName"),
-          dob: cell("dob"),
-          contact: cell("contact"),
-          className: cell("className"),
-          previousSchool: cell("previousSchool"),
-        };
-        received += 1;
-        if (!row.studentName && !row.contact) { skipped += 1; continue; }
-        const outcome = await upsertAdmission(env, row, "csv");
-        if (outcome === "created") created += 1;
-        else if (outcome === "updated") updated += 1;
-        else skipped += 1;
-      }
-      return json({ received, created, updated, skipped });
-    }
-
-    // ---- Parent view ----
-    if (method === "GET" && (path === "/api/parent/child" || path === "/api/parent/overview")) {
-      const roleErr = requireRole(user, ["parent"]);
-      if (roleErr) return roleErr;
-      const studentIds = await parentStudentIds(env, user.id);
-      const month = url.searchParams.get("month") || currentMonthInPKT();
-      const today = todayInPKT();
-      const children = [];
-      for (const studentId of studentIds) {
-        const student = await env.DB.prepare(
-          "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.id = ?"
-        ).bind(studentId).first();
-        if (!student) continue;
-        const todayRows = await env.DB.prepare("SELECT a.*, mb.name AS marked_by_name FROM attendance a LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND a.date = ?").bind(studentId, today).all();
-        const monthRows = await env.DB.prepare(
-          "SELECT a.*, mb.name AS marked_by_name FROM attendance a LEFT JOIN users mb ON mb.id = a.marked_by WHERE a.student_id = ? AND substr(a.date, 1, 7) = ? ORDER BY a.date ASC"
-        ).bind(studentId, month).all();
-        const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, total: 0 };
-        for (const r of monthRows.results || []) { counts[r.status] += 1; counts.total += 1; }
-        const homework = await env.DB.prepare("SELECT * FROM homework WHERE class_id = ? ORDER BY created_at DESC LIMIT 20").bind(student.class_id).all();
-        const diary = await env.DB.prepare("SELECT * FROM diary WHERE class_id = ? ORDER BY date DESC, id DESC LIMIT 20").bind(student.class_id).all();
-        const reportCard = await computeReportCard(env, studentId);
-        const timetable = await env.DB.prepare(
-          "SELECT t.*, u.name AS teacher_name FROM timetable t JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY t.start_time ASC"
-        ).bind(student.class_id).all();
-        children.push({
-          student: { id: student.id, name: student.name, classId: student.class_id, className: student.class_name },
-          className: student.class_name,
-          todayAttendance: attendanceRow(todayRows.results?.[0] || null),
-          todayDate: today,
-          monthlyAttendance: (monthRows.results || []).map(attendanceRow),
-          attendanceCounts: counts,
-          month,
-          homework: homework.results || [],
-          diary: diary.results || [],
-          reportCard,
-          timetable: timetable.results || [],
-          timings: SCHOOL.timings,
-        });
-      }
-      const notices = await env.DB.prepare("SELECT * FROM notices WHERE scope IN ('all', 'parents') ORDER BY created_at DESC, id DESC LIMIT 20").all();
-      const data = { children, notices: notices.results || [], school: SCHOOL, timings: SCHOOL.timings };
-      if (path === "/api/parent/overview") return json({ overview: data, ...data });
-      return json(data);
-    }
-
-    return err("Not found.", 404);
-  },
-};
+  return err("Not found.", 404);
+}
