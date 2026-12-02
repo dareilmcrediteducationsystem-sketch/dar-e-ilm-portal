@@ -2419,7 +2419,7 @@
       try {
         var data = await api("/api/forgot-password", { method: "POST", body: { loginId: fpLoginId } });
         if (data && data.channel === "none") {
-          var note = (data.message ? humanError(data.message) + " " : "") + t("fpNoEmail");
+          var note = data.message ? humanError(data.message) : t("fpNoEmail");
           msg.innerHTML = '<div class="info">' + esc(note) + "</div>";
           return "none";
         }
@@ -3865,7 +3865,7 @@
       attendance.map(function (a) {
         return "<tr><td>" + fmtDate(a.date) + "</td><td>" + esc(a.studentName || a.student_name || "") + '</td><td><span class="status-' + esc(a.status) + '">' + esc(attLabel(a.status)) + "</span></td><td>" + markedLineHtml(a) + "</td>" +
           '<td><button class="btn btn-danger btn-small" data-del-att="' + a.id + '">' + esc(t("deleteLabel")) + "</button></td></tr>";
-      }).join("") + "</tbody></table></div>" : '<div class="empty-state"><strong>' + esc(t("noAttendanceRows")) + "</strong></div>";
+      }).join("") + "</tbody></table></div>" : '<div class="empty-state"><strong>' + esc(t("noAttendanceSaved")) + "</strong></div>";
     var filesHtml = notesFileRows(files, true);
     var threadsHtml = threads.length ? threads.map(function (th) {
       return '<div class="list-row"><div><strong>' + esc(th.otherName || "") + '</strong> (' + esc(roleLabel(th.otherRole)) + ')<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-preview-thread="' + teacherId + ":" + th.otherUserId + '" data-thread-label="' + esc((teacher.name || "") + " " + t("andWord") + " " + (th.otherName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
