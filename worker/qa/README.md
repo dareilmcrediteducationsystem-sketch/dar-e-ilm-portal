@@ -59,7 +59,14 @@ forgot-password 200 generic message for unknown logins.
 - Test data only: one fuzz class, one fuzz teacher, one fuzz parent,
   one fuzz student, all tracked in `/tmp/fuzz-state-<run>.json` and
   deleted afterwards (API deletes first, then single-statement D1
-  deletes of only this run's row ids). Real data is never touched:
+  deletes of only this run's row ids, with D1 fallbacks for every
+  content table in case the admin token dies mid-cleanup). Cleanup
+  ends with two gates that report instead of passing silently: a
+  per-table leftover check for every tracked id, and a live-count
+  comparison against the known baseline (users 3, classes 9,
+  students 1, sessions recorded live at run start minus the minted
+  token, access_requests 4, fee_settings 0,
+  fee_records 0, admissions 0, backups 6, pending 0). Real data is never touched:
   admin id 29, teacher id 30, parent id 33, classes 11-19, student
   hassan id 10. No wipe script is ever run; snapshot restore is never
   called with a real id.

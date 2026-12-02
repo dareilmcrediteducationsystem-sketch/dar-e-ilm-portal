@@ -255,6 +255,7 @@
       adm_msgsEmptySub: "When teachers and parents start messaging, their conversations will appear here.",
       adm_noThreadMsgs: "No messages in this thread yet.",
       adm_feesSub: "Set the fee once per class, record payments, and check the monthly report.",
+      adm_admissionsSub: "Admission forms from the Google Sheet, ready to add as students.",
       adm_feeReportSub: "Totals for the selected month and class, with every student.",
       adm_feeNoRowsSub: "Record a payment above and it will appear here.",
       adm_feeNoSettingsSub: "Set the fee for a class with the form above.",
@@ -433,6 +434,8 @@
       feeNoRows: "No fee records for this month yet.",
       feeEditPayment: "Edit payment",
       feeDeletePayment: "Delete payment",
+      feeDeleteSetting: "Remove fee",
+      feeDeleteSettingConfirm: "Remove the fee for this class? Students in this class will show as fee not set.",
       feeDeleteConfirm: "Delete this payment record? This cannot be undone.",
       feePaymentDeleted: "Payment deleted.",
       feePaymentUpdated: "Payment updated.",
@@ -475,6 +478,7 @@
       admImport: "Import CSV",
       admImportHint: "Choose the admissions CSV file from the Google Sheet. The file is read in your browser and sent to the portal.",
       admImportDone: "Import done.",
+      admImporting: "Importing, please wait.",
       admCreated: "created",
       admUpdated: "updated",
       admSkipped: "skipped",
@@ -571,9 +575,17 @@
       logEntryAdded: "Log entry added.",
       logEntryDeleted: "Log entry deleted.",
       notesUploaded: "Notes uploaded.",
+      uploading: "Uploading, please wait.",
+      msgNewConversation: "Start a new conversation",
+      msgPickParent: "Pick a parent",
+      msgPickTeacher: "Pick a teacher",
+      msgStart: "Start",
       fileDeleted: "File deleted.",
       acknowledged: "Acknowledged.",
       checkedIn: "Checked in for today.",
+      checkedInToday: "Checked in today, {time}.",
+      staffMonthUnavailable: "Monthly attendance could not be loaded.",
+      tch_goAttendance: "Mark attendance",
       allPresent: "All students marked present.",
       attendanceSaved: "Attendance saved for {n} students.",
       marksSaved: "Marks saved.",
@@ -600,7 +612,7 @@
       invalidPhone: "Enter a valid mobile number, for example 03001234567.",
       childNameRequired: "Enter the child name.",
       timeEndAfterStart: "End time must be after start time.",
-      feeAmountTooLarge: "Amount is too large. Enter an amount up to 1,000,000.",
+      feeAmountTooLarge: "Amount is too large. Enter an amount up to 10,000,000.",
       nameRequired: "Enter a name.",
       alreadyExists: "This name already exists.",
       topicTitleRequired: "Enter a topic title.",
@@ -684,7 +696,7 @@
       fpIntro: "Enter your email (admin) or phone number (teacher or parent). If an email is saved for your account, a 6-digit code will be sent to it.",
       fpSendCode: "Send code",
       fpSending: "Sending, please wait.",
-      fpStep2Hint: "Enter the 6-digit code from your email, then choose a new password.",
+      fpStep2Hint: "Enter the 6-digit code from your email, then choose a new password. The code expires in 15 minutes.",
       fpCode: "6-digit code",
       fpReset: "Reset password",
       fpResetting: "Resetting, please wait.",
@@ -695,6 +707,62 @@
       fpBackToLogin: "Back to login",
       fpLoginIdRequired: "Enter your email or phone number.",
       fpPwTooShort: "Password must be at least 6 characters.",
+      fpChangeLoginId: "Use a different email or phone number",
+      fpResendWait: "Resend code ({s}s)",
+      fpCodePlaceholder: "••••••",
+      fpLoginNow: "Log in now",
+      loginAsAdmin: "Logging in as Admin. Use your email address.",
+      loginAsTeacher: "Logging in as Teacher. Use your phone number.",
+      loginAsParent: "Logging in as Parent. Use your phone number.",
+      chooseClass: "Choose a class",
+      classRequired: "Please choose a class.",
+      fpInvalidLoginId: "Check your email or phone number.",
+      pickOneStudentOrNew: "Pick an existing student or type a new name, not both.",
+      pickParentStudent: "Pick a parent and a student first.",
+      tch_pickStudentFirst: "Pick a student first.",
+      topicDetailsPh: "Short details for the teacher",
+      admFileTooLarge: "That file is too large. Choose a file under 1 MB.",
+      langToggleLabel: "Switch language",
+      logoutFirstReset: "You are already logged in. Log out first to reset your password.",
+      pageNotFound: "Page not found",
+      pageNotFoundSub: "The link you followed does not exist.",
+      srvPendingApproval: "Your request is waiting for admin approval. Please wait for approval before logging in.",
+      srvRequestRejected: "Your access request was rejected. Please contact the school office.",
+      srvAccountInactive: "Your account is inactive. Please contact the school office.",
+      srvLoginRequired: "Email or phone number and password are required.",
+      srvNamePhonePwRequired: "Name, phone and password are required.",
+      srvFieldTooLong: "One of the fields is too long.",
+      srvPwMin6: "Password must be at least 6 characters.",
+      srvValidEmail: "Enter a valid email address.",
+      srvRoleTeacherParent: "Role must be teacher or parent.",
+      srvClassRequired: "Class is required for a teacher.",
+      srvChildRequired: "Child name and child class are required for a parent.",
+      srvPhoneRegistered: "This phone number is already registered.",
+      srvRequestPending: "A request for this phone number is already waiting for approval.",
+      srvCodeGeneric: "If an account exists for this email or phone number, a reset code was sent to the email saved on the account.",
+      srvWaitMinute: "Please wait a minute before requesting a new code.",
+      srvNoEmailSaved: "No email is saved for this account. Please ask the school office (admin) to reset your password, or add an email to your profile after logging in.",
+      srvCodeSent: "We sent a 6-digit reset code to your email. It expires in 15 minutes.",
+      srvEmailNotSetup: "Email sending is not set up right now. Please ask the school office (admin) to reset your password.",
+      srvResetFieldsRequired: "Email or phone number, code and new password are required.",
+      srvNewPwMin6: "New password must be at least 6 characters.",
+      srvIncorrectCode: "Incorrect code.",
+      srvCodeExpired: "This code has expired. Please request a new one.",
+      srvTooManyAttempts: "Too many wrong attempts. Please request a new code.",
+      srvClassNotFound: "Class not found.",
+      srvStudentNotFound: "Student not found.",
+      srvTeacherNotFound: "Teacher not found.",
+      srvOverpayment: "Payment is more than the amount due.",
+      srvFeeNotSet: "Fee not set for this class.",
+      srvRequestDecided: "This request is already decided.",
+      srvAdmissionDecided: "This admission has already been decided.",
+      srvTeacherClassRequired: "Teacher and class are required.",
+      srvParentStudentRequired: "Parent and student are required.",
+      srvNotAllowedClass: "You are not allowed to see this class.",
+      srvTeacherParentNotFound: "Teacher or parent not found.",
+      srvSignupSent: "Your request is waiting for admin approval. You can log in after the admin approves it.",
+      srvClassHasStudents: "This class cannot be deleted because it has students.",
+      srvAttendanceFuture: "Attendance date cannot be in the future.",
       emailLabel: "Email",
       signupEmail: "Email (optional, for password reset)",
       signupEmailHint: "If you add an email, you can reset your password by email if you forget it.",
@@ -944,6 +1012,7 @@
       adm_msgsEmptySub: "جب اساتذہ اور والدین پیغام بھیجنا شروع کریں گے تو ان کی گفتگو یہاں نظر آئے گی۔",
       adm_noThreadMsgs: "اس تھریڈ میں ابھی کوئی پیغام نہیں ہے۔",
       adm_feesSub: "ہر کلاس کی فیس ایک بار مقرر کریں، ادائیگیاں درج کریں، اور ماہانہ رپورٹ دیکھیں۔",
+      adm_admissionsSub: "گوگل شیٹ سے داخلہ فارم، طالب علم کے طور پر شامل کرنے کے لیے تیار۔",
       adm_feeReportSub: "منتخب مہینے اور کلاس کے کل حساب، ہر طالب علم کے ساتھ۔",
       adm_feeNoRowsSub: "اوپر ادائیگی درج کریں اور وہ یہاں نظر آئے گی۔",
       adm_feeNoSettingsSub: "اوپر والے فارم سے کلاس کی فیس مقرر کریں۔",
@@ -1122,6 +1191,8 @@
       feeNoRows: "اس مہینے کے لیے ابھی کوئی فیس ریکارڈ نہیں ہے۔",
       feeEditPayment: "ادائیگی میں ترمیم کریں",
       feeDeletePayment: "ادائیگی حذف کریں",
+      feeDeleteSetting: "فیس ہٹائیں",
+      feeDeleteSettingConfirm: "اس کلاس کی فیس ہٹا دیں؟ اس کلاس کے طالب علموں کو فیس مقرر نہیں دکھائی دے گی۔",
       feeDeleteConfirm: "کیا یہ ادائیگی کا ریکارڈ حذف کر دیا جائے؟ یہ واپس نہیں ہوگا۔",
       feePaymentDeleted: "ادائیگی حذف ہو گئی۔",
       feePaymentUpdated: "ادائیگی اپ ڈیٹ ہو گئی۔",
@@ -1164,6 +1235,7 @@
       admImport: "CSV درآمد کریں",
       admImportHint: "گوگل شیٹ سے داخلوں کی CSV فائل منتخب کریں۔ فائل آپ کے براؤزر میں پڑھی جاتی ہے اور پورٹل کو بھیجی جاتی ہے۔",
       admImportDone: "درآمد مکمل ہو گئی۔",
+      admImporting: "درآمد ہو رہی ہے، براہ کرم انتظار کریں۔",
       admCreated: "بنائے گئے",
       admUpdated: "اپ ڈیٹ ہوئے",
       admSkipped: "چھوڑے گئے",
@@ -1260,9 +1332,17 @@
       logEntryAdded: "لاگ اندراج شامل کر دیا گیا۔",
       logEntryDeleted: "لاگ اندراج حذف کر دیا گیا۔",
       notesUploaded: "نوٹس اپ لوڈ کر دیے گئے۔",
+      uploading: "اپ لوڈ ہو رہا ہے، براہ کرم انتظار کریں۔",
+      msgNewConversation: "نئی گفتگو شروع کریں",
+      msgPickParent: "والدین منتخب کریں",
+      msgPickTeacher: "استاد منتخب کریں",
+      msgStart: "شروع کریں",
       fileDeleted: "فائل حذف کر دی گئی۔",
       acknowledged: "تسلیم کر لیا گیا۔",
       checkedIn: "آج کی حاضری لگ گئی۔",
+      checkedInToday: "آج حاضری لگ گئی ہے، {time}۔",
+      staffMonthUnavailable: "ماہانہ حاضری لوڈ نہیں ہو سکی۔",
+      tch_goAttendance: "حاضری لگائیں",
       allPresent: "تمام طلبہ حاضر لگا دیے گئے۔",
       attendanceSaved: "{n} طلبہ کی حاضری محفوظ کر دی گئی۔",
       marksSaved: "نمبر محفوظ کر دیے گئے۔",
@@ -1289,7 +1369,7 @@
       invalidPhone: "صحیح موبائل نمبر درج کریں، مثلاً 03001234567۔",
       childNameRequired: "بچے کا نام درج کریں۔",
       timeEndAfterStart: "ختم ہونے کا وقت شروع ہونے کے وقت سے بعد میں ہونا چاہیے۔",
-      feeAmountTooLarge: "رقم بہت زیادہ ہے۔ 1,000,000 تک کی رقم درج کریں۔",
+      feeAmountTooLarge: "رقم بہت زیادہ ہے۔ 10,000,000 تک کی رقم درج کریں۔",
       nameRequired: "نام درج کریں۔",
       alreadyExists: "یہ نام پہلے سے موجود ہے۔",
       topicTitleRequired: "موضوع کا عنوان درج کریں۔",
@@ -1373,7 +1453,7 @@
       fpIntro: "اپنا ای میل (ایڈمن) یا فون نمبر (استاد یا والدین) درج کریں۔ اگر آپ کے اکاؤنٹ کے لیے ای میل محفوظ ہے تو اس پر 6 ہندسوں کا کوڈ بھیجا جائے گا۔",
       fpSendCode: "کوڈ بھیجیں",
       fpSending: "بھیجا جا رہا ہے، براہ کرم انتظار کریں۔",
-      fpStep2Hint: "اپنے ای میل سے 6 ہندسوں کا کوڈ درج کریں، پھر نیا پاس ورڈ منتخب کریں۔",
+      fpStep2Hint: "اپنے ای میل سے 6 ہندسوں کا کوڈ درج کریں، پھر نیا پاس ورڈ منتخب کریں۔ کوڈ 15 منٹ میں ختم ہو جائے گا۔",
       fpCode: "6 ہندسوں کا کوڈ",
       fpReset: "پاس ورڈ دوبارہ ترتیب دیں",
       fpResetting: "دوبارہ ترتیب دیا جا رہا ہے، براہ کرم انتظار کریں۔",
@@ -1384,6 +1464,62 @@
       fpBackToLogin: "لاگ ان پر واپس جائیں",
       fpLoginIdRequired: "اپنا ای میل یا فون نمبر درج کریں۔",
       fpPwTooShort: "پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔",
+      fpChangeLoginId: "کوئی اور ای میل یا فون نمبر استعمال کریں",
+      fpResendWait: "کوڈ دوبارہ بھیجیں ({s} سیکنڈ)",
+      fpCodePlaceholder: "••••••",
+      fpLoginNow: "ابھی لاگ ان کریں",
+      loginAsAdmin: "ایڈمن کے طور پر لاگ ان کر رہے ہیں۔ اپنا ای میل استعمال کریں۔",
+      loginAsTeacher: "استاد کے طور پر لاگ ان کر رہے ہیں۔ اپنا فون نمبر استعمال کریں۔",
+      loginAsParent: "والدین کے طور پر لاگ ان کر رہے ہیں۔ اپنا فون نمبر استعمال کریں۔",
+      chooseClass: "کلاس منتخب کریں",
+      classRequired: "براہ کرم کلاس منتخب کریں۔",
+      fpInvalidLoginId: "اپنا ای میل یا فون نمبر چیک کریں۔",
+      pickOneStudentOrNew: "موجودہ طالب علم منتخب کریں یا نیا نام لکھیں، دونوں نہیں۔",
+      pickParentStudent: "پہلے والدین اور طالب علم منتخب کریں۔",
+      tch_pickStudentFirst: "پہلے طالب علم منتخب کریں۔",
+      topicDetailsPh: "استاد کے لیے مختصر تفصیل",
+      admFileTooLarge: "یہ فائل بہت بڑی ہے۔ 1 MB سے چھوٹی فائل منتخب کریں۔",
+      langToggleLabel: "زبان تبدیل کریں",
+      logoutFirstReset: "آپ پہلے سے لاگ ان ہیں۔ پاس ورڈ دوبارہ ترتیب دینے سے پہلے لاگ آؤٹ کریں۔",
+      pageNotFound: "صفحہ نہیں ملا",
+      pageNotFoundSub: "آپ نے جو لنک کھولا وہ موجود نہیں ہے۔",
+      srvPendingApproval: "آپ کی درخواست ایڈمن کی منظوری کی منتظر ہے۔ لاگ ان کرنے سے پہلے منظوری کا انتظار کریں۔",
+      srvRequestRejected: "آپ کی درخواست مسترد کر دی گئی ہے۔ براہ کرم اسکول دفتر سے رابطہ کریں۔",
+      srvAccountInactive: "آپ کا اکاؤنٹ غیر فعال ہے۔ براہ کرم اسکول دفتر سے رابطہ کریں۔",
+      srvLoginRequired: "ای میل یا فون نمبر اور پاس ورڈ ضروری ہیں۔",
+      srvNamePhonePwRequired: "نام، فون اور پاس ورڈ ضروری ہیں۔",
+      srvFieldTooLong: "کوئی فیلڈ بہت لمبی ہے۔",
+      srvPwMin6: "پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔",
+      srvValidEmail: "صحیح ای میل درج کریں۔",
+      srvRoleTeacherParent: "کردار استاد یا والدین ہونا چاہیے۔",
+      srvClassRequired: "استاد کے لیے کلاس ضروری ہے۔",
+      srvChildRequired: "والدین کے لیے بچے کا نام اور کلاس ضروری ہے۔",
+      srvPhoneRegistered: "یہ فون نمبر پہلے سے رجسٹر ہے۔",
+      srvRequestPending: "اس فون نمبر کے لیے درخواست پہلے سے منظوری کی منتظر ہے۔",
+      srvCodeGeneric: "اگر اس ای میل یا فون نمبر کے لیے اکاؤنٹ موجود ہے تو محفوظ کردہ ای میل پر ری سیٹ کوڈ بھیجا گیا ہے۔",
+      srvWaitMinute: "نیا کوڈ مانگنے سے پہلے ایک منٹ انتظار کریں۔",
+      srvNoEmailSaved: "اس اکاؤنٹ کے لیے کوئی ای میل محفوظ نہیں ہے۔ براہ کرم اسکول دفتر (ایڈمن) سے پاس ورڈ دوبارہ ترتیب دینے کو کہیں، یا لاگ ان کے بعد اپنی پروفائل میں ای میل شامل کریں۔",
+      srvCodeSent: "ہم نے آپ کے ای میل پر 6 ہندسوں کا ری سیٹ کوڈ بھیجا ہے۔ یہ 15 منٹ میں ختم ہو جائے گا۔",
+      srvEmailNotSetup: "ای میل بھیجنا ابھی ترتیب نہیں دیا گیا۔ براہ کرم اسکول دفتر (ایڈمن) سے پاس ورڈ دوبارہ ترتیب دینے کو کہیں۔",
+      srvResetFieldsRequired: "ای میل یا فون نمبر، کوڈ اور نیا پاس ورڈ ضروری ہیں۔",
+      srvNewPwMin6: "نیا پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔",
+      srvIncorrectCode: "کوڈ غلط ہے۔",
+      srvCodeExpired: "یہ کوڈ ختم ہو گیا ہے۔ براہ کرم نیا کوڈ مانگیں۔",
+      srvTooManyAttempts: "بہت زیادہ غلط کوششیں ہو گئیں۔ براہ کرم نیا کوڈ مانگیں۔",
+      srvClassNotFound: "کلاس نہیں ملی۔",
+      srvStudentNotFound: "طالب علم نہیں ملا۔",
+      srvTeacherNotFound: "استاد نہیں ملا۔",
+      srvOverpayment: "ادائیگی واجب رقم سے زیادہ ہے۔",
+      srvFeeNotSet: "اس کلاس کے لیے فیس مقرر نہیں ہے۔",
+      srvRequestDecided: "اس درخواست کا فیصلہ پہلے سے ہو چکا ہے۔",
+      srvAdmissionDecided: "اس داخلے کا فیصلہ پہلے سے ہو چکا ہے۔",
+      srvTeacherClassRequired: "استاد اور کلاس ضروری ہیں۔",
+      srvParentStudentRequired: "والدین اور طالب علم ضروری ہیں۔",
+      srvNotAllowedClass: "آپ کو یہ کلاس دیکھنے کی اجازت نہیں ہے۔",
+      srvTeacherParentNotFound: "استاد یا والدین نہیں ملے۔",
+      srvSignupSent: "آپ کی درخواست ایڈمن کی منظوری کی منتظر ہے۔ منظوری کے بعد آپ لاگ ان کر سکیں گے۔",
+      srvClassHasStudents: "اس کلاس کو حذف نہیں کیا جا سکتا کیونکہ اس میں طالب علم ہیں۔",
+      srvAttendanceFuture: "حاضری کی تاریخ مستقبل کی نہیں ہو سکتی۔",
       emailLabel: "ای میل",
       signupEmail: "ای میل (اختیاری، پاس ورڈ دوبارہ ترتیب دینے کے لیے)",
       signupEmailHint: "اگر آپ ای میل شامل کریں تو پاس ورڈ بھولنے پر اس سے دوبارہ ترتیب دے سکیں گے۔",
@@ -1409,6 +1545,9 @@
   };
   var lang = localStorage.getItem(LANG_KEY) || "en";
   var parentChildIdx = 0;
+  /* Forgot-password login id, kept at module scope so a language toggle
+     (which re-renders the view) does not lose step 2 halfway through. */
+  var fpLoginId = "";
   /* t(key, vars) looks up the key in the current language, falling back to
      English. vars replaces {name} style placeholders, so one key can carry
      a dynamic value such as a student count. */
@@ -1420,20 +1559,60 @@
   function applyLang() {
     document.documentElement.lang = lang === "ur" ? "ur" : "en";
     document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+    document.title = t("schoolName") + ", Depalpur Campus";
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       var key = el.getAttribute("data-i18n");
       if (I18N[lang][key]) el.textContent = I18N[lang][key];
     });
     langBtn.textContent = lang === "ur" ? "English / اردو" : "اردو / English";
+    langBtn.setAttribute("aria-label", t("langToggleLabel"));
   }
-  langBtn.addEventListener("click", function () {
+  /* Snapshot the live form fields so a language toggle (which re-renders
+     the view) does not wipe what the user already typed. */
+  function saveFormState() {
+    var state = { fields: [], fpStep2: false };
+    var fp2 = document.getElementById("fpStep2");
+    if (fp2) state.fpStep2 = !fp2.classList.contains("hidden");
+    document.querySelectorAll("#view input, #view select, #view textarea").forEach(function (el) {
+      if (!el.id) return;
+      state.fields.push({ id: el.id, value: el.value, checked: el.checked });
+    });
+    return state;
+  }
+  function restoreFormState(state) {
+    if (!state) return;
+    state.fields.forEach(function (f) {
+      var el = document.getElementById(f.id);
+      if (!el) return;
+      if (el.type === "checkbox" || el.type === "radio") el.checked = f.checked;
+      else el.value = f.value;
+      /* Re-run change handlers (e.g. signup role visibility) for selects. */
+      if (el.tagName === "SELECT") el.dispatchEvent(new Event("change"));
+    });
+    /* Resume the forgot-password second step if that is where the user was. */
+    if (state.fpStep2 && fpLoginId) {
+      var s1 = document.getElementById("fpStep1"), s2 = document.getElementById("fpStep2");
+      if (s1 && s2) { s1.classList.add("hidden"); s2.classList.remove("hidden"); }
+    }
+  }
+  langBtn.addEventListener("click", async function () {
     lang = lang === "en" ? "ur" : "en";
     localStorage.setItem(LANG_KEY, lang);
     applyLang();
-    route();
+    var saved = saveFormState();
+    await route();
+    restoreFormState(saved);
   });
   applyLang();
 
+  /* Accept the phone formats parents actually type: +92 346 7969310,
+     923467969310, 0346-796-9310, 0346 796 9310, all become 03… . */
+  function normalizeLoginId(v) {
+    var s = String(v || "").trim().replace(/[\s\-()]/g, "");
+    if (/^\+?92\d{10}$/.test(s)) s = "0" + s.replace(/^\+?92/, "");
+    return s;
+  }
+  function isPhoneLike(v) { return /^03\d{9}$/.test(normalizeLoginId(v)); }
   /* Small helpers */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function esc(v) {
@@ -1441,8 +1620,9 @@
     return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function todayStr() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    /* School dates are PKT dates, matching the worker. A device clock or
+       timezone must never move "today" to another day. */
+    return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
   }
   function monthStr() { return todayStr().slice(0, 7); }
   function weekdayName(dateStr) {
@@ -1459,17 +1639,72 @@
     "File storage is not configured.": "srvStorageNotConfigured",
     "Not logged in. Please log in first.": "srvNotLoggedIn",
     "Your session ended. Please log in again.": "srvSessionEnded",
-    "Admissions sync is not configured yet.": "srvSyncNotConfigured"
+    "Admissions sync is not configured yet.": "srvSyncNotConfigured",
+    "Your request is waiting for admin approval. Please wait for approval before logging in.": "srvPendingApproval",
+    "Your access request was rejected. Please contact the school office.": "srvRequestRejected",
+    "Your account is inactive. Please contact the school office.": "srvAccountInactive",
+    "Email or phone number and password are required.": "srvLoginRequired",
+    "Name, phone and password are required.": "srvNamePhonePwRequired",
+    "One of the fields is too long.": "srvFieldTooLong",
+    "Password must be at least 6 characters.": "srvPwMin6",
+    "Enter a valid email address.": "srvValidEmail",
+    "Role must be teacher or parent.": "srvRoleTeacherParent",
+    "Class is required for a teacher.": "srvClassRequired",
+    "Child name and child class are required for a parent.": "srvChildRequired",
+    "This phone number is already registered.": "srvPhoneRegistered",
+    "A request for this phone number is already waiting for approval.": "srvRequestPending",
+    "If an account exists for this email or phone number, a reset code was sent to the email saved on the account.": "srvCodeGeneric",
+    "Please wait a minute before requesting a new code.": "srvWaitMinute",
+    "No email is saved for this account. Please ask the school office (admin) to reset your password, or add an email to your profile after logging in.": "srvNoEmailSaved",
+    "We sent a 6-digit reset code to your email. It expires in 15 minutes.": "srvCodeSent",
+    "Email sending is not set up right now. Please ask the school office (admin) to reset your password.": "srvEmailNotSetup",
+    "Email or phone number, code and new password are required.": "srvResetFieldsRequired",
+    "New password must be at least 6 characters.": "srvNewPwMin6",
+    "Incorrect code.": "srvIncorrectCode",
+    "This code has expired. Please request a new one.": "srvCodeExpired",
+    "Too many wrong attempts. Please request a new code.": "srvTooManyAttempts",
+    "Class not found.": "srvClassNotFound",
+    "Student not found.": "srvStudentNotFound",
+    "Teacher not found.": "srvTeacherNotFound",
+    "Payment is more than the amount due.": "srvOverpayment",
+    "Fee not set for this class.": "srvFeeNotSet",
+    "Fee not set for this class": "srvFeeNotSet",
+    "This request is already decided.": "srvRequestDecided",
+    "This admission has already been decided.": "srvAdmissionDecided",
+    "Teacher and class are required.": "srvTeacherClassRequired",
+    "Parent and student are required.": "srvParentStudentRequired",
+    "You are not allowed to see this class.": "srvNotAllowedClass",
+    "Teacher or parent not found.": "srvTeacherParentNotFound",
+    "Your request is waiting for admin approval. You can log in after the admin approves it.": "srvSignupSent",
+    "Attendance date cannot be in the future.": "srvAttendanceFuture"
   };
+  /* Some worker errors carry a dynamic tail (e.g. a count). Match those by prefix. */
+  var SERVER_MESSAGE_PREFIXES = [
+    ["This class cannot be deleted because it has ", "srvClassHasStudents"]
+  ];
   function humanError(msg) {
     var m = String(msg || "");
-    return SERVER_MESSAGES[m] ? t(SERVER_MESSAGES[m]) : m;
+    if (SERVER_MESSAGES[m]) return t(SERVER_MESSAGES[m]);
+    for (var i = 0; i < SERVER_MESSAGE_PREFIXES.length; i++) {
+      if (m.indexOf(SERVER_MESSAGE_PREFIXES[i][0]) === 0) return t(SERVER_MESSAGE_PREFIXES[i][1]);
+    }
+    return m;
   }
   var DAYS_UR = ["پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار"];
   function dayLabel(enDay) {
     var i = DAYS.indexOf(enDay);
     if (i === -1) return enDay;
     return lang === "ur" ? DAYS_UR[i] : enDay;
+  }
+  /* Class names are canonical English DB values; show the Urdu name in
+     Urdu mode while the option value stays English. */
+  var CLASS_UR = { "Playgroup": "پلے گروپ", "Nursery": "نرسری", "Prep": "پریپ", "Class 1": "کلاس 1", "Class 2": "کلاس 2", "Class 3": "کلاس 3", "Class 4": "کلاس 4", "Class 5": "کلاس 5" };
+  function classLabel(name) {
+    if (lang === "ur" && CLASS_UR[name]) return CLASS_UR[name];
+    return name;
+  }
+  function classNameOptions() {
+    return '<option value="">' + esc(t("chooseClass")) + "</option>" + CLASSES.map(function (c) { return '<option value="' + esc(c) + '">' + esc(classLabel(c)) + "</option>"; }).join("");
   }
   function toast(msg) {
     toastEl.textContent = humanError(msg);
@@ -1510,6 +1745,10 @@
      apart from any other failure. */
   function sessionExpiredError() {
     clearSession();
+    /* Clear the view first: an in-flight caller could otherwise render
+       into the old dashboard for a moment before the redirect lands. */
+    var view = document.getElementById("view");
+    if (view) view.innerHTML = "";
     location.hash = "#/login";
     var err = new Error(t("sessionEnded"));
     err.sessionExpired = true;
@@ -1592,10 +1831,10 @@
     downloadBlob(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }), filename);
   }
   function fieldError(container, err) {
-    if (container) container.innerHTML = '<div class="error">' + esc(humanError(err.message || String(err))) + "</div>";
+    if (container) container.innerHTML = '<div class="error" role="alert">' + esc(humanError(err.message || String(err))) + "</div>";
   }
   function fieldSuccess(container, msg) {
-    if (container) container.innerHTML = '<div class="success">' + esc(msg) + "</div>";
+    if (container) container.innerHTML = '<div class="success">' + esc(humanError(msg)) + "</div>";
   }
   function loadingHtml(msg) {
     return '<div class="skeleton" role="status" aria-label="' + esc(msg || t("skeletonLoading")) + '">' +
@@ -1639,7 +1878,7 @@
   function classOptions(selectedId, classes) {
     var opts = '<option value="">' + esc(t("feeSelectClass")) + "</option>";
     (classes || []).forEach(function (c) {
-      opts += '<option value="' + c.id + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + ">" + esc(c.name) + "</option>";
+      opts += '<option value="' + c.id + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + ">" + esc(classLabel(c.name)) + "</option>";
     });
     return opts;
   }
@@ -1647,7 +1886,7 @@
     return DAYS.map(function (d) { return '<option value="' + d + '"' + (d === selected ? " selected" : "") + ">" + esc(dayLabel(d)) + "</option>"; }).join("");
   }
   function statusOptions(selected) {
-    return STATUSES.map(function (s) { return '<option' + (s === selected ? " selected" : "") + ">" + s + "</option>"; }).join("");
+    return STATUSES.map(function (s) { return '<option' + (s === selected ? " selected" : "") + ">" + esc(attLabel(s)) + "</option>"; }).join("");
   }
   function confirmAction(msg) { return window.confirm(msg); }
   /* Stored datetimes are UTC in "YYYY-MM-DD HH:MM:SS" form. Parse such a
@@ -1765,12 +2004,12 @@
     return opts;
   }
   /* Admin delete with a confirm step, then refresh through reloadFn. */
-  async function adminDelete(path, reloadFn) {
+  async function adminDelete(path, reloadFn, msgEl) {
     if (!confirmAction(t("confirmDelete"))) return;
     try { await api(path, { method: "DELETE" }); toast(t("deleted")); if (reloadFn) reloadFn(); }
-    catch (e) { toast(e.message); }
+    catch (e) { if (msgEl) fieldError(msgEl, e); else toast(humanError(e.message)); }
   }
-  function bindAdminDeletes(root, reloadFn) {
+  function bindAdminDeletes(root, reloadFn, msgEl) {
     var map = [
       ["data-del-att", function (id) { return "/api/attendance/" + id; }],
       ["data-del-staff-att", function (id) { return "/api/staff-attendance/" + id; }],
@@ -1779,12 +2018,13 @@
       ["data-del-notice", function (id) { return "/api/notices/" + id; }],
       ["data-del-log", function (id) { return "/api/teaching-logs/" + id; }],
       ["data-del-file", function (id) { return "/api/notes-files/" + id; }],
-      ["data-del-msg", function (id) { return "/api/messages/" + id; }]
+      ["data-del-msg", function (id) { return "/api/messages/" + id; }],
+      ["data-del-ins", function (id) { return "/api/instructions/" + id; }]
     ];
     map.forEach(function (pair) {
       root.querySelectorAll("[" + pair[0] + "]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          adminDelete(pair[1](btn.getAttribute(pair[0])), reloadFn);
+          adminDelete(pair[1](btn.getAttribute(pair[0])), reloadFn, msgEl);
         });
       });
     });
@@ -1840,6 +2080,16 @@
     if (!count) return "";
     return ' <span class="badge" title="' + esc(count) + " " + esc(t("unread")) + '">' + esc(count) + " " + esc(t("unread")) + "</span>";
   }
+  /* Refresh the Messages tab badge after a thread is opened (opening marks
+     its messages as read on the server). */
+  function refreshUnreadBadge(total) {
+    var tab = document.querySelector('.tab[data-tab="messages"]');
+    if (!tab) return;
+    var badge = tab.querySelector(".badge");
+    if (!total) { if (badge) badge.remove(); return; }
+    if (badge) badge.textContent = total;
+    else { var s = document.createElement("span"); s.className = "badge"; s.textContent = total; tab.appendChild(s); }
+  }
 
   /* Router */
   function parseHash() {
@@ -1872,7 +2122,7 @@
     var user = getUser();
     var token = getToken();
     logoutBtn.classList.toggle("hidden", !token);
-    if (headerLoginBtn) headerLoginBtn.classList.toggle("hidden", !!token);
+    if (headerLoginBtn) headerLoginBtn.classList.toggle("hidden", !!token || r.path === "/login");
     hideSetupBanner();
 
     if (!API_CONFIGURED) {
@@ -1894,7 +2144,7 @@
       } catch (e) {
         if (mySeq !== routeSeq) return;
         /* If status cannot be reached, show the public page with the error, not a blank screen. */
-        if (r.path === "/setup") { viewEl.innerHTML = '<div class="card"><h2>' + esc(t("setupTitle")) + '</h2><div class="error">' + esc(e.message) + "</div></div>"; return; }
+        if (r.path === "/setup") { viewEl.innerHTML = '<div class="card"><h2>' + esc(t("setupTitle")) + '</h2><div class="error" role="alert">' + esc(humanError(e.message)) + "</div></div>"; return; }
       }
     }
 
@@ -1912,7 +2162,7 @@
            error, is shown as an error card with a retry button instead of
            silently leaving a skeleton or the previous view. */
         if (e && e.sessionExpired) return;
-        viewEl.innerHTML = '<div class="card"><h2>' + esc(t("sessionCheckTitle")) + '</h2><div class="error">' + esc(e.message || t("sessionCheckError")) + '</div><p><button class="btn" id="sessionRetryBtn">' + esc(t("retry")) + "</button></p></div>";
+        viewEl.innerHTML = '<div class="card"><h2>' + esc(t("sessionCheckTitle")) + '</h2><div class="error" role="alert">' + esc(humanError(e.message || t("sessionCheckError"))) + '</div><p><button class="btn" id="sessionRetryBtn">' + esc(t("retry")) + "</button></p></div>";
         var retryBtn = $("#sessionRetryBtn");
         if (retryBtn) retryBtn.addEventListener("click", function () { route(); });
         return;
@@ -1921,6 +2171,7 @@
 
     /* Signed in users never see a blank public page: send them to their dashboard. */
     if (user && token && (r.path === "/signup" || r.path === "/login" || r.path === "/forgot-password" || r.path === "/")) {
+      if (r.path === "/forgot-password") toast(t("logoutFirstReset"));
       go(user.role === "admin" ? "#/admin" : user.role === "teacher" ? "#/teacher" : "#/parent");
       return;
     }
@@ -1949,7 +2200,16 @@
       return;
     }
     if (r.path === "/") return renderLanding();
-    return renderLogin();
+    if (r.path === "/login") return renderLogin(r.query.role);
+    return renderNotFound();
+  }
+
+  /* Unknown link: say so and point home, instead of silently showing login. */
+  function renderNotFound() {
+    viewEl.innerHTML =
+      '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("pageNotFound")) + '</h2></div>' +
+      '<p>' + esc(t("pageNotFoundSub")) + '</p>' +
+      '<p><a class="btn btn-gold" href="#/">' + esc(t("auth_backHome")) + '</a> <a class="btn btn-outline" href="#/login">' + esc(t("login")) + '</a></p></div>';
   }
 
   /* Delegated clicks, so they work after every re-render: sticky chips scroll
@@ -2060,23 +2320,31 @@
     return '<div id="loginMsg"></div>' +
       '<form id="loginForm">' +
       '<label for="loginPhone">' + esc(t("loginId")) + '</label>' +
-      '<input id="loginPhone" type="text" required autocomplete="username" placeholder="' + esc(t("loginId")) + '">' +
+      '<input id="loginPhone" type="text" required autocomplete="username" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="' + esc(t("loginId")) + '">' +
       '<label for="loginPassword">' + esc(t("password")) + '</label>' +
-      '<div class="field-row"><input id="loginPassword" type="password" required autocomplete="current-password" minlength="6">' +
+      '<div class="field-row"><input id="loginPassword" type="password" required autocomplete="current-password" enterkeyhint="go">' +
       '<button type="button" class="btn btn-outline" id="loginPwToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn btn-gold" type="submit" id="loginBtn">' + esc(t("login")) + '</button></p>' +
       '</form>' +
       '<p><a href="#/forgot-password">' + esc(t("fpTitle")) + '</a></p>';
   }
   function bindLoginForm() {
+    var form = $("#loginForm");
+    if (!form) return;
     togglePassword($("#loginPwToggle"), $("#loginPassword"));
-    $("#loginForm").addEventListener("submit", async function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
       var msg = $("#loginMsg");
       var btn = $("#loginBtn");
-      var loginId = $("#loginPhone").value.trim();
-      if (loginId.indexOf("@") === -1 && !/^03\d{2}[- ]?\d{7}$/.test(loginId)) { fieldError(msg, new Error(t("invalidPhone"))); return; }
-      btn.disabled = true; btn.textContent = t("loginLoggingIn");
+      if (btn.disabled) return;
+      var rawId = $("#loginPhone").value.trim();
+      var loginId = rawId.indexOf("@") === -1 ? normalizeLoginId(rawId) : rawId;
+      if (loginId.indexOf("@") === -1 && !isPhoneLike(loginId)) {
+        /* A typo'd email (letters or a dot, no @) is an email mistake, not a phone one. */
+        fieldError(msg, new Error(/[A-Za-z.]/.test(rawId) ? t("invalidEmail") : t("invalidPhone")));
+        return;
+      }
+      btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = t("loginLoggingIn");
       try {
         var data = await api("/api/login", { method: "POST", body: { login: loginId, password: $("#loginPassword").value } });
         setSession(data.token, data.user);
@@ -2085,7 +2353,7 @@
       } catch (err) {
         fieldError(msg, err);
       } finally {
-        btn.disabled = false; btn.textContent = t("login");
+        btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = t("login");
       }
     });
   }
@@ -2102,28 +2370,59 @@
       '<p>' + esc(t("fpIntro")) + '</p>' +
       '<div id="fpMsg"></div>' +
       '<div id="fpStep1">' +
-      '<form id="fpForm1"><label for="fpLoginId">' + esc(t("loginId")) + '</label><input id="fpLoginId" type="text" required autocomplete="username" placeholder="' + esc(t("loginId")) + '">' +
+      '<form id="fpForm1"><label for="fpLoginId">' + esc(t("loginId")) + '</label><input id="fpLoginId" type="text" required autocomplete="username" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="' + esc(t("loginId")) + '">' +
       '<p><button class="btn btn-gold" type="submit" id="fpSendBtn">' + esc(t("fpSendCode")) + '</button></p></form></div>' +
       '<div id="fpStep2" class="hidden">' +
       '<p class="hint">' + esc(t("fpStep2Hint")) + '</p>' +
-      '<form id="fpForm2"><label for="fpCode">' + esc(t("fpCode")) + '</label><input id="fpCode" type="text" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" placeholder="123456">' +
-      '<label for="fpNew">' + esc(t("changePwNew")) + '</label><input id="fpNew" type="password" required minlength="6" autocomplete="new-password">' +
-      '<label for="fpConfirm">' + esc(t("changePwConfirm")) + '</label><input id="fpConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+      '<form id="fpForm2"><label for="fpCode">' + esc(t("fpCode")) + '</label><input id="fpCode" type="text" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" placeholder="' + esc(t("fpCodePlaceholder")) + '">' +
+      '<label for="fpNew">' + esc(t("changePwNew")) + '</label><div class="field-row"><input id="fpNew" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline" id="fpNewToggle">' + esc(t("show")) + '</button></div>' +
+      '<label for="fpConfirm">' + esc(t("changePwConfirm")) + '</label><div class="field-row"><input id="fpConfirm" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline" id="fpConfirmToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn btn-gold" type="submit" id="fpResetBtn">' + esc(t("fpReset")) + '</button></p></form>' +
-      '<p><button type="button" class="btn btn-outline btn-small" id="fpResendBtn">' + esc(t("fpResend")) + '</button></p></div>' +
+      '<p><button type="button" class="btn btn-outline btn-small" id="fpResendBtn">' + esc(t("fpResend")) + '</button> <button type="button" class="btn btn-outline btn-small" id="fpChangeIdBtn">' + esc(t("fpChangeLoginId")) + '</button></p></div>' +
       '<p><a href="#/login">' + esc(t("fpBackToLogin")) + '</a></p></div>';
-    var loginId = "";
+    togglePassword($("#fpNewToggle"), $("#fpNew"));
+    togglePassword($("#fpConfirmToggle"), $("#fpConfirm"));
+    var resendTimer = null;
+    /* 60-second resend cooldown with a countdown label. */
+    function startResendCooldown() {
+      var btn = $("#fpResendBtn");
+      if (!btn) return;
+      var left = 60;
+      btn.disabled = true;
+      btn.textContent = t("fpResendWait", { s: left });
+      if (resendTimer) clearInterval(resendTimer);
+      resendTimer = setInterval(function () {
+        left -= 1;
+        if (left <= 0) { clearInterval(resendTimer); resendTimer = null; btn.disabled = false; btn.textContent = t("fpResend"); return; }
+        btn.textContent = t("fpResendWait", { s: left });
+      }, 1000);
+    }
     async function requestCode(btn, idleLabel) {
       var msg = $("#fpMsg");
+      if (btn.disabled) return "error";
       btn.disabled = true; btn.textContent = t("fpSending");
       try {
-        var data = await api("/api/forgot-password", { method: "POST", body: { loginId: loginId } });
+        var data = await api("/api/forgot-password", { method: "POST", body: { loginId: fpLoginId } });
         if (data && data.channel === "none") {
           var note = (data.message ? humanError(data.message) + " " : "") + t("fpNoEmail");
           msg.innerHTML = '<div class="info">' + esc(note) + "</div>";
           return "none";
         }
-        if (data && data.message) fieldSuccess(msg, humanError(data.message));
+        /* Only advance when a code was actually sent. A failed send
+           (email not configured) or a rate limit is an error, never a
+           green success. An unknown login id answers with the generic
+           message and no sent flag: show it neutrally and still advance,
+           so nobody can probe which accounts exist. */
+        if (data && data.sent === true) {
+          fieldSuccess(msg, humanError(data.message));
+          startResendCooldown();
+          return "email";
+        }
+        if (data && data.sent === false) {
+          fieldError(msg, new Error(data.message || t("fpLoginIdRequired")));
+          return "error";
+        }
+        if (data && data.message) msg.innerHTML = '<div class="info">' + esc(humanError(data.message)) + "</div>";
         else msg.innerHTML = "";
         return "email";
       } catch (err) {
@@ -2135,8 +2434,15 @@
     }
     $("#fpForm1").addEventListener("submit", async function (e) {
       e.preventDefault();
-      loginId = $("#fpLoginId").value.trim();
-      if (!loginId) { fieldError($("#fpMsg"), new Error(t("fpLoginIdRequired"))); return; }
+      if ($("#fpSendBtn").disabled) return;
+      fpLoginId = $("#fpLoginId").value.trim();
+      if (!fpLoginId) { fieldError($("#fpMsg"), new Error(t("fpLoginIdRequired"))); return; }
+      if (fpLoginId.indexOf("@") === -1) {
+        if (!isPhoneLike(fpLoginId)) { fieldError($("#fpMsg"), new Error(/[A-Za-z.]/.test(fpLoginId) ? t("invalidEmail") : t("invalidPhone"))); return; }
+        fpLoginId = normalizeLoginId(fpLoginId);
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fpLoginId)) {
+        fieldError($("#fpMsg"), new Error(t("invalidEmail"))); return;
+      }
       var channel = await requestCode($("#fpSendBtn"), t("fpSendCode"));
       if (channel === "email") {
         $("#fpStep1").classList.add("hidden");
@@ -2146,20 +2452,30 @@
     $("#fpResendBtn").addEventListener("click", async function () {
       await requestCode($("#fpResendBtn"), t("fpResend"));
     });
+    $("#fpChangeIdBtn").addEventListener("click", function () {
+      fpLoginId = "";
+      $("#fpStep2").classList.add("hidden");
+      $("#fpStep1").classList.remove("hidden");
+      $("#fpMsg").innerHTML = "";
+      var input = $("#fpLoginId");
+      if (input) { input.value = ""; input.focus(); }
+    });
     $("#fpForm2").addEventListener("submit", async function (e) {
       e.preventDefault();
       var msg = $("#fpMsg");
+      var btn = $("#fpResetBtn");
+      if (btn.disabled) return;
       var code = $("#fpCode").value.trim();
       if (!/^\d{6}$/.test(code)) { fieldError(msg, new Error(t("fpCodeInvalid"))); return; }
       var npw = $("#fpNew").value;
       if (npw.length < 6) { fieldError(msg, new Error(t("fpPwTooShort"))); return; }
       if (npw !== $("#fpConfirm").value) { fieldError(msg, new Error(t("pwMismatch"))); return; }
-      var btn = $("#fpResetBtn");
       btn.disabled = true; btn.textContent = t("fpResetting");
       try {
-        await api("/api/reset-password", { method: "POST", body: { loginId: loginId, code: code, newPassword: npw } });
+        await api("/api/reset-password", { method: "POST", body: { loginId: fpLoginId, code: code, newPassword: npw } });
         $("#fpStep2").classList.add("hidden");
         fieldSuccess(msg, t("fpResetDone"));
+        msg.innerHTML += '<p><a class="btn btn-gold" href="#/login">' + esc(t("fpLoginNow")) + "</a></p>";
       } catch (err) { fieldError(msg, err); }
       finally { btn.disabled = false; btn.textContent = t("fpReset"); }
     });
@@ -2169,7 +2485,7 @@
      the same login form as the login page. */
   function renderLanding() {
     viewEl.innerHTML =
-      '<section class="landing-hero"><div class="hero-motif" aria-hidden="true">DI</div><div class="landing-hero-inner">' +
+      '<section class="landing-hero"><div class="landing-hero-inner">' +
       '<div class="hero-mark" aria-hidden="true">DI</div>' +
       '<p class="hero-eyebrow">' + esc(t("land_heroEyebrow")) + '</p>' +
       '<h2 class="hero-title">' + esc(t("schoolName")) + '</h2>' +
@@ -2189,9 +2505,9 @@
       '</div></div></section>' +
       '<section class="landing-section"><h2 class="landing-section-title">' + esc(t("land_entryTitle")) + '</h2>' +
       '<div class="entry-grid">' +
-      '<a class="entry-card" href="#/login"><span class="entry-icon" aria-hidden="true">A</span><span class="entry-title">' + esc(t("land_adminLogin")) + '</span><span class="entry-sub">' + esc(t("land_adminSub")) + '</span></a>' +
-      '<a class="entry-card" href="#/login"><span class="entry-icon" aria-hidden="true">T</span><span class="entry-title">' + esc(t("land_teacherLogin")) + '</span><span class="entry-sub">' + esc(t("land_teacherSub")) + '</span></a>' +
-      '<a class="entry-card" href="#/login"><span class="entry-icon" aria-hidden="true">P</span><span class="entry-title">' + esc(t("land_parentLogin")) + '</span><span class="entry-sub">' + esc(t("land_parentSub")) + '</span></a>' +
+      '<a class="entry-card" href="#/login?role=admin"><span class="entry-icon" aria-hidden="true">&#9733;</span><span class="entry-title">' + esc(t("land_adminLogin")) + '</span><span class="entry-sub">' + esc(t("land_adminSub")) + '</span></a>' +
+      '<a class="entry-card" href="#/login?role=teacher"><span class="entry-icon" aria-hidden="true">&#9998;</span><span class="entry-title">' + esc(t("land_teacherLogin")) + '</span><span class="entry-sub">' + esc(t("land_teacherSub")) + '</span></a>' +
+      '<a class="entry-card" href="#/login?role=parent"><span class="entry-icon" aria-hidden="true">&#10084;</span><span class="entry-title">' + esc(t("land_parentLogin")) + '</span><span class="entry-sub">' + esc(t("land_parentSub")) + '</span></a>' +
       '<a class="entry-card" href="#/signup"><span class="entry-icon" aria-hidden="true">+</span><span class="entry-title">' + esc(t("land_requestTitle")) + '</span><span class="entry-sub">' + esc(t("land_requestSub")) + '</span></a>' +
       '</div></section>' +
       '<section class="landing-section"><h2 class="landing-section-title">' + esc(t("land_featuresTitle")) + '</h2>' +
@@ -2214,19 +2530,22 @@
       '<div class="landing-foot">' +
       '<p>' + esc(t("aboutAddress")) + '</p>' +
       '<p>' + esc(t("land_contactTimings")) + '</p>' +
-      '<p>' + esc(t("land_contactPrincipal")) + ' ' + esc(t("land_contactAdmin")) + '</p>' +
-      '<p>' + esc(t("aboutEmail")) + '</p>' +
+      '<p>' + esc(t("land_contactPrincipal")) + '</p>' +
+      '<p>' + esc(t("land_contactAdmin")) + '</p>' +
+      '<p>' + esc(t("footEmail")) + ': <span dir="ltr"><a href="mailto:dareilmcrediteducationsystem@gmail.com" class="nowrap">dareilmcrediteducationsystem@gmail.com</a></span></p>' +
       '<p>' + esc(t("land_contactPhone")) + ': <a href="tel:03467969310"><span class="nowrap">0346-7969310</span></a></p>' +
       '</div></section>';
     bindLoginForm();
   }
 
   /* Public login page. Login errors are shown word for word from the API. */
-  function renderLogin() {
+  function renderLogin(role) {
+    var roleHint = role === "admin" ? t("loginAsAdmin") : role === "teacher" ? t("loginAsTeacher") : role === "parent" ? t("loginAsParent") : "";
     viewEl.innerHTML =
       '<div class="grid grid-2">' +
       '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("loginTitle")) + '</h2></div>' +
       '<p>' + esc(t("loginSub")) + '</p>' +
+      (roleHint ? '<p class="hint">' + esc(roleHint) + '</p>' : '') +
       '<p class="muted">' + esc(t("loginTimings")) + ' <span class="nowrap">0346-7969310</span>.</p>' +
       loginFormHtml() +
       '<p><a href="#/signup">' + esc(t("requestAccess")) + '</a></p>' +
@@ -2238,7 +2557,7 @@
       '<p>' + esc(t("aboutProject")) + '</p>' +
       '<p>' + esc(t("aboutClasses")) + '</p>' +
       '<p>' + esc(t("aboutStaff")) + '</p>' +
-      '<p>' + esc(t("aboutEmail")) + '</p>' +
+      '<p>' + esc(t("footEmail")) + ': <span dir="ltr"><a href="mailto:dareilmcrediteducationsystem@gmail.com" class="nowrap">dareilmcrediteducationsystem@gmail.com</a></span></p>' +
       '<p>' + esc(t("aboutParents")) + '</p>' +
       '</div></div>';
     bindLoginForm();
@@ -2251,55 +2570,69 @@
       '<p>' + esc(t("signupIntro")) + '</p>' +
       '<div id="signupMsg"></div>' +
       '<form id="signupForm">' +
-      '<label for="suName">' + esc(t("signupFullName")) + '</label><input id="suName" required>' +
-      '<label for="suPhone">' + esc(t("phone")) + '</label><input id="suPhone" type="tel" required placeholder="03xx-xxxxxxx">' +
+      '<label for="suName">' + esc(t("signupFullName")) + '</label><input id="suName" required maxlength="100" autocomplete="name">' +
+      '<label for="suPhone">' + esc(t("phone")) + '</label><input id="suPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="03xx-xxxxxxx">' +
       '<label for="suEmail">' + esc(t("signupEmail")) + '</label><input id="suEmail" type="email" autocomplete="email">' +
       '<p class="hint">' + esc(t("signupEmailHint")) + '</p>' +
       '<label for="suRole">' + esc(t("signupRole")) + '</label><select id="suRole"><option value="teacher">' + esc(t("signupTeacher")) + '</option><option value="parent">' + esc(t("signupParent")) + '</option></select>' +
       '<div id="teacherFields">' +
-      '<label for="suClass">' + esc(t("classLabel")) + '</label><select id="suClass">' + CLASSES.map(function (c) { return "<option>" + c + "</option>"; }).join("") + "</select>" +
-      '<label for="suSubject">' + esc(t("subjectLabel")) + '</label><input id="suSubject" placeholder="' + esc(t("signupSubjectExample")) + '">' +
+      '<label for="suClass">' + esc(t("classLabel")) + '</label><select id="suClass">' + classNameOptions() + "</select>" +
+      '<label for="suSubject">' + esc(t("subjectLabel")) + '</label><input id="suSubject" maxlength="100" placeholder="' + esc(t("signupSubjectExample")) + '">' +
       '</div>' +
       '<div id="parentFields" class="hidden">' +
-      '<label for="suChild">' + esc(t("signupChildName")) + '</label><input id="suChild">' +
-      '<label for="suChildClass">' + esc(t("signupChildClass")) + '</label><select id="suChildClass">' + CLASSES.map(function (c) { return "<option>" + c + "</option>"; }).join("") + "</select>" +
+      '<label for="suChild">' + esc(t("signupChildName")) + '</label><input id="suChild" maxlength="100">' +
+      '<label for="suChildClass">' + esc(t("signupChildClass")) + '</label><select id="suChildClass">' + classNameOptions() + "</select>" +
       '</div>' +
       '<label for="suPassword">' + esc(t("signupChoosePassword")) + '</label>' +
       '<div class="field-row"><input id="suPassword" type="password" required minlength="6" autocomplete="new-password">' +
       '<button type="button" class="btn btn-outline" id="suPwToggle">' + esc(t("show")) + '</button></div>' +
-      '<label for="suConfirm">' + esc(t("signupConfirmPassword")) + '</label><input id="suConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+      '<label for="suConfirm">' + esc(t("signupConfirmPassword")) + '</label><div class="field-row"><input id="suConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+      '<button type="button" class="btn btn-outline" id="suConfirmToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn btn-gold" type="submit" id="suBtn">' + esc(t("signupSendRequest")) + '</button></p>' +
       '</form>' +
       '<p>' + esc(t("signupAlreadyApproved")) + ' <a href="#/login">' + esc(t("login")) + '</a></p>' +
       '<p><a href="#/">' + esc(t("auth_backHome")) + '</a></p></div>';
     togglePassword($("#suPwToggle"), $("#suPassword"));
+    togglePassword($("#suConfirmToggle"), $("#suConfirm"));
     $("#suRole").addEventListener("change", function () {
       var isTeacher = $("#suRole").value === "teacher";
       $("#teacherFields").classList.toggle("hidden", !isTeacher);
       $("#parentFields").classList.toggle("hidden", isTeacher);
     });
+    var suBtn = $("#suBtn");
+    /* After a successful request the form is locked until the user edits
+       something, so a duplicate submit cannot fail with a raw 409. */
+    $("#signupForm").addEventListener("input", function () { suBtn.disabled = false; });
     $("#signupForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var msg = $("#signupMsg");
+      var btn = suBtn;
+      if (btn.disabled) return;
       if ($("#suPassword").value !== $("#suConfirm").value) { fieldError(msg, new Error(t("signupPasswordsMismatch"))); return; }
-      var suPhone = $("#suPhone").value.trim();
-      if (!/^03\d{2}[- ]?\d{7}$/.test(suPhone)) { fieldError(msg, new Error(t("invalidPhone"))); return; }
+      var suPhoneRaw = $("#suPhone").value.trim();
+      if (!isPhoneLike(suPhoneRaw)) { fieldError(msg, new Error(t("invalidPhone"))); return; }
+      var suPhone = normalizeLoginId(suPhoneRaw);
       var suEmail = $("#suEmail").value.trim();
       if (suEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)) { fieldError(msg, new Error(t("invalidEmail"))); return; }
       var role = $("#suRole").value;
+      if (role === "teacher" && !$("#suClass").value) { fieldError(msg, new Error(t("classRequired"))); return; }
       if (role === "parent" && !$("#suChild").value.trim()) { fieldError(msg, new Error(t("childNameRequired"))); return; }
+      if (role === "parent" && !$("#suChildClass").value) { fieldError(msg, new Error(t("classRequired"))); return; }
       var body = { name: $("#suName").value.trim(), phone: suPhone, password: $("#suPassword").value, role: role };
       if (suEmail) body.email = suEmail;
       if (role === "teacher") { body.className = $("#suClass").value; body.subject = $("#suSubject").value.trim(); }
       else { body.childName = $("#suChild").value.trim(); body.childClass = $("#suChildClass").value; }
-      var btn = $("#suBtn");
       btn.disabled = true; btn.textContent = t("signupSending");
       try {
-        var data = await api("/api/request-access", { method: "POST", body: body });
-        fieldSuccess(msg, (data && data.message) || t("signupSent"));
+        await api("/api/request-access", { method: "POST", body: body });
+        fieldSuccess(msg, t("signupSent"));
         e.target.reset();
-      } catch (err) { fieldError(msg, err); }
-      finally { btn.disabled = false; btn.textContent = t("signupSendRequest"); }
+        /* reset() restores the role select to Teacher without firing
+           change, so re-sync the teacher/parent field visibility. */
+        $("#suRole").dispatchEvent(new Event("change"));
+        btn.disabled = true;
+      } catch (err) { fieldError(msg, err); btn.disabled = false; }
+      finally { btn.textContent = t("signupSendRequest"); }
     });
   }
 
@@ -2368,10 +2701,14 @@
       bindTabs("/admin");
     }
     /* The tab bar renders at once and stays visible; only the tab body shows
-       loading while its data loads. The change password card is only on Overview. */
-    viewEl.innerHTML = dashHead(t("adm_dashTitle"), t("adm_overviewSub")) +
-      '<div id="adminTabs" class="tabbar"></div><div id="adminBody">' + loadingHtml() + "</div>" + (tab === "overview" ? changePasswordCard() : "");
-    if (tab === "overview") bindChangePassword();
+       loading while its data loads. The change password card sits under
+       every tab, so the header button always has somewhere to go. */
+    var adminTabSubs = { overview: "adm_overviewSub", requests: "adm_requestsSub", users: "adm_usersSub", classes: "adm_classesSub", students: "adm_studentsSub", fees: "adm_feesSub", admissions: "adm_admissionsSub", courses: "adm_coursesSub", preview: "adm_previewSub", staff: "adm_staffSub", instructions: "adm_insSub", timetable: "adm_ttSub", notices: "adm_noticesSub", messages: "adm_msgsSub", backup: "adm_backupSub" };
+    viewEl.innerHTML = dashHead(t("adm_dashTitle"), t(adminTabSubs[tab] || "adm_overviewSub")) +
+      '<div id="adminTabs" class="tabbar"></div><div id="adminBody">' + loadingHtml() + "</div>" + changePasswordCard();
+    bindChangePassword();
+    /* A decision banner belongs to the requests tab only; leaving it clears it. */
+    if (tab !== "requests") lastRequestDecision = "";
     renderAdminTabs(null, null);
     var body = $("#adminBody");
     /* Badge counts load in the background and only refresh the tab bar. */
@@ -2481,32 +2818,39 @@
       }).join("") + "</div></div>";
     body.querySelectorAll("[data-reject]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
+        if (btn.disabled) return;
         if (!confirmAction(t("confirmRejectRequest"))) return;
+        btn.disabled = true;
         try { await api("/api/admin/requests/" + btn.getAttribute("data-reject") + "/reject", { method: "POST" }); lastRequestDecision = t("requestDecisionRejected"); toast(t("requestRejected")); renderAdmin("requests"); }
-        catch (e) { fieldError($("#reqMsg"), e); }
+        catch (e) { fieldError($("#reqMsg"), e); btn.disabled = false; }
       });
     });
     body.querySelectorAll("[data-approve-teacher]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
+        if (btn.disabled) return;
         var id = btn.getAttribute("data-approve-teacher");
         var classId = $("#approveClass-" + id).value;
         if (!classId) { fieldError($("#reqMsg"), new Error(t("tch_pickClassFirst"))); return; }
+        btn.disabled = true;
         try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: { classId: Number(classId) } }); lastRequestDecision = t("requestDecisionApprovedTeacher"); toast(t("requestDecisionApprovedTeacher")); renderAdmin("requests"); }
-        catch (e) { fieldError($("#reqMsg"), e); }
+        catch (e) { fieldError($("#reqMsg"), e); btn.disabled = false; }
       });
     });
     body.querySelectorAll("[data-approve-parent]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
+        if (btn.disabled) return;
         var id = btn.getAttribute("data-approve-parent");
         var studentId = $("#approveStudent-" + id).value;
         var newName = $("#approveNewName-" + id).value.trim();
         var newClassId = $("#approveNewClass-" + id).value;
+        if (studentId && newName) { fieldError($("#reqMsg"), new Error(t("pickOneStudentOrNew"))); return; }
         var payload = {};
         if (studentId) payload.studentId = Number(studentId);
         else if (newName && newClassId) { payload.newStudentName = newName; payload.newStudentClassId = Number(newClassId); }
         else { fieldError($("#reqMsg"), new Error(t("pickStudentOrNew"))); return; }
+        btn.disabled = true;
         try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: payload }); lastRequestDecision = t("requestDecisionApprovedParent"); toast(t("parentApproved")); renderAdmin("requests"); }
-        catch (e) { fieldError($("#reqMsg"), e); }
+        catch (e) { fieldError($("#reqMsg"), e); btn.disabled = false; }
       });
     });
   }
@@ -2527,12 +2871,18 @@
       '<div id="userList">' + userRows(list, me) + "</div></div></div>";
     $("#assignForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: Number($("#assignTeacher").value), classId: Number($("#assignClass").value) } }); toast(t("teacherAssigned")); renderAdmin("users"); }
+      var teacherId = Number($("#assignTeacher").value);
+      var classId = Number($("#assignClass").value);
+      if (!teacherId || !classId) { fieldError($("#userMsg"), new Error(t("pickTeacherClass"))); return; }
+      try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: teacherId, classId: classId } }); toast(t("teacherAssigned")); renderAdmin("users"); }
       catch (err) { fieldError($("#userMsg"), err); }
     });
     $("#linkForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/admin/link-parent", { method: "POST", body: { parentId: Number($("#linkParent").value), studentId: Number($("#linkStudent").value) } }); toast(t("parentLinked")); renderAdmin("users"); }
+      var parentId = Number($("#linkParent").value);
+      var studentId = Number($("#linkStudent").value);
+      if (!parentId || !studentId) { fieldError($("#userMsg"), new Error(t("pickParentStudent"))); return; }
+      try { await api("/api/admin/link-parent", { method: "POST", body: { parentId: parentId, studentId: studentId } }); toast(t("parentLinked")); renderAdmin("users"); }
       catch (err) { fieldError($("#userMsg"), err); }
     });
     $("#userRoleFilter").addEventListener("change", async function (e) {
@@ -2763,8 +3113,11 @@
       '<div id="dayResult"></div></div></div>';
     $("#staffForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var staffBtn = e.target.querySelector('[type="submit"]');
+      if (staffBtn.disabled) return;
+      staffBtn.disabled = true;
       try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: Number($("#staffTeacher").value), date: $("#staffDate").value, status: $("#staffStatus").value } }); toast(t("staffAttendanceMarked")); renderAdmin("staff"); }
-      catch (err) { fieldError($("#staffMsg"), err); }
+      catch (err) { fieldError($("#staffMsg"), err); staffBtn.disabled = false; }
     });
     bindAdminDeletes(body, function () { renderAdmin("staff"); });
     $("#staffCsvBtn").addEventListener("click", function () {
@@ -2777,7 +3130,7 @@
         var d = await api("/api/staff-attendance?month=" + m);
         $("#staffRowsBox").innerHTML = staffRows(d.staffAttendance || [], true);
         bindAdminDeletes($("#staffRowsBox"), function () { renderAdmin("staff"); });
-      } catch (e) { $("#staffRowsBox").innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
+      } catch (e) { $("#staffRowsBox").innerHTML = '<div class="error" role="alert">' + esc(humanError(e.message)) + "</div>"; }
       try {
         currentReport = await api("/api/admin/staff-report?month=" + m);
         $("#staffReport").innerHTML = staffReportHtml(currentReport);
@@ -2794,9 +3147,9 @@
       try {
         var d = await api("/api/staff-attendance/teacher/" + tid + "/day/" + date);
         $("#dayResult").innerHTML = d.record
-          ? '<p><strong>' + esc(d.record.teacher_name || "") + '</strong> on ' + esc(date) + ': <span class="status-' + esc(d.record.status) + '">' + esc(d.record.status) + "</span></p>"
+          ? '<p><strong>' + esc(d.record.teacher_name || "") + '</strong> ' + esc(fmtDate(date)) + ': <span class="status-' + esc(d.record.status) + '">' + esc(attLabel(d.record.status)) + "</span></p>"
           : '<div class="empty-state"><strong>' + esc(t("adm_noDayRecord")) + "</strong></div>";
-      } catch (e) { $("#dayResult").innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
+      } catch (e) { $("#dayResult").innerHTML = '<div class="error" role="alert">' + esc(humanError(e.message)) + "</div>"; }
     });
   }
   function staffRows(rows, canDelete) {
@@ -2847,11 +3200,15 @@
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_sentTitle")) + '</h3></div><div class="card-body">' + instructionRows(data.instructions || [], teachers.users || [], true) + "</div></div>";
     $("#insForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var insBtn = e.target.querySelector('[type="submit"]');
+      if (insBtn.disabled) return;
       var tid = $("#insTeacher").value;
       var payload = { title: $("#insTitle").value.trim(), body: $("#insBody").value.trim(), dueDate: $("#insDue").value || undefined, targetTeacherId: tid ? Number(tid) : null };
+      insBtn.disabled = true;
       try { await api("/api/instructions", { method: "POST", body: payload }); toast(t("instructionSent")); renderAdmin("instructions"); }
-      catch (err) { fieldError($("#insMsg"), err); }
+      catch (err) { fieldError($("#insMsg"), err); insBtn.disabled = false; }
     });
+    bindAdminDeletes(body, function () { renderAdmin("instructions"); });
   }
   function instructionRows(list, teachers, isAdmin) {
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_insEmpty")) + '</strong><p>' + esc(t("adm_insEmptySub")) + "</p></div>";
@@ -2863,7 +3220,8 @@
     return list.map(function (x) {
       return '<div class="list-row"><div><strong>' + esc(x.title) + '</strong><br>' + esc(x.body) + '<br><span class="muted">' + esc(t("instTo")) + " " + esc(teacherName(x.target_teacher_id)) + " | " + esc(t("tch_due")) + " " + (x.due_date ? fmtDate(x.due_date) : esc(t("tch_noDueDate"))) + " | " + fmtDateTime(x.created_at) + "</span>" +
         (isAdmin ? "" : '<br><span class="muted">' + esc(t("acknowledged")) + ": " + (x.acknowledged ? esc(t("yesWord")) : esc(t("noWord"))) + "</span>") + "</div>" +
-        (!isAdmin && !x.acknowledged ? '<div class="actions"><button class="btn btn-small" data-ack="' + x.id + '">' + esc(t("acknowledgeBtn")) + '</button></div>' : "") + "</div>";
+        (!isAdmin && !x.acknowledged ? '<div class="actions"><button class="btn btn-small" data-ack="' + x.id + '">' + esc(t("acknowledgeBtn")) + '</button></div>' : "") +
+        (isAdmin ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-ins="' + x.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
     }).join("");
   }
 
@@ -2910,8 +3268,8 @@
     }).join("");
   }
   function byDayHtml(byDay, flat) {
-    var days = Object.keys(byDay);
-    if (!days.length) days = DAYS;
+    /* Always show the whole week, not only days that have lectures. */
+    var days = DAYS;
     return '<div class="grid grid-2">' + days.map(function (day) {
       var rows = byDay[day] || flat.filter(function (x) { return x.day === day; });
       return '<div class="day-col"><h3>' + esc(dayLabel(day)) + "</h3>" + (rows.length ? rows.map(function (x) { return "<p><strong>" + esc(x.subject) + "</strong> " + esc(x.class_name || "") + "<br><span class='muted'>" + esc(x.start_time) + " " + esc(t("timeTo")) + " " + esc(x.end_time) + "</span></p>"; }).join("") : '<p class="muted">' + esc(t("adm_noLectures")) + "</p>") + "</div>";
@@ -2942,11 +3300,12 @@
     });
     bindAdminDeletes(body, function () { renderAdmin("notices"); });
   }
-  function noticeRows(list, canDelete) {
+  function noticeRows(list, canDelete, myId) {
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_noticesEmpty")) + '</strong><p>' + esc(t("adm_noticesEmptySub")) + "</p></div>";
     return list.map(function (n) {
+      var showDel = canDelete || (myId !== undefined && myId !== null && String(n.author_id) === String(myId));
       return '<div class="list-row"><div><strong>' + esc(n.title) + '</strong> <span class="pill">' + esc(n.scope === "teachers" ? t("noticeTeachers") : n.scope === "parents" ? t("noticeParents") : t("noticeAll")) + "</span><br>" + esc(n.body) + '<br><span class="muted">' + fmtDateTime(n.created_at) + "</span></div>" +
-        (canDelete ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-notice="' + n.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
+        (showDel ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-notice="' + n.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
     }).join("");
   }
 
@@ -2958,7 +3317,8 @@
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("allThreads")) + '</h3><p class="card-sub">' + esc(t("adm_msgsSub")) + '</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="adminThreadList">' +
       (list.length ? list.map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.teacherName || "") + '</strong> ' + esc(t("withWord")) + ' <strong>' + esc(th.parentName || "") + '</strong><br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-admin-thread="' + th.teacherId + ":" + th.parentId + '" data-thread-label="' + esc((th.teacherName || "") + " " + t("andWord") + " " + (th.parentName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
+        var sub = esc(th.lastMessage || "") + (th.lastAt ? " | " + fmtDateTime(th.lastAt) : "");
+        return '<div class="list-row"><div><strong>' + esc(th.teacherName || "") + '</strong> ' + esc(t("withWord")) + ' <strong>' + esc(th.parentName || "") + '</strong><br><span class="muted">' + sub + '</span></div><div class="actions"><button class="btn btn-small" data-open-admin-thread="' + th.teacherId + ":" + th.parentId + '" data-thread-label="' + esc((th.teacherName || "") + " " + t("andWord") + " " + (th.parentName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
       }).join("") : '<div class="empty-state"><strong>' + esc(t("noThreadsYet")) + '</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + '</div><div id="adminThreadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#adminThreadList"));
     body.querySelectorAll("[data-open-admin-thread]").forEach(function (btn) {
@@ -2987,19 +3347,23 @@
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("msgTitle")) + '</h3><p class="card-sub">' + esc(t("msgAdminHint")) + '</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
+        var sub = esc(th.lastMessage || "") + (th.lastAt ? " | " + fmtDateTime(th.lastAt) : "");
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + sub + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
       }).join("") : '<div class="empty-state"><strong>' + esc(t("msgNoConv")) + '</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + "</div>" +
       '<div id="threadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#threadList"));
     body.querySelectorAll("[data-open-thread]").forEach(function (btn) {
-      btn.addEventListener("click", function () { openThread($("#threadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name")); });
+      btn.addEventListener("click", function () { openThread($("#threadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name"), { readOnly: true }); });
     });
   }
 
   /* Two way thread with one user: read the thread, then send a reply.
-     Opening the thread marks their messages to you as read on the server. */
-  async function openThread(box, otherUserId, otherName) {
+     Opening the thread marks their messages to you as read on the server.
+     opts.readOnly renders the conversation without a reply box (admin
+     reading a teacher-parent thread must never write into it). */
+  async function openThread(box, otherUserId, otherName, opts) {
     if (!box) return;
+    var readOnly = !!(opts && opts.readOnly);
     box.innerHTML = loadingHtml();
     try {
       var data = await api("/api/messages?withUserId=" + otherUserId);
@@ -3010,7 +3374,8 @@
           var mine = me && String(m.sender_id) === String(me.id);
           return '<div class="list-row"><div><strong>' + (mine ? esc(t("youLabel")) : esc(otherName || "")) + ':</strong> ' + esc(m.body) + '<br><span class="muted small">' + fmtDateTime(m.created_at) + "</span></div></div>";
         }).join("") : "<p>" + esc(t("msgNoMessages")) + "</p>") + "</div>" +
-        '<form id="threadReplyForm"><label for="threadReplyText">' + esc(t("msgReply")) + '</label><textarea id="threadReplyText" required></textarea><p><button class="btn btn-gold" type="submit">' + esc(t("msgSend")) + '</button></p></form><div id="threadReplyMsg"></div>';
+        (readOnly ? "" : '<form id="threadReplyForm"><label for="threadReplyText">' + esc(t("msgReply")) + '</label><textarea id="threadReplyText" required></textarea><p><button class="btn btn-gold" type="submit">' + esc(t("msgSend")) + '</button></p></form><div id="threadReplyMsg"></div>');
+      if (readOnly) return;
       $("#threadReplyForm").addEventListener("submit", async function (e) {
         e.preventDefault();
         try {
@@ -3019,7 +3384,7 @@
           openThread(box, otherUserId, otherName);
         } catch (err) { fieldError($("#threadReplyMsg"), err); }
       });
-    } catch (e) { box.innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
+    } catch (e) { box.innerHTML = '<div class="error" role="alert">' + esc(humanError(e.message)) + "</div>"; }
   }
 
   /* ADMIN, Fees: fee per class, record payments, monthly report, CSV export. */
@@ -3056,7 +3421,7 @@
       '<label for="feeEditNote">' + esc(t("feeNote")) + '</label><input id="feeEditNote">' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("saveChanges")) + '</button> <button class="btn btn-outline" type="button" id="feeEditCancel">' + esc(t("feeCancel")) + "</button></p></form></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("feeReport")) + '</h3><p class="card-sub">' + esc(t("adm_feeReportSub")) + ' ' + esc(period) + '</p></div><div class="card-body"><div id="feeReportMsg"></div>' +
-      '<div class="field-row"><div><label for="feeReportClass">' + esc(t("classLabel")) + '</label><select id="feeReportClass"><option value="">' + esc(t("feeAllClasses")) + "</option>" + (classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select></div>" +
+      '<div class="field-row"><div><label for="feeReportClass">' + esc(t("classLabel")) + '</label><select id="feeReportClass"><option value="">' + esc(t("feeAllClasses")) + "</option>" + (classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(classLabel(c.name)) + "</option>"; }).join("") + "</select></div>" +
       '<div><label for="feeReportPeriod">' + esc(t("feePeriod")) + '</label><input id="feeReportPeriod" type="month" value="' + esc(period) + '"></div></div>' +
       searchBoxHtml("feeSearchInput", "feeSearch") +
       '<p><button class="btn btn-outline" type="button" id="feeExportBtn">' + esc(t("feeExport")) + "</button></p>" +
@@ -3064,8 +3429,26 @@
     function feeSettingsHtml(list) {
       if (!list.length) return '<div class="empty-state"><strong>' + esc(t("feeNoSettings")) + '</strong><p>' + esc(t("adm_feeNoSettingsSub")) + "</p></div>";
       return list.map(function (s) {
-        return '<div class="list-row"><div><strong>' + esc(s.className || "") + "</strong><br><span class='muted'>" + formatRs(s.amount) + (s.periodLabel ? " | " + esc(s.periodLabel) : "") + "</span></div></div>";
+        return '<div class="list-row"><div><strong>' + esc(s.className || "") + "</strong><br><span class='muted'>" + formatRs(s.amount) + (s.periodLabel ? " | " + esc(s.periodLabel) : "") + "</span></div><button class=\"btn btn-danger btn-small\" data-del-fee-setting=\"" + s.classId + "\">" + esc(t("feeDeleteSetting")) + "</button></div>";
       }).join("");
+    }
+    function bindFeeSettingDeletes() {
+      body.querySelectorAll("[data-del-fee-setting]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (btn.disabled) return;
+          if (!confirmAction(t("feeDeleteSettingConfirm"))) return;
+          btn.disabled = true;
+          try {
+            await api("/api/admin/fees/settings/" + btn.getAttribute("data-del-fee-setting"), { method: "DELETE" });
+            toast(t("feeSaved"));
+            var d = await api("/api/admin/fees/settings");
+            settings = d.settings || [];
+            $("#feeSettingsList").innerHTML = feeSettingsHtml(settings);
+            bindFeeSettingDeletes();
+            loadReport();
+          } catch (e) { fieldError($("#feeSetMsg"), e); btn.disabled = false; }
+        });
+      });
     }
     function feeRecordId(row) { return row.id || row.recordId || row.paymentId || row.feeRecordId || null; }
     function feeReportHtml(data) {
@@ -3141,19 +3524,24 @@
     });
     $("#feeSetForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var setBtn = e.target.querySelector('[type="submit"]');
+      if (setBtn.disabled) return;
       var classId = $("#feeSetClass").value;
       if (!classId) { fieldError($("#feeSetMsg"), new Error(t("feePickClassFirst"))); return; }
       var amount = Number($("#feeSetAmount").value);
       if (!amount || amount <= 0) { fieldError($("#feeSetMsg"), new Error(t("feeEnterAmount"))); return; }
-      if (amount > 1000000) { fieldError($("#feeSetMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      if (amount > 10000000) { fieldError($("#feeSetMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      setBtn.disabled = true;
       try {
         await api("/api/admin/fees/settings", { method: "PUT", body: { classId: Number(classId), amount: amount, periodLabel: $("#feeSetPeriodLabel").value.trim() || undefined } });
         toast(t("feeSaved"));
         var d = await api("/api/admin/fees/settings");
         settings = d.settings || [];
         $("#feeSettingsList").innerHTML = feeSettingsHtml(settings);
+        bindFeeSettingDeletes();
         loadReport();
       } catch (err) { fieldError($("#feeSetMsg"), err); }
+      finally { setBtn.disabled = false; }
     });
     $("#feePayClass").addEventListener("change", function (e) {
       var classId = e.target.value;
@@ -3162,11 +3550,14 @@
     });
     $("#feePayForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var payBtn = e.target.querySelector('[type="submit"]');
+      if (payBtn.disabled) return;
       var studentId = $("#feePayStudent").value;
       if (!studentId) { fieldError($("#feePayMsg"), new Error(t("feePickStudentFirst"))); return; }
       var amount = Number($("#feePayAmount").value);
       if (!amount || amount <= 0) { fieldError($("#feePayMsg"), new Error(t("feeEnterAmount"))); return; }
-      if (amount > 1000000) { fieldError($("#feePayMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      if (amount > 10000000) { fieldError($("#feePayMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      payBtn.disabled = true;
       try {
         await api("/api/admin/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: $("#feePayPeriod").value || monthStr(), amountPaid: amount, method: $("#feePayMethod").value, receiptNo: $("#feePayReceipt").value.trim() || undefined, note: $("#feePayNote").value.trim() || undefined } });
         toast(t("feePaymentSaved"));
@@ -3174,24 +3565,30 @@
         $("#feePayPeriod").value = $("#feeReportPeriod").value || monthStr();
         loadReport();
       } catch (err) { fieldError($("#feePayMsg"), err); }
+      finally { payBtn.disabled = false; }
     });
     $("#feeEditCancel").addEventListener("click", function () { $("#feeEditBox").classList.add("hidden"); });
     $("#feeEditForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var editBtn = e.target.querySelector('[type="submit"]');
+      if (editBtn.disabled) return;
       var id = $("#feeEditId").value;
       var editAmount = Number($("#feeEditAmount").value);
       if (!editAmount || editAmount <= 0) { fieldError($("#feeEditMsg"), new Error(t("feeEnterAmount"))); return; }
-      if (editAmount > 1000000) { fieldError($("#feeEditMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      if (editAmount > 10000000) { fieldError($("#feeEditMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      editBtn.disabled = true;
       try {
         await api("/api/admin/fees/records/" + id, { method: "PUT", body: { amountPaid: editAmount, method: $("#feeEditMethod").value, receiptNo: $("#feeEditReceipt").value.trim() || undefined, note: $("#feeEditNote").value.trim() || undefined } });
         toast(t("feePaymentUpdated"));
         $("#feeEditBox").classList.add("hidden");
         loadReport();
       } catch (err) { fieldError($("#feeEditMsg"), err); }
+      finally { editBtn.disabled = false; }
     });
     $("#feeReportClass").addEventListener("change", loadReport);
     $("#feeReportPeriod").addEventListener("change", loadReport);
     $("#feeSearchInput").addEventListener("input", applyFeeSearch);
+    bindFeeSettingDeletes();
     $("#feeExportBtn").addEventListener("click", async function () {
       var p = $("#feeReportPeriod").value || monthStr();
       var expClass = $("#feeReportClass").value;
@@ -3206,7 +3603,8 @@
     var classesData = await api("/api/classes");
     var classes = classesData.classes || [];
     var data = await api("/api/admin/admissions");
-    var list = data.admissions || [];
+    var allList = data.admissions || [];
+    var list = allList;
     function totalsLine(rows) {
       var p = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "pending"; }).length;
       var ad = rows.filter(function (a) { return String(a.status || "").toLowerCase() === "added"; }).length;
@@ -3277,25 +3675,32 @@
       try {
         var d = await api("/api/admin/admissions" + (e.target.value ? "?status=" + encodeURIComponent(e.target.value) : ""));
         list = d.admissions || [];
-        $("#admTotals").innerHTML = totalsLine(list);
+        /* Totals always describe the whole list, never the filtered view. */
+        $("#admTotals").innerHTML = totalsLine(allList);
         box.innerHTML = admTableHtml(list);
         bindAdmButtons();
         applyAdmSearch();
-      } catch (err) { box.innerHTML = '<div class="error">' + esc(err.message) + "</div>"; }
+      } catch (err) { box.innerHTML = '<div class="error" role="alert">' + esc(humanError(err.message)) + "</div>"; }
     });
     $("#admImportForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      var importBtn = e.target.querySelector('[type="submit"]');
+      if (importBtn.disabled) return;
       var file = $("#admCsvFile").files[0];
       if (!file) { fieldError($("#admImportMsg"), new Error(t("admChooseFile"))); return; }
+      if (file.size > 1024 * 1024) { fieldError($("#admImportMsg"), new Error(t("admFileTooLarge"))); return; }
+      importBtn.disabled = true;
+      var idleLabel = importBtn.textContent;
+      importBtn.textContent = t("admImporting");
       var reader = new FileReader();
       reader.onload = async function () {
         try {
           var res = await api("/api/admin/admissions/import", { method: "POST", body: { csv: String(reader.result || "") } });
           toast(t("admImportDone") + " " + (res.created || 0) + " " + t("admCreated") + ", " + (res.updated || 0) + " " + t("admUpdated") + ", " + (res.skipped || 0) + " " + t("admSkipped") + ".");
           renderAdmin("admissions");
-        } catch (err) { fieldError($("#admImportMsg"), err); }
+        } catch (err) { fieldError($("#admImportMsg"), err); importBtn.disabled = false; importBtn.textContent = idleLabel; }
       };
-      reader.onerror = function () { fieldError($("#admImportMsg"), new Error(t("admReadFileFailed"))); };
+      reader.onerror = function () { fieldError($("#admImportMsg"), new Error(t("admReadFileFailed"))); importBtn.disabled = false; importBtn.textContent = idleLabel; };
       reader.readAsText(file);
     });
   }
@@ -3310,7 +3715,7 @@
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("courses")) + '</h3><p class="card-sub">' + esc(t("adm_coursesSub")) + '</p></div><div class="card-body"><div id="courseMsg"></div>' +
       '<form id="courseForm"><div class="grid-2">' +
       '<div><label for="courseName">' + esc(t("courseName")) + '</label><input id="courseName" required></div>' +
-      '<div><label for="courseSubject">' + esc(t("subjectLabel")) + '</label><input id="courseSubject" required placeholder="For example, English"></div>' +
+      '<div><label for="courseSubject">' + esc(t("subjectLabel")) + '</label><input id="courseSubject" required placeholder="' + esc(t("tch_subjectExample")) + '"></div>' +
       '<div><label for="courseClass">' + esc(t("classLabel")) + '</label><select id="courseClass">' + classOptions(null, classes.classes) + '</select></div>' +
       '<div><label for="courseTeacher">' + esc(t("teacherLabel")) + '</label><select id="courseTeacher">' + teacherOptions(teachers.users || [], null) + '</select></div></div>' +
       '<label for="courseDesc">' + esc(t("descriptionLabel")) + '</label><textarea id="courseDesc"></textarea>' +
@@ -3340,8 +3745,8 @@
           return '<li><strong>' + esc(tp.title) + "</strong>" + (tp.details ? "<br>" + esc(tp.details) : "") +
             ' <button class="btn btn-danger btn-small" data-del-topic="' + c.id + ":" + tp.id + '">' + esc(t("deleteTopic")) + "</button></li>";
         }).join("") + "</ol>" : "<p class='muted'>" + esc(t("noTopicsYet")) + "</p>") +
-        '<form class="topic-form" data-topic-form="' + c.id + '"><label>' + esc(t("topicTitle")) + '</label><input data-topic-title required placeholder="For example, Alphabet sounds">' +
-        '<label>' + esc(t("topicDetails")) + '</label><input data-topic-details placeholder="Short details for the teacher">' +
+        '<form class="topic-form" data-topic-form="' + c.id + '"><label>' + esc(t("topicTitle")) + '</label><input data-topic-title required placeholder="' + esc(t("tch_topicExample")) + '">' +
+        '<label>' + esc(t("topicDetails")) + '</label><input data-topic-details placeholder="' + esc(t("topicDetailsPh")) + '">' +
         '<p><button class="btn btn-small" type="submit">' + esc(t("addTopic")) + '</button></p></form>' +
         '<details class="edit-course"><summary>' + esc(t("editCourse")) + '</summary>' +
         '<form data-edit-form="' + c.id + '"><div class="grid grid-2">' +
@@ -3588,12 +3993,17 @@
     if (autoError) fieldError($("#autoBackupMsg"), autoError);
     if (driveError && driveConnected) fieldError($("#driveList"), driveError);
     $("#backupNowBtn").addEventListener("click", async function () {
+      var btn = $("#backupNowBtn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      var oldLabel = btn.textContent;
+      btn.textContent = t("driveWorking");
       try {
         var result = await api("/api/admin/backups/run", { method: "POST" });
         var snap = (result && result.backup) || {};
         toast(t("autoBackupNowDone") + " " + fmtDateTime(snap.createdAt || snap.created_at));
         renderAdmin("backup");
-      } catch (e) { fieldError($("#autoBackupMsg"), e); }
+      } catch (e) { fieldError($("#autoBackupMsg"), e); btn.disabled = false; btn.textContent = oldLabel; }
     });
     /* One-click Drive backup: the button stays disabled with a working
        label until the upload finishes, so it can never look like it
@@ -3627,14 +4037,23 @@
     });
     bindDriveRestoreButtons(body);
     $("#fullBackupBtn").addEventListener("click", async function () {
+      var btn = $("#fullBackupBtn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      var oldLabel = btn.textContent;
+      btn.textContent = t("driveWorking");
       try { var data = await api("/api/admin/backup"); downloadJson(data, "dar-e-ilm-full-backup-" + todayStr() + ".json"); toast(t("fullBackupDownloaded")); }
       catch (e) { fieldError($("#backupMsg"), e); }
+      finally { btn.disabled = false; btn.textContent = oldLabel; }
     });
     body.querySelectorAll("[data-csv]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
+        if (btn.disabled) return;
         var reg = btn.getAttribute("data-csv");
+        btn.disabled = true;
         try { await apiCsv("/api/admin/backup/" + reg + ".csv", "dar-e-ilm-" + reg + "-" + todayStr() + ".csv"); toast(t("regDownloaded", { reg: reg })); }
         catch (e) { fieldError($("#backupMsg"), e); }
+        finally { btn.disabled = false; }
       });
     });
   }
@@ -3651,6 +4070,19 @@
   async function fetchMyStudents() {
     var data = await api("/api/students");
     return data.students || [];
+  }
+  /* A teacher's own assigned classes. The /api/teacher/classes endpoint
+     reads teacher_classes; if it is not live yet, fall back to the classes
+     of the teacher's own students. */
+  async function fetchMyClasses() {
+    try {
+      var d = await api("/api/teacher/classes");
+      if (d && d.classes && d.classes.length) return d.classes;
+    } catch (e) { /* fall through to the student-derived list */ }
+    var students = await fetchMyStudents();
+    var ids = Array.from(new Set(students.map(function (s) { return s.class_id; })));
+    var all = await api("/api/classes");
+    return (all.classes || []).filter(function (c) { return ids.indexOf(c.id) !== -1; });
   }
   function studentAttendanceHtml(s) {
     var a = s.attendance || null;
@@ -3765,7 +4197,9 @@
       else if (tab === "messages") await teacherMessages(body);
       else await teacherMyDay(body);
     } catch (e) {
-      body.innerHTML = '<div class="error">' + esc(e.message) + "</div>";
+      body.innerHTML = '<div class="card"><div class="card-body"><div class="error" role="alert">' + esc(humanError(e.message)) + '</div><p><button class="btn" id="teacherRetryBtn">' + esc(t("retry")) + "</button></p></div></div>";
+      var teacherRetryBtn = $("#teacherRetryBtn");
+      if (teacherRetryBtn) teacherRetryBtn.addEventListener("click", function () { renderTeacher(tab); });
     }
   }
 
@@ -3774,25 +4208,35 @@
     var data = await api("/api/timetable/my-day");
     var lectures = data.lectures || [];
     var staff = null;
-    try { staff = await api("/api/staff-attendance/teacher/" + me.id + "?month=" + monthStr()); } catch (e) { staff = null; }
+    var staffError = false;
+    try { staff = await api("/api/staff-attendance/teacher/" + me.id + "?month=" + monthStr()); } catch (e) { staff = null; staffError = true; }
+    /* Today's own check-in, so the button shows its real state. */
+    var todayCheckin = null;
+    try { var dayData = await api("/api/staff-attendance/teacher/" + me.id + "/day/" + todayStr()); todayCheckin = dayData.record || null; } catch (e) { todayCheckin = null; }
     var myStudents = [];
     var myStudentsError = null;
     try { myStudents = await fetchMyStudents(); } catch (e) { myStudentsError = e; }
     body.innerHTML = (myStudentsError
-      ? '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents">' + esc(t("myStudents")) + '</h3><div class="error">' + esc(myStudentsError.message) + "</div></div>"
+      ? '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents">' + esc(t("myStudents")) + '</h3><div class="error" role="alert">' + esc(humanError(myStudentsError.message)) + "</div></div>"
       : myStudentsHtml(myStudents)) +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tch_myDay")) + ", " + esc(data.day || weekdayName(todayStr())) + ", " + fmtDate(data.date || todayStr()) + '</h3></div><div class="card-body">' +
-      '<div id="checkinMsg"></div><p><button class="btn btn-gold" type="button" id="checkinBtn">' + esc(t("tch_checkIn")) + '</button> <span class="muted">' + esc(t("tch_checkInHint")) + "</span></p>" +
-      (lectures.length ? lectures.map(function (l) { return '<div class="list-row"><div><strong>' + esc(l.subject) + '</strong> ' + esc(l.class_name || "") + '<br><span class="muted">' + esc(l.start_time) + " " + esc(t("timeTo")) + " " + esc(l.end_time) + "</span></div></div>"; }).join("") : emptyStateHtml(t("tch_noLectures"), t("tch_noLecturesNext"))) +
+      '<div id="checkinMsg"></div>' +
+      (todayCheckin
+        ? '<p><button class="btn btn-gold" type="button" id="checkinBtn" disabled>' + esc(t("tch_checkIn")) + '</button> <span class="success-inline">' + esc(t("checkedInToday", { time: fmtDateTime(todayCheckin.markedAt || todayCheckin.marked_at || "") })) + "</span></p>"
+        : '<p><button class="btn btn-gold" type="button" id="checkinBtn">' + esc(t("tch_checkIn")) + '</button> <span class="muted">' + esc(t("tch_checkInHint")) + "</span></p>") +
+      (lectures.length ? lectures.map(function (l) { return '<div class="list-row"><div><strong>' + esc(l.subject) + '</strong> ' + esc(l.class_name || "") + '<br><span class="muted">' + esc(l.start_time) + " " + esc(t("timeTo")) + " " + esc(l.end_time) + "</span></div></div>"; }).join("") + '<p><a href="#/teacher?tab=attendance">' + esc(t("tch_goAttendance")) + "</a></p>" : emptyStateHtml(t("tch_noLectures"), t("tch_noLecturesNext"))) +
       (staff && staff.counts ? '<div class="section-head"><h3 class="card-title">' + esc(t("tch_staffMonth")) + '</h3></div><div class="stat-grid">' +
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Present || 0) + '</span><span class="stat-label">' + esc(t("attPresent")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Absent || 0) + '</span><span class="stat-label">' + esc(t("attAbsent")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Late || 0) + '</span><span class="stat-label">' + esc(t("attLate")) + "</span></div>" +
-        '<div class="stat-card"><span class="stat-num">' + (staff.counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div></div>" : "") +
+        '<div class="stat-card"><span class="stat-num">' + (staff.counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div></div>" : staffError ? '<p class="muted">' + esc(t("staffMonthUnavailable")) + "</p>" : "") +
       "</div></div>";
-    $("#checkinBtn").addEventListener("click", async function () {
+    var checkinBtn = $("#checkinBtn");
+    if (checkinBtn && !checkinBtn.disabled) checkinBtn.addEventListener("click", async function () {
+      if (checkinBtn.disabled) return;
+      checkinBtn.disabled = true;
       try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: me.id, date: todayStr(), status: "Present" } }); fieldSuccess($("#checkinMsg"), t("checkedIn")); renderTeacher("myday"); }
-      catch (e) { fieldError($("#checkinMsg"), e); }
+      catch (e) { fieldError($("#checkinMsg"), e); checkinBtn.disabled = false; }
     });
   }
 
@@ -3806,7 +4250,10 @@
     /* A teacher only sees their own classes, so filter the class list to classes with students they can see. */
     var myClassIds = Array.from(new Set((students.students || []).map(function (s) { return s.class_id; })));
     var myClasses = (classes.classes || []).filter(function (c) { return myClassIds.indexOf(c.id) !== -1; });
-    if (!myClasses.length) myClasses = classes.classes || [];
+    if (!myClasses.length) {
+      body.innerHTML = '<div class="card"><div class="section-head"><h3 class="card-title">' + esc(t("tch_attTitle")) + '</h3><p class="card-sub">' + esc(t("sameAsMyStudents")) + "</p></div>" + emptyStateHtml(t("tch_noStudentsClass")) + "</div>";
+      return;
+    }
     body.innerHTML = '<div class="card"><div class="section-head"><h3 class="card-title">' + esc(t("tch_attTitle")) + '</h3><p class="card-sub">' + esc(t("sameAsMyStudents")) + "</p></div>" + '<div id="attMsg"></div>' +
       '<div class="form-grid grid-2"><div><label for="attClass">' + esc(t("classLabel")) + '</label><select id="attClass">' + classOptions(null, myClasses) + '</select></div>' +
       '<div><label for="attDate">' + esc(t("tch_date")) + '</label><input id="attDate" type="date" value="' + todayStr() + '"></div></div>' +
@@ -3814,10 +4261,16 @@
       '<div id="attList">' + emptyStateHtml(t("tch_pickClassLoad")) + "</div>" +
       '<div id="attHistory"></div>' +
       '<p><button class="btn btn-gold" type="button" id="attSave">' + esc(t("tch_saveAttendance")) + "</button></p></div>" +
-      '<div class="card">' + sectionHeadHtml(t("tch_monthlySummary")) + '<div class="field-row"><input id="attMonth" type="month" value="' + monthStr() + '"><button class="btn" type="button" id="attMonthBtn">' + esc(t("tch_viewMonth")) + '</button></div><div id="attMonthResult"></div></div>'; 
+      '<div class="card">' + sectionHeadHtml(t("tch_monthlySummary")) + '<div id="attMonthMsg"></div><div class="field-row"><input id="attMonth" type="month" value="' + monthStr() + '"><button class="btn" type="button" id="attMonthBtn">' + esc(t("tch_viewMonth")) + '</button></div><div id="attMonthResult"></div></div>';
     var marks = {};
+    /* The class and date the list on screen was actually loaded for.
+       Save posts this snapshot, never the live selects, so a change
+       made while the list was loading cannot file marks under the
+       wrong date or class. */
+    var loadedClassId = null, loadedDate = null, loadFailed = false;
     async function loadStudents() {
       var classId = $("#attClass").value;
+      var date = $("#attDate").value;
       if (!classId) { $("#attList").innerHTML = emptyStateHtml(t("tch_pickClassFirst")); return; }
       $("#attList").innerHTML = loadingHtml();
       /* Filter the shared My Students list, in its original order. No
@@ -3826,7 +4279,22 @@
       var list = myStudents.filter(function (s) { return String(s.class_id) === String(classId); });
       marks = {};
       list.forEach(function (s) { marks[s.id] = "Present"; });
-      var existing = await api("/api/attendance?classId=" + classId + "&date=" + $("#attDate").value).catch(function () { return { attendance: [] }; });
+      var existing;
+      try {
+        existing = await api("/api/attendance?classId=" + classId + "&date=" + date);
+      } catch (e) {
+        /* Never swallow a failed fetch: the list would look like no marks
+           exist and Save would overwrite real marks with all-Present. */
+        loadFailed = true;
+        loadedClassId = null; loadedDate = null;
+        $("#attList").innerHTML = '<div class="error" role="alert">' + esc(humanError(e.message)) + '</div><p><button class="btn" id="attRetryBtn">' + esc(t("retry")) + "</button></p>";
+        $("#attHistory").innerHTML = "";
+        var retryBtn = $("#attRetryBtn");
+        if (retryBtn) retryBtn.addEventListener("click", function () { loadStudents().catch(function (err) { fieldError($("#attMsg"), err); }); });
+        return;
+      }
+      loadFailed = false;
+      loadedClassId = classId; loadedDate = date;
       (existing.attendance || []).forEach(function (a) { marks[a.student_id] = a.status; });
       $("#attList").innerHTML = list.length ? list.map(function (s) {
         return '<div class="list-row"><div><strong>' + esc(s.name) + '</strong></div><div class="attendance-btns" data-student="' + s.id + '">' +
@@ -3847,28 +4315,40 @@
         }).join("") + "</tbody></table></div>" : emptyStateHtml(t("noAttendanceRows"));
     }
     $("#attLoad").addEventListener("click", function () { loadStudents().catch(function (e) { fieldError($("#attMsg"), e); }); });
+    /* Changing class or date reloads the list, so the marks on screen
+       always belong to the class and date shown above them. */
+    $("#attClass").addEventListener("change", function () { loadStudents().catch(function (e) { fieldError($("#attMsg"), e); }); });
+    $("#attDate").addEventListener("change", function () { loadStudents().catch(function (e) { fieldError($("#attMsg"), e); }); });
     $("#attAllPresent").addEventListener("click", async function () {
+      var btn = $("#attAllPresent");
+      if (btn.disabled) return;
       var classId = $("#attClass").value;
       if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
       if (!confirmAction(t("confirmMarkAllPresent"))) return;
-      try { await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, markAllPresent: true } }); fieldSuccess($("#attMsg"), t("allPresent")); loadStudents(); }
+      btn.disabled = true;
+      try { await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, markAllPresent: true } }); fieldSuccess($("#attMsg"), t("allPresent")); await loadStudents(); }
       catch (e) { fieldError($("#attMsg"), e); }
+      finally { btn.disabled = false; }
     });
     $("#attSave").addEventListener("click", async function () {
-      var classId = $("#attClass").value;
-      if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      var btn = $("#attSave");
+      if (btn.disabled) return;
+      if (loadFailed || !loadedClassId) { fieldError($("#attMsg"), new Error(t("tch_loadFirst"))); return; }
+      if (String($("#attClass").value) !== String(loadedClassId) || $("#attDate").value !== loadedDate) { fieldError($("#attMsg"), new Error(t("tch_loadFirst"))); return; }
       var entries = Object.keys(marks).map(function (sid) { return { studentId: Number(sid), status: marks[sid] }; });
       if (!entries.length) { fieldError($("#attMsg"), new Error(t("tch_loadFirst"))); return; }
-      try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, entries: entries } }); fieldSuccess($("#attMsg"), t("attendanceSaved", { n: r.marked || entries.length })); loadStudents(); }
+      btn.disabled = true;
+      try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(loadedClassId), date: loadedDate, entries: entries } }); fieldSuccess($("#attMsg"), t("attendanceSaved", { n: r.marked || entries.length })); await loadStudents(); }
       catch (e) { fieldError($("#attMsg"), e); }
+      finally { btn.disabled = false; }
     });
     $("#attMonthBtn").addEventListener("click", async function () {
       var classId = $("#attClass").value;
-      if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      if (!classId) { fieldError($("#attMonthMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var d;
       try {
         d = await api("/api/attendance/monthly?classId=" + classId + "&month=" + $("#attMonth").value);
-      } catch (e) { fieldError($("#attMsg"), e); return; }
+      } catch (e) { fieldError($("#attMonthMsg"), e); return; }
       $("#attMonthResult").innerHTML = (d.summary || []).length
         ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("thStudent")) + '</th><th>' + esc(t("attPresent")) + '</th><th>' + esc(t("attAbsent")) + '</th><th>' + esc(t("attLate")) + '</th><th>' + esc(t("attLeave")) + '</th><th>' + esc(t("par_totalWord")) + '</th></tr></thead><tbody>' +
           d.summary.map(function (s) { return "<tr><td>" + esc(s.name) + "</td><td>" + s.Present + "</td><td>" + s.Absent + "</td><td>" + s.Late + "</td><td>" + s.Leave + "</td><td>" + s.total + "</td></tr>"; }).join("") + "</tbody></table></div>"
@@ -3934,7 +4414,7 @@
         box.innerHTML = classes.map(function (c) {
           var totals = c.totals || {};
           var students = c.students || [];
-          var feeSetAny = students.some(function (s) { return s.feeSet !== false; });
+          var feeSetAny = students.some(function (s) { return s.feeSet === true; });
           var head = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(c.className || "") + '</h3></div>';
           if (!feeSetAny && students.length && students.every(function (s) { return s.feeSet === false; })) {
             return head + '<p class="empty-state">' + esc(t("feeNotSet")) + ". " + esc(t("feeNotSetHint")) + "</p></div>";
@@ -3952,11 +4432,15 @@
               var markBtn = (remaining > 0 && (status === "unpaid" || status === "partial"))
                 ? '<button class="btn btn-gold btn-small" type="button" data-mark-paid-full="' + (s.studentId || s.student_id) + '" data-amount="' + remaining + '">' + esc(t("feeMarkPaidFull")) + " (" + formatRs(remaining) + ")</button>"
                 : "";
-              return "<tr><td>" + esc(s.name || "") + "</td><td>" + (s.feeSet === false ? esc(t("feeNotSet")) : formatRs(s.due || 0)) + "</td><td>" + formatRs(s.paid || 0) + "</td><td>" + feeStatusBadge(s.status) + "</td><td>" + markBtn + "</td></tr>";
+              return "<tr><td>" + esc(s.name || "") + "</td><td>" + (s.feeSet === false ? esc(t("feeNotSet")) : formatRs(s.due || 0)) + "</td><td>" + formatRs(s.paid || 0) + "</td><td>" + (s.feeSet === false ? '<span class="badge badge-muted">' + esc(t("feeNotSet")) + "</span>" : feeStatusBadge(s.status)) + "</td><td>" + markBtn + "</td></tr>";
             }).join("") + "</tbody></table></div></div>";
         }).join("");
         bindMarkPaidButtons(box, p);
-      } catch (e) { box.innerHTML = '<div class="error">' + esc(e.message) + "</div>"; }
+      } catch (e) {
+        box.innerHTML = '<div class="error" role="alert">' + esc(humanError(e.message)) + '</div><p><button class="btn" id="teacherFeeRetryBtn">' + esc(t("retry")) + "</button></p>";
+        var feeRetryBtn = $("#teacherFeeRetryBtn");
+        if (feeRetryBtn) feeRetryBtn.addEventListener("click", function () { loadTeacherFees(currentPeriod()); });
+      }
     }
     function bindMarkPaidButtons(box, p) {
       box.querySelectorAll("[data-mark-paid-full]").forEach(function (btn) {
@@ -3977,11 +4461,14 @@
     $("#teacherFeePayClass").addEventListener("change", fillTeacherPayStudents);
     $("#teacherFeePayForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var payBtn = e.target.querySelector('[type="submit"]');
+      if (payBtn.disabled) return;
       var studentId = $("#teacherFeePayStudent").value;
       if (!studentId) { fieldError($("#teacherFeePayMsg"), new Error(t("feePickStudentFirst"))); return; }
       var amount = Number($("#teacherFeePayAmount").value);
-      if (amount > 1000000) { fieldError($("#teacherFeePayMsg"), new Error(t("feeAmountTooLarge"))); return; }
+      if (amount > 10000000) { fieldError($("#teacherFeePayMsg"), new Error(t("feeAmountTooLarge"))); return; }
       if (!amount || amount <= 0) { fieldError($("#teacherFeePayMsg"), new Error(t("feeEnterAmount"))); return; }
+      payBtn.disabled = true;
       try {
         await api("/api/teacher/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: $("#teacherFeePayPeriod").value || monthStr(), amountPaid: amount, method: $("#teacherFeePayMethod").value, receiptNo: $("#teacherFeePayReceipt").value.trim() || undefined, note: $("#teacherFeePayNote").value.trim() || undefined } });
         toast(t("feePaymentSaved"));
@@ -3989,6 +4476,7 @@
         $("#teacherFeePayPeriod").value = currentPeriod();
         loadTeacherFees(currentPeriod());
       } catch (err) { fieldError($("#teacherFeePayMsg"), err); }
+      finally { payBtn.disabled = false; }
     });
     $("#teacherFeePeriod").addEventListener("change", function (e) {
       var p = e.target.value || monthStr();
@@ -4000,7 +4488,7 @@
   }
 
   async function teacherHomework(body) {
-    var classes = await api("/api/classes");
+    var classes = { classes: await fetchMyClasses() };
     var data = await api("/api/homework");
     var me = getUser();
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_addHomework")) + '<div id="hwMsg"></div>' +
@@ -4016,84 +4504,118 @@
       try { await api("/api/homework", { method: "POST", body: { classId: Number($("#hwClass").value), title: $("#hwTitle").value.trim(), details: $("#hwDetails").value.trim(), dueDate: $("#hwDue").value || undefined } }); toast(t("homeworkAdded")); renderTeacher("homework"); }
       catch (err) { fieldError($("#hwMsg"), err); }
     });
-    bindHomeworkDelete(body);
+    bindHomeworkDelete(body, $("#hwMsg"));
   }
-  function homeworkRows(list, myId) {
+  function homeworkRows(list, myId, canDelete) {
     if (!list.length) return emptyStateHtml(t("tch_noHomework"), t("tch_noHwNext"));
     var today = todayStr();
     return list.map(function (h) {
       var overdue = h.due_date && h.due_date < today;
       return '<div class="list-row' + (overdue ? " homework-overdue" : "") + '"><div><strong>' + esc(h.title) + "</strong>" + (overdue ? ' <span class="pill pill-red">' + esc(t("overdue")) + "</span>" : "") + '<br>' + esc(h.details || "") + '<br><span class="muted">' + esc(t("tch_due")) + " " + (h.due_date ? fmtDate(h.due_date) : esc(t("tch_noDueDate"))) + " | " + fmtDateTime(h.created_at) + "</span></div>" +
-        (myId === undefined || h.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-hw="' + h.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
+        (canDelete === false ? "" : (myId === undefined || h.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-hw="' + h.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "")) + "</div>";
     }).join("");
   }
-  function bindHomeworkDelete(root) {
+  function bindHomeworkDelete(root, msgEl) {
     root.querySelectorAll("[data-del-hw]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDeleteHomework"))) return;
         try { await api("/api/homework/" + btn.getAttribute("data-del-hw"), { method: "DELETE" }); toast(t("homeworkDeleted")); renderTeacher("homework"); }
-        catch (e) { toast(e.message); }
+        catch (e) { if (msgEl) fieldError(msgEl, e); else toast(humanError(e.message)); }
       });
     });
   }
 
   async function teacherExams(body) {
-    var classes = await api("/api/classes");
+    var classes = { classes: await fetchMyClasses() };
     var data = await api("/api/exams");
     var me = getUser();
+    var classNameById = {};
+    (classes.classes || []).forEach(function (c) { classNameById[c.id] = c.name; });
+    function examRowHtml(ex) {
+      return '<div class="list-row exam-row" data-class="' + ex.class_id + '"><div><strong>' + esc(ex.title) + '</strong><br><span class="muted">' + esc(classLabel(classNameById[ex.class_id] || "")) + " | " + esc(t("tch_totalMarks")) + " " + esc(ex.total_marks) + " | " + fmtDate(ex.date) + "</span></div>" +
+        '<div class="actions"><button class="btn btn-small" data-marks="' + ex.id + '" data-total="' + ex.total_marks + '" data-class="' + ex.class_id + '">' + esc(t("tch_enterMarks")) + "</button>" +
+        '<button class="btn btn-danger btn-small" data-del-exam="' + ex.id + '">' + esc(t("tch_deleteExam")) + "</button></div></div>";
+    }
+    function examListHtml(exams) {
+      return exams.length ? exams.map(examRowHtml).join("") : emptyStateHtml(t("tch_noExams"), t("tch_noExamsNext"));
+    }
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_createExam")) + '<div id="examMsg"></div>' +
       '<form id="examForm" class="form-grid"><label for="examClass">' + esc(t("classLabel")) + '</label><select id="examClass">' + classOptions(null, classes.classes) + "</select>" +
       '<label for="examTitle">' + esc(t("tch_title")) + '</label><input id="examTitle" required placeholder="' + esc(t("tch_examExample")) + '">' +
       '<label for="examTotal">' + esc(t("tch_totalMarks")) + '</label><input id="examTotal" type="number" min="1" required value="50">' +
       '<label for="examDate">' + esc(t("tch_date")) + '</label><input id="examDate" type="date" value="' + todayStr() + '">' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_createExam")) + '</button></p></form></div>' +
-      '<div class="card">' + sectionHeadHtml(t("tch_exams")) + '<div id="examList">' + ((data.exams || []).length ? (data.exams || []).map(function (ex) {
-        return '<div class="list-row"><div><strong>' + esc(ex.title) + '</strong><br><span class="muted">' + esc(t("tch_totalMarks")) + " " + esc(ex.total_marks) + " | " + esc(ex.date) + "</span></div>" +
-          '<div class="actions"><button class="btn btn-small" data-marks="' + ex.id + '" data-total="' + ex.total_marks + '" data-class="' + ex.class_id + '">' + esc(t("tch_enterMarks")) + "</button>" +
-          '<button class="btn btn-danger btn-small" data-del-exam="' + ex.id + '">' + esc(t("tch_deleteExam")) + "</button></div></div>";
-      }).join("") : emptyStateHtml(t("tch_noExams"), t("tch_noExamsNext"))) + '</div><div id="marksBox"></div></div>' +
+      '<div class="card">' + sectionHeadHtml(t("tch_exams")) + '<div class="field-row"><label for="examClassFilter">' + esc(t("classLabel")) + '</label><select id="examClassFilter"><option value="">' + esc(t("allClasses")) + "</option>" + (classes.classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(classLabel(c.name)) + "</option>"; }).join("") + "</select></div>" +
+      '<div id="examList">' + examListHtml(data.exams || []) + '</div><div id="marksBox"></div></div>' +
       '<div class="card">' + sectionHeadHtml(t("tch_viewReportCard"), t("tch_reportHint")) + '<div id="rcMsg"></div>' +
       '<div class="field-row"><select id="rcStudent"><option value="">' + esc(t("tch_selectStudent")) + '</option></select><button class="btn" type="button" id="rcBtn">' + esc(t("tch_viewReportCard")) + '</button></div><div id="rcResult"></div></div>';
     $("#examForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var examBtn = e.target.querySelector('[type="submit"]');
+      if (examBtn.disabled) return;
       if (!Number($("#examClass").value)) { fieldError($("#examMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      examBtn.disabled = true;
       try { await api("/api/exams", { method: "POST", body: { classId: Number($("#examClass").value), title: $("#examTitle").value.trim(), totalMarks: Number($("#examTotal").value), date: $("#examDate").value } }); toast(t("examCreated")); renderTeacher("exams"); }
-      catch (err) { fieldError($("#examMsg"), err); }
+      catch (err) { fieldError($("#examMsg"), err); examBtn.disabled = false; }
     });
+    $("#examClassFilter").addEventListener("change", function (e) {
+      var v = e.target.value;
+      body.querySelectorAll(".exam-row").forEach(function (row) {
+        row.style.display = !v || String(row.getAttribute("data-class")) === String(v) ? "" : "none";
+      });
+    });
+    /* Marks entry: prefill with the marks already saved for this exam, so
+       editing one child's mark does not wipe the others. After saving, the
+       box re-renders with the saved values and the report card refreshes. */
+    async function renderMarksBox(examId, total, classId) {
+      var box = $("#marksBox");
+      box.innerHTML = loadingHtml();
+      var students;
+      try { students = await api("/api/students?classId=" + classId); }
+      catch (e) { fieldError($("#examMsg"), e); box.innerHTML = ""; return; }
+      var saved = {};
+      try {
+        var existing = await api("/api/exams/" + examId + "/marks");
+        (existing.marks || []).forEach(function (m) { saved[m.student_id] = (m.obtained !== undefined ? m.obtained : m.marks_obtained); });
+      } catch (e) { saved = {}; }
+      box.innerHTML = '<h3 class="card-title">' + esc(t("tch_enterMarksHead")) + " " + total + '</h3><div id="marksMsg"></div>' +
+        '<form id="marksForm">' + (students.students || []).map(function (s) {
+          var v = saved[s.id];
+          return '<label>' + esc(s.name) + ' ' + esc(t("marksRange", { total: total })) + '</label><input type="number" min="0" max="' + total + '" data-marks-for="' + s.id + '" required value="' + (v === undefined || v === null ? "" : esc(v)) + '">';
+        }).join("") + '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_saveMarks")) + "</button></p></form>";
+      $("#marksForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var marksBtn = e.target.querySelector('[type="submit"]');
+        if (marksBtn.disabled) return;
+        var marks = [];
+        box.querySelectorAll("[data-marks-for]").forEach(function (inp) { marks.push({ studentId: Number(inp.getAttribute("data-marks-for")), marksObtained: Number(inp.value) }); });
+        marksBtn.disabled = true;
+        try {
+          await api("/api/exams/" + examId + "/marks", { method: "POST", body: { marks: marks } });
+          fieldSuccess($("#marksMsg"), t("marksSaved"));
+          renderMarksBox(examId, total, classId);
+          var rcSid = $("#rcStudent").value;
+          if (rcSid) { try { var d = await api("/api/report-card/" + rcSid); $("#rcResult").innerHTML = reportCardHtml(d.reportCard || d.report_card || {}); } catch (err2) { /* report stays as it was */ } }
+        } catch (err) { fieldError($("#marksMsg"), err); marksBtn.disabled = false; }
+      });
+    }
     body.querySelectorAll("[data-marks]").forEach(function (btn) {
-      btn.addEventListener("click", async function () {
-        var examId = btn.getAttribute("data-marks");
-        var total = Number(btn.getAttribute("data-total"));
-        var classId = btn.getAttribute("data-class");
-        var students;
-        try { students = await api("/api/students?classId=" + classId); }
-        catch (e) { fieldError($("#examMsg"), e); return; }
-        var box = $("#marksBox");
-        box.innerHTML = '<h3 class="card-title">' + esc(t("tch_enterMarksHead")) + " " + total + '</h3><div id="marksMsg"></div>' +
-          '<form id="marksForm">' + (students.students || []).map(function (s) {
-            return '<label>' + esc(s.name) + ' ' + esc(t("marksRange", { total: total })) + '</label><input type="number" min="0" max="' + total + '" data-marks-for="' + s.id + '" required>';
-          }).join("") + '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_saveMarks")) + "</button></p></form>";
-        $("#marksForm").addEventListener("submit", async function (e) {
-          e.preventDefault();
-          var marks = [];
-          box.querySelectorAll("[data-marks-for]").forEach(function (inp) { marks.push({ studentId: Number(inp.getAttribute("data-marks-for")), marksObtained: Number(inp.value) }); });
-          try { await api("/api/exams/" + examId + "/marks", { method: "POST", body: { marks: marks } }); fieldSuccess($("#marksMsg"), t("marksSaved")); }
-          catch (err) { fieldError($("#marksMsg"), err); }
-        });
+      btn.addEventListener("click", function () {
+        renderMarksBox(btn.getAttribute("data-marks"), Number(btn.getAttribute("data-total")), btn.getAttribute("data-class"));
       });
     });
     body.querySelectorAll("[data-del-exam]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDeleteExam"))) return;
         try { await api("/api/exams/" + btn.getAttribute("data-del-exam"), { method: "DELETE" }); toast(t("examDeleted")); renderTeacher("exams"); }
-        catch (e) { toast(e.message); }
+        catch (e) { fieldError($("#examMsg"), e); }
       });
     });
     var rcStudents = await api("/api/students");
     $("#rcStudent").innerHTML = '<option value="">' + esc(t("tch_selectStudent")) + "</option>" + (rcStudents.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("");
     $("#rcBtn").addEventListener("click", async function () {
       var sid = $("#rcStudent").value;
-      if (!sid) { fieldError($("#rcMsg"), new Error(t("feePickStudentFirst"))); return; }
+      if (!sid) { fieldError($("#rcMsg"), new Error(t("tch_pickStudentFirst"))); return; }
       try {
         var d = await api("/api/report-card/" + sid);
         var rc = d.reportCard || d.report_card || {};
@@ -4103,7 +4625,7 @@
   }
 
   async function teacherDiary(body) {
-    var classes = await api("/api/classes");
+    var classes = { classes: await fetchMyClasses() };
     var data = await api("/api/diary");
     var me = getUser();
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_diaryTitle")) + '<div id="diaryMsg"></div>' +
@@ -4122,22 +4644,22 @@
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDeleteDiary"))) return;
         try { await api("/api/diary/" + btn.getAttribute("data-del-diary"), { method: "DELETE" }); toast(t("diaryNoteDeleted")); renderTeacher("diary"); }
-        catch (e) { toast(e.message); }
+        catch (e) { fieldError($("#diaryMsg"), e); }
       });
     });
   }
-  function diaryRows(list, myId) {
+  function diaryRows(list, myId, canDelete) {
     if (!list.length) return emptyStateHtml(t("tch_noDiary"), t("tch_noDiaryNext"));
     return list.map(function (d) {
       return '<div class="list-row"><div>' + esc(d.text) + '<br><span class="muted">' + fmtDate(d.date) + " | " + fmtDateTime(d.created_at) + "</span></div>" +
-        (myId === undefined || d.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-diary="' + d.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
+        (canDelete === false ? "" : (myId === undefined || d.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-diary="' + d.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "")) + "</div>";
     }).join("");
   }
 
   /* TEACHER, What I taught: daily teaching log with delete-own. */
   async function teacherTeachingLogs(body) {
     var me = getUser();
-    var classes = await api("/api/classes");
+    var classes = { classes: await fetchMyClasses() };
     var coursesData = await api("/api/courses").catch(function () { return { courses: [] }; });
     var myCourses = (coursesData.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
     var data = await api("/api/teaching-logs?teacherId=" + me.id);
@@ -4167,7 +4689,7 @@
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDelete"))) return;
         try { await api("/api/teaching-logs/" + btn.getAttribute("data-del-log"), { method: "DELETE" }); toast(t("logEntryDeleted")); renderTeacher("teaching"); }
-        catch (err) { toast(err.message); }
+        catch (err) { fieldError($("#logMsg"), err); }
       });
     });
   }
@@ -4183,7 +4705,7 @@
   /* TEACHER, My notes: upload notes files (max 10 MB) with download and delete-own. */
   async function teacherNotes(body) {
     var me = getUser();
-    var classes = await api("/api/classes");
+    var classes = { classes: await fetchMyClasses() };
     var coursesData = await api("/api/courses").catch(function () { return { courses: [] }; });
     var myCourses = (coursesData.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
     var data = await api("/api/notes-files?teacherId=" + me.id);
@@ -4197,6 +4719,8 @@
       '<div class="card">' + sectionHeadHtml(t("tch_uploadedNotes")) + notesFileRows(files, true) + "</div>";
     $("#fileForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      var uploadBtn = e.target.querySelector('[type="submit"]');
+      if (uploadBtn.disabled) return;
       var file = $("#fileInput").files[0];
       if (!file) return;
       if (file.size > 10 * 1024 * 1024) { fieldError($("#fileMsg"), new Error(t("fileTooLarge"))); return; }
@@ -4208,15 +4732,18 @@
       fd.append("classId", classId);
       var courseId = $("#fileCourse").value;
       if (courseId) fd.append("courseId", courseId);
+      uploadBtn.disabled = true;
+      var idleLabel = uploadBtn.textContent;
+      uploadBtn.textContent = t("uploading");
       try { await apiUpload("/api/notes-files/upload", fd); toast(t("notesUploaded")); renderTeacher("notes"); }
-      catch (err) { fieldError($("#fileMsg"), err); }
+      catch (err) { fieldError($("#fileMsg"), err); uploadBtn.disabled = false; uploadBtn.textContent = idleLabel; }
     });
     bindNotesFileButtons(body, function () { renderTeacher("notes"); });
   }
   function notesFileRows(list, canDelete) {
     if (!list.length) return emptyStateHtml(t("noFilesYet"));
     return list.map(function (f) {
-      var size = f.size ? " (" + Math.round(f.size / 1024) + " KB)" : "";
+      var size = f.size ? " (" + fmtFileSize(f.size) + ")" : "";
       return '<div class="list-row"><div><strong>' + esc(f.title || f.filename || "") + '</strong><br><span class="muted">' + esc(f.filename || "") + size + " | " + fmtDateTime(f.createdAt || f.created_at) + "</span></div>" +
         '<div class="actions"><button class="btn btn-small" data-dl-file="' + f.id + '" data-dl-name="' + esc(f.filename || "notes") + '">' + esc(t("downloadFile")) + "</button>" +
         (canDelete ? '<button class="btn btn-danger btn-small" data-del-file="' + f.id + '">' + esc(t("deleteLabel")) + "</button>" : "") + "</div></div>";
@@ -4228,7 +4755,7 @@
       btn.addEventListener("click", async function () {
         if (!confirmAction(t("confirmDelete"))) return;
         try { await api("/api/notes-files/" + btn.getAttribute("data-del-file"), { method: "DELETE" }); toast(t("fileDeleted")); if (reloadFn) reloadFn(); }
-        catch (e) { toast(e.message); }
+        catch (e) { toast(humanError(e.message)); }
       });
     });
   }
@@ -4250,23 +4777,25 @@
 
   async function teacherNotices(body) {
     var data = await api("/api/notices");
+    var me = getUser();
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_noticesTitle")) + '<div id="tnMsg"></div>' +
       '<form id="tnForm" class="form-grid"><label for="tnTitle">' + esc(t("tch_title")) + '</label><input id="tnTitle" required>' +
       '<label for="tnBody">' + esc(t("tch_noticeBody")) + '</label><textarea id="tnBody" required></textarea>' +
       '<label for="tnScope">' + esc(t("tch_showTo")) + '</label><select id="tnScope"><option value="all">' + esc(t("tch_everyone")) + '</option><option value="teachers">' + esc(t("tch_teachersOnly")) + '</option><option value="parents">' + esc(t("tch_parentsOnly")) + "</option></select>" +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_postNotice")) + '</button></p></form></div>' +
-      '<div class="card">' + sectionHeadHtml(t("tch_allNotices")) + noticeRows(data.notices || []) + "</div>";
+      '<div class="card">' + sectionHeadHtml(t("tch_allNotices")) + noticeRows(data.notices || [], false, me ? me.id : null) + "</div>";
     $("#tnForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       try { await api("/api/notices", { method: "POST", body: { title: $("#tnTitle").value.trim(), body: $("#tnBody").value.trim(), scope: $("#tnScope").value } }); toast(t("noticePosted")); renderTeacher("notices"); }
       catch (err) { fieldError($("#tnMsg"), err); }
     });
+    bindAdminDeletes(body, function () { renderTeacher("notices"); }, $("#tnMsg"));
   }
 
   async function teacherTimetable(body) {
     var me = getUser();
     var data = await api("/api/timetable/teacher/" + me.id);
-    var classes = await api("/api/classes");
+    var classes = { classes: await fetchMyClasses() };
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_myTimetable")) + byDayHtml(data.byDay || {}, data.timetable || []) + "</div>" +
       '<div class="card">' + sectionHeadHtml(t("tch_addLecture")) + '<div id="ttMsg"></div>' +
       '<form id="myTtForm" class="form-grid"><label for="myTtClass">' + esc(t("classLabel")) + '</label><select id="myTtClass">' + classOptions(null, classes.classes) + "</select>" +
@@ -4288,7 +4817,8 @@
 
   async function teacherInstructions(body) {
     var data = await api("/api/instructions");
-    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_instructions")) + '<div id="tiMsg"></div>' + instructionRows(data.instructions || [], [], false) + "</div>";
+    var me = getUser();
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_instructions")) + '<div id="tiMsg"></div>' + instructionRows(data.instructions || [], me ? [me] : [], false) + "</div>";
     body.querySelectorAll("[data-ack]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         try { await api("/api/instructions/" + btn.getAttribute("data-ack") + "/ack", { method: "POST" }); toast(t("acknowledged")); renderTeacher("instructions"); }
@@ -4299,15 +4829,32 @@
 
   async function teacherMessages(body) {
     var threads = await api("/api/messages/threads");
+    var parents = [];
+    try { var pd = await api("/api/teacher/parents"); parents = pd.parents || []; } catch (e) { parents = []; }
+    var existingIds = {};
+    (threads.threads || []).forEach(function (th) { existingIds[th.userId] = true; });
+    var newParents = parents.filter(function (p) { return !existingIds[p.id]; });
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_messages"), t("tch_msgHint")) +
+      (newParents.length ? '<div class="field-row"><select id="newThreadParent" aria-label="' + esc(t("msgPickParent")) + '"><option value="">' + esc(t("msgPickParent")) + "</option>" + newParents.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name || "") + (p.studentNames && p.studentNames.length ? " (" + esc(p.studentNames.join(", ")) + ")" : "") + "</option>"; }).join("") + '</select><button class="btn btn-gold" type="button" id="newThreadBtn">' + esc(t("msgNewConversation")) + "</button></div>" : "") +
       searchBoxHtml("teacherThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("tch_open")) + "</button></div></div>";
+        var sub = esc(th.lastMessage || "") + (th.lastAt ? " | " + fmtDateTime(th.lastAt) : "");
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + sub + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("tch_open")) + "</button></div></div>";
       }).join("") : emptyStateHtml(t("tch_noThreads"))) +
       '</div><div id="threadBox"></div></div>';
     attachListSearch($("#teacherThreadSearch"), $("#threadList"));
+    var newThreadBtn = $("#newThreadBtn");
+    if (newThreadBtn) newThreadBtn.addEventListener("click", function () {
+      var sel = $("#newThreadParent");
+      if (!sel || !sel.value) return;
+      var name = sel.options[sel.selectedIndex].textContent.split(" (")[0];
+      openThread($("#threadBox"), Number(sel.value), name);
+    });
     body.querySelectorAll("[data-open-thread]").forEach(function (btn) {
-      btn.addEventListener("click", function () { openThread($("#threadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name")); });
+      btn.addEventListener("click", async function () {
+        await openThread($("#threadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name"));
+        try { var th = await api("/api/messages/threads"); refreshUnreadBadge(th.unreadTotal || 0); } catch (e) { /* badge stays as it was */ }
+      });
     });
   }
 
@@ -4322,8 +4869,8 @@
       var head = '<div class="card-head"><h4 class="card-title">' + esc(c.name || "") + '</h4><p class="card-sub">' + esc(c.className || "") + "</p></div><p>" +
         (c.feeSet === false ? esc(t("feeNotSet")) + ". " + esc(t("feeNotSetHint")) : esc(t("feeDue")) + " " + formatRs(c.due || 0) + " | " + esc(t("feePaidAmount")) + " " + formatRs(c.paid || 0) + " " + feeStatusBadge(c.status)) + "</p>";
       var hist = history.length
-        ? '<h4 class="card-title">' + esc(t("feeHistory")) + '</h4><div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feePeriod")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th>' + esc(t("feeStatus")) + '</th></tr></thead><tbody>' +
-          history.map(function (h) { return "<tr><td>" + esc(h.period || "") + "</td><td>" + formatRs(h.paid || 0) + "</td><td>" + esc(feeMethodLabel(h.method)) + "</td><td>" + esc(h.receiptNo || h.receipt_no || "") + "</td><td>" + (h.paidAt ? fmtDateTime(h.paidAt) : "") + "</td><td>" + feeStatusBadge(h.status) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+        ? '<h4 class="card-title">' + esc(t("feeHistory")) + '</h4><div class="table-wrap"><table class="fee-table"><thead><tr><th>' + esc(t("feePeriod")) + '</th><th>' + esc(t("feeDue")) + '</th><th>' + esc(t("feePaidAmount")) + '</th><th>' + esc(t("feeMethod")) + '</th><th>' + esc(t("feeReceiptNo")) + '</th><th>' + esc(t("feePaidAt")) + '</th><th>' + esc(t("feeStatus")) + '</th></tr></thead><tbody>' +
+          history.map(function (h) { return "<tr><td>" + esc(h.period || "") + "</td><td>" + formatRs(h.due || 0) + "</td><td>" + formatRs(h.paid || 0) + "</td><td>" + esc(feeMethodLabel(h.method)) + "</td><td>" + esc(h.receiptNo || h.receipt_no || "") + "</td><td>" + (h.paidAt ? fmtDateTime(h.paidAt) : "") + "</td><td>" + feeStatusBadge(h.status) + "</td></tr>"; }).join("") + "</tbody></table></div>"
         : emptyStateHtml(t("feeNoHistory"));
       return head + hist;
     }).join("") + "</div>";
@@ -4342,9 +4889,8 @@
       var children = overview.children || data.children || [];
       var notices = overview.notices || data.notices || [];
       var feeFailed = false;
-      var feeData = await api("/api/parent/fees").catch(function () { feeFailed = true; return { children: [] }; });
+      var feeData = await api("/api/parent/fees?month=" + month).catch(function () { feeFailed = true; return { children: [] }; });
       var feeChildren = feeData.children || [];
-      var feeCard = feeFailed ? parentFeesErrorHtml() : parentFeesCardHtml(feeChildren, month);
       if (!children.length) {
         body.innerHTML = '<div class="card">' + sectionHeadHtml(t("par_noChild")) + '<p>' + esc(t("par_noChildText")) + ' <span class="nowrap">0346-7969310</span>, ' + esc(t("par_noChildText2")) + "</p></div>";
         return;
@@ -4352,6 +4898,9 @@
       if (parentChildIdx >= children.length) parentChildIdx = 0;
       var child = children[parentChildIdx];
       var student = child.student || {};
+      /* Fees show only the child on screen, for the month on screen. */
+      var feeForChild = feeChildren.filter(function (fc) { return String(fc.studentId || fc.student_id) === String(student.id); });
+      var feeCard = feeFailed ? parentFeesErrorHtml() : parentFeesCardHtml(feeForChild, month);
       var rc = child.reportCard || child.report_card || null;
       var report = rc && (rc.reportCard || rc);
       /* reportCard may be nested once more, handle both shapes from API.md. */
@@ -4380,9 +4929,9 @@
         '<div class="stat-card"><span class="stat-num">' + (counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (counts.total || 0) + '</span><span class="stat-label">' + esc(t("par_totalWord")) + "</span></div></div>" +
         ((child.monthlyAttendance || []).length ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("dateLabel")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th></tr></thead><tbody>' + (child.monthlyAttendance || []).map(function (a) { return "<tr><td>" + fmtDate(a.date) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>"; }).join("") + "</tbody></table></div>" : emptyStateHtml(t("par_noAttRows"))) + "</div>" +
-        '<div class="card" id="homework">' + sectionHeadHtml(t("par_homework")) + homeworkRows(child.homework || []) + "</div>" +
+        '<div class="card" id="homework">' + sectionHeadHtml(t("par_homework")) + homeworkRows(child.homework || [], undefined, false) + "</div>" +
         '<div class="card" id="report">' + sectionHeadHtml(t("par_report")) + (reportData && reportData.exams ? reportCardHtml(reportData) : emptyStateHtml(t("par_noReport"))) + "</div>" +
-        '<div class="card" id="diary">' + sectionHeadHtml(t("par_diary")) + diaryRows(child.diary || []) + "</div>" +
+        '<div class="card" id="diary">' + sectionHeadHtml(t("par_diary")) + diaryRows(child.diary || [], undefined, false) + "</div>" +
         '<div class="card" id="notices">' + sectionHeadHtml(t("par_notices")) + noticeRows(notices) + "</div>" +
         '<div class="card" id="timings">' + sectionHeadHtml(t("par_timings")) + '<p>' + esc(child.timings || overview.timings || t("par_timingsText")) + '</p>' +
         '<h3 class="card-title">' + esc(t("par_timetable")) + "</h3>" + timetableRows(child.timetable || [], false) + "</div>" +
@@ -4390,32 +4939,69 @@
       body.querySelectorAll("[data-parent-child]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           parentChildIdx = Number(btn.getAttribute("data-parent-child")) || 0;
-          renderParent(month);
+          var m = $("#parentMonth") ? $("#parentMonth").value : month;
+          renderParent(m || month);
+          window.scrollTo(0, 0);
         });
       });
       $("#parentMonthBtn").addEventListener("click", function () { go("#/parent?month=" + $("#parentMonth").value); });
-      /* Message thread: use the threads list to find the class teacher, or fall back to the teacher list. */
+      /* Message thread: the class teacher comes from the child's timetable,
+         so a parent can start a conversation even before any thread exists. */
       var threads = await api("/api/messages/threads").catch(function () { return { threads: [] }; });
       var threadBox = $("#parentThreads");
+      function refreshParentUnread() {
+        return api("/api/messages/threads").then(function (thd) {
+          var unread = 0;
+          (thd.threads || []).forEach(function (th) { unread += th.unreadCount || 0; });
+          var msgHead = document.querySelector("#messages h3");
+          if (!msgHead) return;
+          var old = msgHead.querySelector(".badge");
+          if (old) old.remove();
+          if (unread) msgHead.innerHTML += unreadBadgeHtml(unread);
+        }).catch(function () { /* badge stays as it was */ });
+      }
       var parentUnread = 0;
       (threads.threads || []).forEach(function (th) { parentUnread += th.unreadCount || 0; });
       if (parentUnread) {
         var msgHead = $("#messages h3");
         if (msgHead) msgHead.innerHTML += unreadBadgeHtml(parentUnread);
       }
+      /* Teachers of this child's class, from the timetable, who have no
+         thread yet: the parent can start a conversation with them. */
+      var existingTeacherIds = {};
+      (threads.threads || []).forEach(function (th) { existingTeacherIds[th.userId] = true; });
+      var classTeachers = {};
+      (child.timetable || []).forEach(function (tt) { if (tt.teacher_id && tt.teacher_name) classTeachers[tt.teacher_id] = tt.teacher_name; });
+      var newTeachers = Object.keys(classTeachers).filter(function (id) { return !existingTeacherIds[id]; }).map(function (id) { return { id: Number(id), name: classTeachers[id] }; });
+      var newThreadHtml = newTeachers.length
+        ? '<div class="field-row"><select id="newThreadTeacher" aria-label="' + esc(t("msgPickTeacher")) + '"><option value="">' + esc(t("msgPickTeacher")) + "</option>" + newTeachers.map(function (tch) { return '<option value="' + tch.id + '">' + esc(tch.name) + "</option>"; }).join("") + '</select><button class="btn btn-gold" type="button" id="newThreadBtn">' + esc(t("msgNewConversation")) + "</button></div>"
+        : "";
       if ((threads.threads || []).length) {
-        threadBox.innerHTML = searchBoxHtml("parentThreadSearch", "searchThreads") + '<div id="parentThreadList">' + (threads.threads || []).map(function (th) {
-          return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + "</span></div><div class=\"actions\"><button class=\"btn btn-small\" data-open-thread=\"" + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("par_open")) + "</button></div></div>";
+        threadBox.innerHTML = newThreadHtml + searchBoxHtml("parentThreadSearch", "searchThreads") + '<div id="parentThreadList">' + (threads.threads || []).map(function (th) {
+          var sub = esc(th.lastMessage || "") + (th.lastAt ? " | " + fmtDateTime(th.lastAt) : "");
+          return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + sub + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("par_open")) + "</button></div></div>";
         }).join("") + "</div>";
         attachListSearch($("#parentThreadSearch"), $("#parentThreadList"));
         threadBox.querySelectorAll("[data-open-thread]").forEach(function (btn) {
-          btn.addEventListener("click", function () { openThread($("#parentThreadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name")); });
+          btn.addEventListener("click", async function () {
+            await openThread($("#parentThreadBox"), Number(btn.getAttribute("data-open-thread")), btn.getAttribute("data-thread-name"));
+            refreshParentUnread();
+          });
         });
       } else {
-        threadBox.innerHTML = emptyStateHtml(t("par_noThread"));
+        threadBox.innerHTML = newThreadHtml + emptyStateHtml(t("par_noThread"));
       }
+      var parentNewThreadBtn = $("#newThreadBtn");
+      if (parentNewThreadBtn) parentNewThreadBtn.addEventListener("click", function () {
+        var sel = $("#newThreadTeacher");
+        if (!sel || !sel.value) return;
+        var name = sel.options[sel.selectedIndex].textContent;
+        openThread($("#parentThreadBox"), Number(sel.value), name);
+      });
     } catch (e) {
-      body.innerHTML = '<div class="error">' + esc(e.message) + "</div>";
+      body.innerHTML = '<div class="card"><div class="card-body"><div class="error" role="alert">' + esc(humanError(e.message)) + '</div><p><button class="btn" id="parentRetryBtn">' + esc(t("retry")) + "</button></p></div></div>";
+      var parentRetryBtn = $("#parentRetryBtn");
+      if (parentRetryBtn) parentRetryBtn.addEventListener("click", function () { renderParent(month); });
     }
   }
   function reportCardHtml(rc) {

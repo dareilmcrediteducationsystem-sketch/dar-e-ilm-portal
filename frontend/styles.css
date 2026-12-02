@@ -164,7 +164,8 @@ p { overflow-wrap: break-word; }
 .btn-ghost:hover { background: rgba(255, 255, 255, .12); }
 .btn-danger { background: var(--red-deep); border-color: var(--red-deep); }
 .btn-danger:hover { background: var(--red); }
-.btn-small { padding: 6px 12px; min-height: 36px; font-size: 0.92rem; }
+.btn-small { padding: 6px 12px; min-height: 44px; font-size: 0.92rem; }
+.success-inline { color: var(--green-deep); font-weight: 700; }
 
 /* ---------- Cards ---------- */
 .card {
@@ -305,6 +306,9 @@ textarea { min-height: 84px; resize: vertical; }
   display: flex; gap: 8px; overflow-x: auto; border-bottom: 2px solid var(--gold);
   scrollbar-width: thin;
 }
+/* When both chip rows are present (parent with 2+ children), the quick-jump
+   row sticks below the child switcher instead of on top of it. */
+.chips + .quick-chips { top: 66px; }
 .chips a, .chips button, .quick-chips a, .quick-chips button, .chip {
   flex: 0 0 auto; background: var(--surface); border: 1px solid var(--navy); color: var(--navy);
   border-radius: 999px; padding: 8px 14px; text-decoration: none; font-weight: 600;
@@ -329,7 +333,7 @@ th { background: var(--navy); color: #fff; font-weight: 700; }
 thead th { border-bottom: 3px solid var(--gold); }
 tr:nth-child(even) td { background: var(--surface-2); }
 td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fee-table, .adm-table { width: 100%; border-collapse: collapse; font-size: 1rem; background: #fff; }
+.fee-table, .adm-table { width: 100%; border-collapse: collapse; font-size: 1rem; background: #fff; min-width: 560px; }
 .adm-table th, .fee-table th { background: var(--navy); color: #fff; padding: 10px 8px; border-bottom: 3px solid var(--gold); text-align: left; vertical-align: top; }
 .fee-table td, .adm-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
 .adm-table tbody tr:nth-child(even) td, .fee-table tbody tr:nth-child(even) td { background: var(--surface-2); }
@@ -472,19 +476,6 @@ td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; f
   margin: 16px 0; border-bottom: 4px solid var(--gold);
   box-shadow: var(--shadow-lg); overflow: hidden;
 }
-/* Decorative "DI" watermark filling the hero's empty right side on desktop.
-   Gold serif, vertically centred, never interactive, and kept behind the
-   hero text so it can never overlap it. Strong enough to read as gold,
-   not as a grey gradient. */
-.hero-motif {
-  position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
-  font-family: var(--font-display); font-weight: 700; line-height: 1;
-  font-size: clamp(9rem, 24vw, 15rem); color: var(--gold-soft); opacity: .3;
-  pointer-events: none; user-select: none; z-index: 0; letter-spacing: -0.02em;
-}
-/* In Urdu (RTL) the hero text sits on the right, so the watermark moves to
-   the empty left side instead of sitting behind the heading. */
-[dir="rtl"] .hero-motif { right: auto; left: 24px; }
 .landing-hero-inner { position: relative; z-index: 1; padding: 40px 22px 36px; max-width: 720px; }
 .hero-eyebrow {
   color: var(--gold-soft); font-weight: 700; letter-spacing: .14em;
@@ -571,7 +562,6 @@ td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; f
   .entry-grid, .features-strip, .footer-inner { grid-template-columns: 1fr; }
   .entry-grid > *, .features-strip > *, .footer-inner > * { min-width: 0; }
   .entry-card, .feature-item { min-width: 0; }
-  .hero-motif { display: none; }
 }
 
 /* ---------- Print: report card only ---------- */
@@ -593,7 +583,18 @@ td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; f
   .brand h1 { font-size: 1.05rem; }
   .tabs, .tabbar { overflow-x: auto; flex-wrap: nowrap; }
   .tab { flex: 0 0 auto; }
-  .field-row { flex-wrap: wrap; }
+  /* Nothing on a phone reads below 16px: hint, small, muted and label text
+     all rise to 1rem here. */
+  .hint, .small, .marked-line, .brand .campus, .card-sub, .card-head .card-sub,
+  .site-footer, .landing-foot, .feature-item p, .feature-item > .muted,
+  .stat-label, .hero-eyebrow, .btn-small, .badge, .pill { font-size: 1rem; }
+  /* Keep the Show button beside its password field instead of dropping it
+     onto its own line as a narrow button. Inputs already have min-width: 0. */
+  .field-row { flex-wrap: nowrap; }
+  /* The auth submit buttons stretch full width on phones. */
+  #loginBtn, #fpSendBtn, #fpResetBtn, #suBtn { width: 100%; }
+  /* Quick-jump targets must clear the sticky chip rows when scrolled to. */
+  .card[id] { scroll-margin-top: 140px; }
   .btn-small { min-height: 44px; }
   .attendance-btns .btn { min-height: 44px; padding: 8px 12px; }
   .list-row { flex-direction: column; }
@@ -625,9 +626,9 @@ td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; f
   .stat-num { font-size: 1.6rem; }
   .stat strong { font-size: 1.6rem; }
   .fee-cards { grid-template-columns: 1fr 1fr; }
-  .fee-total-card strong { font-size: 1.5rem; }
+  .fee-total-card strong { font-size: 1.25rem; }
   .footer-inner { grid-template-columns: 1fr; }
-  .site-footer a[href^="mailto:"] { font-size: 0.9rem; }
+  .site-footer a[href^="mailto:"] { font-size: 1rem; }
   .child-hero { padding: 20px 14px; }
   .grade-badge { min-width: 56px; min-height: 56px; font-size: 1.6rem; }
   .report-grade { font-size: 1.9rem; }

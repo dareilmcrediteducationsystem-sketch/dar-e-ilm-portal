@@ -109,3 +109,85 @@ in the Worker.
 - **PUB-12** [harness] `POST /api/reset-password case 4` — input `{'loginId': '', 'code': '', 'newPassword': ''}` — observed: {'harness_error': 'Remote end closed connection without response'} — expected: reachable API
 - **PUB-13** [harness] `POST /api/admissions/sync` — input `` — observed: {'harness_error': 'Remote end closed connection without response'} — expected: reachable API
 - **BOOT-2** [bug] `bootstrap teacher request` — input `03009994633` — observed: HTTP NETERR  — expected: 201
+
+## Run 4 — 2026-12-02 (ABORTED, not a bug run)
+
+Full run against the fixed Worker (version 3c820cbe). Bootstrap OK
+(fuzz class 24, teacher 45, parent 46, student 26); public,
+unauth/role and wrong-type phases clean. At the start of the date
+phase every live session (both minted admin tokens, fuzz teacher and
+fuzz parent) began returning 401 SESSION_EXPIRED, and the live DB was
+found rolled back to exactly the baseline (users 3, classes 9,
+students 1, sessions 4, backups 6; all fuzz rows gone). Cause was
+external to this run: a full-DB restore (snapshot restores exclude
+sessions, so this was a full-SQL restore, e.g. a Drive/offsite
+restore test by the parallel Phase 2 work) executed mid-run. The
+harness's own restore probes use only invalid ids and cannot trigger
+a restore. The ~30 DATE-1/2/3 findings in /tmp/fuzz-full-4.log are
+artifacts of the dead sessions, NOT bugs. Harness hardened after
+this: an unexpected 401 SESSION_EXPIRED on a live token now raises
+AuthDied and aborts the run to cleanup instead of flooding findings.
+
+## Run 2026-12-02 18:42 PKT (80 cases, 0 bugs, 1 notes)
+
+- **AUTH-DIED** [harness] `session died mid-run` — input `GET /api/me: session died mid-run (token garbage-...)` — observed: live session returned 401 SESSION_EXPIRED mid-run — expected: sessions stay alive for the whole run
+
+Correction to the run above (run 5): the AUTH-DIED note was a harness
+false positive. The guard fired on the role-matrix case that
+deliberately sends token "garbage-token" and expects a 401. No live
+session died. Guard fixed to fire only for the harness's own live
+tokens (admin/teacher/parent session tokens).
+
+## Run 2026-12-02 19:00 PKT (1107 cases, 2 bugs, 0 notes)
+
+- **NOTE-1** [bug] `notes upload as nobody` — input `nobody` — observed: HTTP 403 error code: 1010
+ — expected: status in [401]
+- **NOTE-1** [bug] `notes upload as teacher` — input `teacher` — observed: HTTP 403 error code: 1010
+ — expected: status in [500]
+
+Correction to the run above (run 6): the 2 NOTE-1 "bugs" were a
+harness bug, not a Worker bug. The notes-upload phase used
+urllib.request, whose default User-Agent trips Cloudflare's 1010 bot
+check, so the Worker never saw the requests. Fixed by sending the
+same browser UA the curl transport uses. Run 6 also left one test
+row behind (class 26, FuzzClass-7039: the API class delete refused
+while a child row was still present, and cleanup stayed silent about
+it). Deleted by exact id afterwards; harness hardened with a D1
+fallback delete for tracked classes plus a post-cleanup leftover
+verifier that reports survivors as harness findings. The run-6
+cleanup also showed a second-pass "cleanup error" (AuthDied) because
+cleanup runs twice and the second pass uses the already-deleted
+admin token; cleanup API deletes now pass allow_dead=True.
+
+## Run 2026-12-02 20:21 PKT (421 cases, 0 bugs, 3 notes)
+
+- **AUTH-DIED** [harness] `session died mid-run` — input `POST /api/admin/fees/payments: session died mid-run (token 98e5a702...)` — observed: live session returned 401 SESSION_EXPIRED mid-run — expected: sessions stay alive for the whole run
+- **CLEANUP** [harness] `D1 delete classes.id` — input `[33]` — observed: wrangler D1 delete failed; rows may remain — expected: clean delete of this run's rows
+- **BASELINE-UNKNOWN** [harness] `baseline count query` — input `counts` — observed: could not read live counts; baseline unverified — expected: live counts equal BASELINE
+
+Correction to the run above (run 8, ABORTED at 421 cases, NOT a clean
+re-run): the AUTH-DIED was caused outside the run. A password_resets
+row (id 2, user 29 admin, used=1, expires 2026-12-02T20:33:51Z) shows
+an admin forgot-password reset was completed at ~01:18:51 PKT, and a
+fresh admin session (7695d7ef8c, expiry 2027-01-01T20:19:27Z) was
+created at ~01:19:27 PKT; password change invalidates other sessions,
+so the minted token and the 4 pre-existing admin sessions all died at
+once. No snapshot restore happened (backups still 1-6, unchanged).
+The 421 cases before the abort were clean (0 bugs). The abort exposed
+two real harness gaps, fixed in fuzz.py: (1) _d1_select used
+json.loads() on the first "{" and always failed with "Extra data" on
+this wrangler version, so the leftover verifier and the baseline check
+returned [] and silently passed; fixed with raw_decode on the first
+"[". (2) Students had no D1 fallback delete, and
+students.class_id REFERENCES classes(id) has NO cascade, so with the
+token dead the API student delete failed, student 32 survived, and
+the class D1 delete failed FOREIGN KEY constraint failed; fixed with
+a students D1 fallback before the classes fallback. Run-8 residue
+(student 32, class 33) deleted by exact id afterwards; baseline
+restored except sessions (now 1 live admin session, the post-reset
+one) and password_resets (1, the parent's used admin reset row, left
+alone). The sessions baseline is now recorded live at run start.
+
+## Run 2026-12-02 20:53 PKT (1107 cases, 0 bugs, 0 notes)
+
+Clean run. No unexpected results.

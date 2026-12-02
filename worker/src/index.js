@@ -522,7 +522,11 @@ async function fetchFeeSetting(env, classId) {
 
 // ---- Admissions helpers ----
 function normalizePhone(v) {
-  return String(v || "").replace(/[\s\-()]/g, "");
+  var s = String(v || "").replace(/[\s\-()]/g, "");
+  /* Accept the country-code forms parents actually type: +92 346 7969310
+     and 923467969310 both become 03467969310. */
+  if (/^\+?92\d{10}$/.test(s)) s = "0" + s.replace(/^\+?92/, "");
+  return s;
 }
 
 function admissionRow(r) {
@@ -1156,6 +1160,7 @@ export default {
     try {
       return await handleFetch(request, env, ctx);
     } catch (e) {
+      console.error("WORKER 500:", e && e.stack ? e.stack : e);
       return err("Something went wrong on the server. Please try again.", 500);
     }
   },
@@ -1324,7 +1329,7 @@ async function handleFetch(request, env, ctx) {
       "SELECT * FROM password_resets WHERE user_id = ? AND used = 0 AND datetime(expires_at) > datetime('now') AND datetime(created_at) > datetime('now', '-" + RESET_CODE_RESEND_SECONDS + " seconds') ORDER BY id DESC LIMIT 1"
     ).bind(foundUser.id).first();
     if (recent) {
-      return json({ message: "Please wait a minute before requesting a new code.", channel: "email" });
+      return json({ message: "Please wait a minute before requesting a new code.", channel: "email", sent: false });
     }
     if (!foundUser.email) {
       return json({
@@ -1335,7 +1340,7 @@ async function handleFetch(request, env, ctx) {
     const code = generateResetCode();
     const sent = await sendResetCodeEmail(env, foundUser.email, code);
     if (!sent.ok) {
-      return json({ message: EMAIL_UNAVAILABLE_MESSAGE, channel: "email" });
+      return json({ message: EMAIL_UNAVAILABLE_MESSAGE, channel: "email", sent: false });
     }
     await env.DB.prepare(
       "UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0"
@@ -1345,7 +1350,7 @@ async function handleFetch(request, env, ctx) {
     await env.DB.prepare(
       "INSERT INTO password_resets (user_id, code_hash, salt, expires_at) VALUES (?, ?, ?, ?)"
     ).bind(foundUser.id, hash, salt, expiresAt).run();
-    return json({ message: "We sent a 6-digit reset code to your email. It expires in 15 minutes.", channel: "email" });
+    return json({ message: "We sent a 6-digit reset code to your email. It expires in 15 minutes.", channel: "email", sent: true });
   }
 
   // Reset password with the emailed code. On success the password is
@@ -2188,6 +2193,10 @@ async function handleFetch(request, env, ctx) {
     const classId = Number(body.classId);
     const date = body.date || todayInPKT();
     if (!classId || !isValidDate(date)) return err("Class and a valid date are required.", 400);
+    // Attendance is a record of a day that happened. A future date can only
+    // be a typo, and it would silently file marks under a month that has
+    // not happened yet.
+    if (date > todayInPKT()) return err("Attendance date cannot be in the future.", 400);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
       return err("You are not allowed to mark attendance for this class.", 403);
     }
@@ -2483,6 +2492,20 @@ async function handleFetch(request, env, ctx) {
       rows = await env.DB.prepare("SELECT * FROM exams ORDER BY date DESC, id DESC").all();
     }
     return json({ exams: rows.results || [] });
+  }
+
+  // Marks for one exam, so the marks form can prefill what was saved.
+  if (method === "GET" && seg.length === 4 && seg[0] === "api" && seg[1] === "exams" && seg[3] === "marks") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const examId = Number(seg[2]);
+    const exam = await env.DB.prepare("SELECT * FROM exams WHERE id = ?").bind(examId).first();
+    if (!exam) return err("Exam not found.", 404);
+    if (!(await canAccessClass(env, user, exam.class_id))) return err("You are not allowed to see this exam.", 403);
+    const rows = await env.DB.prepare(
+      "SELECT m.student_id, m.marks_obtained AS obtained, s.name AS student_name FROM marks m JOIN students s ON s.id = m.student_id WHERE m.exam_id = ? ORDER BY s.name ASC"
+    ).bind(examId).all();
+    return json({ exam, marks: rows.results || [] });
   }
 
   if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "exams" && seg[3] === "marks") {
@@ -2849,6 +2872,18 @@ async function handleFetch(request, env, ctx) {
     return json({ instructions: rows.results || [] });
   }
 
+  // Admin: retract an instruction. Acks for it are cleaned up too.
+  if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "instructions") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const id = Number(seg[2]);
+    const row = await env.DB.prepare("SELECT id FROM instructions WHERE id = ?").bind(id).first();
+    if (!row) return err("Instruction not found.", 404);
+    await env.DB.prepare("DELETE FROM instruction_acks WHERE instruction_id = ?").bind(id).run();
+    await env.DB.prepare("DELETE FROM instructions WHERE id = ?").bind(id).run();
+    return json({ ok: true });
+  }
+
   if (method === "POST" && seg.length === 4 && seg[0] === "api" && seg[1] === "instructions" && seg[3] === "ack") {
     const roleErr = requireRole(user, ["teacher"]);
     if (roleErr) return roleErr;
@@ -2966,11 +3001,13 @@ async function handleFetch(request, env, ctx) {
   }
 
   if (method === "DELETE" && seg.length === 3 && seg[0] === "api" && seg[1] === "notices") {
-    const roleErr = requireRole(user, ["admin"]);
+    const roleErr = requireRole(user, ["admin", "teacher"]);
     if (roleErr) return roleErr;
     const id = Number(seg[2]);
-    const row = await env.DB.prepare("SELECT id FROM notices WHERE id = ?").bind(id).first();
+    const row = await env.DB.prepare("SELECT id, author_id FROM notices WHERE id = ?").bind(id).first();
     if (!row) return err("Notice not found.", 404);
+    // A teacher may only delete a notice they wrote themselves.
+    if (user.role === "teacher" && row.author_id !== user.id) return err("You can only delete your own notices.", 403);
     await env.DB.prepare("DELETE FROM notices WHERE id = ?").bind(id).run();
     return json({ ok: true });
   }
@@ -3518,6 +3555,20 @@ async function handleFetch(request, env, ctx) {
     return json({ setting: feeSettingRow(setting) });
   }
 
+  // Admin: remove a fee setting (and its payment records) for a class.
+  if (method === "DELETE" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "fees" && seg[3] === "settings") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const classId = Number(seg[4]);
+    if (!Number.isInteger(classId) || classId <= 0) return err("A class is required.", 400);
+    const setting = await fetchFeeSetting(env, classId);
+    if (!setting) return err("No fee is set for this class.", 404);
+    // fee_records has no class_id column; it links through the student.
+    await env.DB.prepare("DELETE FROM fee_records WHERE student_id IN (SELECT id FROM students WHERE class_id = ?)").bind(classId).run();
+    await env.DB.prepare("DELETE FROM fee_settings WHERE class_id = ?").bind(classId).run();
+    return json({ ok: true });
+  }
+
   if (method === "GET" && path === "/api/admin/fees/report") {
     const roleErr = requireRole(user, ["admin"]);
     if (roleErr) return roleErr;
@@ -3659,6 +3710,43 @@ async function handleFetch(request, env, ctx) {
     return textResponse(csvRows.length > 1 ? toCsv(csvRows) : header, 200);
   }
 
+  // Teacher: the classes assigned to them (ordered by name). Used by the
+  // teacher's forms so they only ever see their own classes.
+  if (method === "GET" && path === "/api/teacher/classes") {
+    const roleErr = requireRole(user, ["teacher"]);
+    if (roleErr) return roleErr;
+    const rows = await env.DB.prepare(
+      "SELECT c.id, c.name FROM teacher_classes tc JOIN classes c ON c.id = tc.class_id WHERE tc.teacher_id = ? ORDER BY c.name ASC"
+    ).bind(user.id).all();
+    return json({ classes: rows.results || [] });
+  }
+
+  // Teacher: the parents of the teacher's own students, so the teacher can
+  // start a message thread with a parent who has no thread yet.
+  if (method === "GET" && path === "/api/teacher/parents") {
+    const roleErr = requireRole(user, ["teacher"]);
+    if (roleErr) return roleErr;
+    const rows = await env.DB.prepare(
+      "SELECT DISTINCT u.id, u.name, u.phone FROM parent_links pl " +
+      "JOIN students s ON s.id = pl.student_id JOIN users u ON u.id = pl.parent_id " +
+      "JOIN teacher_classes tc ON tc.class_id = s.class_id " +
+      "WHERE tc.teacher_id = ? ORDER BY u.name ASC"
+    ).bind(user.id).all();
+    const parents = [];
+    for (const p of (rows.results || [])) {
+      const kids = await env.DB.prepare(
+        "SELECT s.name AS name FROM parent_links pl JOIN students s ON s.id = pl.student_id " +
+        "JOIN teacher_classes tc ON tc.class_id = s.class_id " +
+        "WHERE pl.parent_id = ? AND tc.teacher_id = ? ORDER BY s.name ASC"
+      ).bind(p.id, user.id).all();
+      parents.push({
+        id: p.id, name: p.name, phone: p.phone,
+        studentNames: (kids.results || []).map((k) => k.name),
+      });
+    }
+    return json({ parents });
+  }
+
   // ---- Fees: teacher view (own classes only) ----
   if (method === "GET" && path === "/api/teacher/fees") {
     const roleErr = requireRole(user, ["teacher"]);
@@ -3734,7 +3822,8 @@ async function handleFetch(request, env, ctx) {
   if (method === "GET" && path === "/api/parent/fees") {
     const roleErr = requireRole(user, ["parent"]);
     if (roleErr) return roleErr;
-    const period = currentMonthInPKT();
+    const period = url.searchParams.get("month") || currentMonthInPKT();
+    if (!isValidMonth(period)) return err("Month must be YYYY-MM.", 400);
     const studentIds = await parentStudentIds(env, user.id);
     const children = [];
     for (const studentId of studentIds) {
@@ -3916,7 +4005,7 @@ async function handleFetch(request, env, ctx) {
       const diary = await env.DB.prepare("SELECT * FROM diary WHERE class_id = ? ORDER BY date DESC, id DESC LIMIT 20").bind(student.class_id).all();
       const reportCard = await computeReportCard(env, studentId);
       const timetable = await env.DB.prepare(
-        "SELECT t.*, u.name AS teacher_name FROM timetable t JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY t.start_time ASC"
+        "SELECT t.*, u.name AS teacher_name FROM timetable t JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY CASE t.day WHEN 'Monday' THEN 0 WHEN 'Tuesday' THEN 1 WHEN 'Wednesday' THEN 2 WHEN 'Thursday' THEN 3 WHEN 'Friday' THEN 4 WHEN 'Saturday' THEN 5 WHEN 'Sunday' THEN 6 ELSE 7 END, t.start_time ASC"
       ).bind(student.class_id).all();
       children.push({
         student: { id: student.id, name: student.name, classId: student.class_id, className: student.class_name },

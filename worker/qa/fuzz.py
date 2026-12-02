@@ -75,6 +75,12 @@ LEAK_PATTERNS = [
 ]
 
 
+class AuthDied(Exception):
+    """A session that was alive at bootstrap died mid-run (e.g. an
+    external restore wiped the sessions table). Continuing would log a
+    flood of bogus 401 findings, so the run aborts to cleanup."""
+
+
 class Harness:
     def __init__(self, admin_token=None, state_path=None, seed=20261202):
         self.admin_token = admin_token
@@ -107,7 +113,7 @@ class Harness:
     # ---- HTTP (via curl: urllib drops ~1 in 6 connections to the
     # Cloudflare edge with RemoteDisconnected; curl is 30/30) ----
     def req(self, method, path, token=None, body=None, raw=None,
-            headers=None, timeout=30):
+            headers=None, timeout=30, allow_dead=False):
         import urllib.parse
         # Percent-encode unsafe characters in the path (a raw space can
         # never travel in a request line); the Worker still sees the
@@ -154,6 +160,18 @@ class Harness:
             parsed = {"_raw": text}
         parsed["_http_status"] = status
         parsed["_raw_text"] = text[:2000]
+        # A live session must never die mid-run. If it does, something
+        # outside this run touched the DB (a restore wipes sessions);
+        # abort instead of logging a flood of bogus 401 findings.
+        # Only the harness's own live tokens count: phases deliberately
+        # send garbage tokens and expect a 401 for those.
+        # Calls that knowingly use a dead token pass allow_dead=True.
+        if token and not allow_dead and status == 401 and \
+                parsed.get("code") == "SESSION_EXPIRED" and \
+                token in {self.admin_token, self.teacher_token,
+                          self.parent_token}:
+            raise AuthDied("%s %s: session died mid-run (token %.8s...)" % (
+                method, path, token))
         return (status, parsed)
 
     @staticmethod
@@ -437,22 +455,114 @@ def run(h, public_only=False):
                "no admin token, authenticated phases skipped",
                "admin token supplied for full run", "bug")
         return
+    # Record the live session count before bootstrap creates the fuzz
+    # sessions: cleanup must return to (this count - 1), the -1 being
+    # the minted admin token it deletes.
+    h.sessions_at_start = None
+    _rows = _d1_select("SELECT COUNT(*) AS n FROM sessions;")
+    if _rows:
+        h.sessions_at_start = _rows[0].get("n")
     if not bootstrap(h):
         return
-    phase_unauth_roles(h)
-    phase_wrong_types(h)
-    phase_dates(h)
-    phase_path_ids(h)
-    phase_fees(h)
-    phase_timetable(h)
-    phase_attendance_marks(h)
-    phase_misc_writes(h)
-    phase_drive_backup(h)
-    phase_accounts(h)
-    phase_random_inputs(h)
-    phase_sequences(h)
-    phase_notes_upload(h)
+    try:
+        phase_unauth_roles(h)
+        phase_wrong_types(h)
+        phase_dates(h)
+        phase_path_ids(h)
+        phase_fees(h)
+        phase_timetable(h)
+        phase_attendance_marks(h)
+        phase_misc_writes(h)
+        phase_drive_backup(h)
+        phase_accounts(h)
+        phase_random_inputs(h)
+        phase_sequences(h)
+        phase_notes_upload(h)
+    except AuthDied as e:
+        # Sessions died mid-run (external DB restore is the known cause:
+        # run 4 on 2026-12-02 lost every session and every fuzz row to
+        # one). Findings after that point would be bogus, so stop here;
+        # main()'s finally still runs cleanup.
+        print("AUTH DIED: %s -- aborting run, findings after this point would be bogus" % e, flush=True)
+        h.note("AUTH-DIED", "session died mid-run", str(e),
+               "live session returned 401 SESSION_EXPIRED mid-run",
+               "sessions stay alive for the whole run", "harness")
+        return
     cleanup(h)
+
+
+# Live-DB baseline counts (real data). Cleanup must restore exactly
+# these numbers; _verify_baseline() checks them at the end of cleanup
+# and reports any mismatch as a harness finding instead of passing
+# silently. users 29/30/33, classes 11-19, student hassan 10,
+# requests 21+23 approved, 32+33 rejected, backups 1-6.
+BASELINE = {"users": 3, "classes": 9, "students": 1, "sessions": 1,
+            "access_requests": 4, "fee_settings": 0, "fee_records": 0,
+            "admissions": 0, "backups": 6, "pending": 0}
+# sessions is dynamic: recorded live at run start (see run()), because
+# the count moves when anyone logs in/out. The old hardcoded 4 went
+# stale on 2026-12-03 ~01:19 PKT, when an external admin password
+# reset invalidated every admin session and left exactly 1 live.
+
+
+def _is_fuzz_admission_name(name):
+    """Admissions rows the CSV-import cases can create. The ' OR 1=1 --
+    probe and the 5000-char name do NOT start with 'Fuzz', so a
+    startswith check misses them (that is how admissions 12/13 survived
+    run 7). Real admission names are never 200+ chars."""
+    name = name or ""
+    return name.startswith("Fuzz") or name == "' OR 1=1 --" or len(name) > 200
+
+
+def _track_admission_rows(h, rows):
+    for row in rows or []:
+        if _is_fuzz_admission_name(row.get("studentName")) \
+                and row.get("id") not in h.state["created"]["admissions"]:
+            _track(h, "admissions", row["id"])
+
+
+def _sweep_fuzz_rows(h):
+    """Find fuzz rows the state file never learned about (a POST that
+    returned NETERR may still have created its row; the run-7 residue
+    had exactly this shape) by listing the admin endpoints and tracking
+    anything with a fuzz marker. Needs a live admin token; silently
+    skipped when the token is dead (the D1 fallbacks below still use
+    the tracked ids)."""
+    admin = h.admin_token
+    if not admin:
+        return
+    try:
+        st, rows = h.req("GET", "/api/admin/requests?status=pending",
+                         token=admin, allow_dead=True)
+        if st == 200:
+            for r in rows.get("requests", []):
+                if (r.get("phone") or "").startswith("030099") \
+                        and r.get("id") not in h.state["created"]["requests"]:
+                    _track(h, "requests", r["id"])
+        st, rows = h.req("GET", "/api/admin/users", token=admin, allow_dead=True)
+        if st == 200:
+            for u in rows.get("users", []):
+                if ((u.get("phone") or "").startswith("030099")
+                        or (u.get("name") or "").startswith("Fuzz")) \
+                        and u.get("id") not in h.state["created"]["users"]:
+                    _track(h, "users", u["id"])
+        st, rows = h.req("GET", "/api/classes", token=admin, allow_dead=True)
+        if st == 200:
+            for c in rows.get("classes", []):
+                if (c.get("name") or "").startswith("FuzzClass-") \
+                        and c.get("id") not in h.state["created"]["classes"]:
+                    _track(h, "classes", c["id"])
+        st, rows = h.req("GET", "/api/students", token=admin, allow_dead=True)
+        if st == 200:
+            for s in rows.get("students", []):
+                if (s.get("name") or "").startswith("Fuzz") \
+                        and s.get("id") not in h.state["created"]["students"]:
+                    _track(h, "students", s["id"])
+        st, rows = h.req("GET", "/api/admin/admissions", token=admin, allow_dead=True)
+        if st == 200:
+            _track_admission_rows(h, rows.get("admissions", []))
+    except Exception as e:
+        print("fuzz sweep skipped: %s" % e, flush=True)
 
 
 def cleanup(h):
@@ -462,13 +572,28 @@ def cleanup(h):
     admin = h.admin_token
     created = h.state.get("created", {})
     print("cleanup: state=%s" % h.state_path, flush=True)
+    if not os.environ.get("CLOUDFLARE_API_TOKEN"):
+        # Every D1 delete below needs this token; without it only the
+        # API deletes run, and the residue survives silently.
+        print("CLEANUP WARNING: CLOUDFLARE_API_TOKEN is not set -- D1 deletes cannot run; test rows may survive", flush=True)
+        h.note("CLEANUP-NO-TOKEN", "D1 cleanup without Cloudflare token", "env",
+               "CLOUDFLARE_API_TOKEN unset; all D1 deletes will fail",
+               "Cloudflare token present for cleanup", "harness")
+    # Pick up rows the state file never learned about (NETERR creates).
+    _sweep_fuzz_rows(h)
+    created = h.state.get("created", {})
     # Log the test sessions out through the API (deletes those rows).
+    # These tokens may already be dead (e.g. after an external restore),
+    # so a 401 there is not an abort.
     for tok in (h.state.get("tokens") or {}).values():
         if tok:
-            h.req("POST", "/api/logout", token=tok)
-    # Content rows through the API (DELETE endpoints).
+            h.req("POST", "/api/logout", token=tok, allow_dead=True)
+    # Content rows through the API (DELETE endpoints). Cleanup runs
+    # twice (run() ends with it and main()'s finally repeats it), and
+    # the second pass runs after the minted admin token is deleted, so
+    # a dead token here is fine, never an abort.
     def api_delete(path, token):
-        st, b = h.req("DELETE", path, token=token)
+        st, b = h.req("DELETE", path, token=token, allow_dead=True)
         return st
     for kind, path_t in (("fee_records", "/api/admin/fees/records/%s"),
                          ("timetable", "/api/timetable/%s"),
@@ -488,6 +613,28 @@ def cleanup(h):
         api_delete("/api/students/%s" % ident, admin)
     for ident in list(created.get("classes", [])):
         api_delete("/api/classes/%s" % ident, admin)
+    # D1 fallback for every content row the API pass may have missed.
+    # A dead admin token makes every API delete above fail silently, and
+    # that is how a whole run's rows survived once (run 7: users 51/52,
+    # class 32, students 30/31, requests 68-70, fees, admissions and all
+    # content rows left behind). Only this run's tracked ids, children
+    # before parents. Attendance/marks/staff-attendance have no API
+    # delete at all, so they are deleted here by their parent id.
+    _d1_in("marks", "exam_id", created.get("exams", []), h)
+    _d1_in("attendance", "student_id", created.get("students", []), h)
+    _d1_in("homework", "id", created.get("homework", []), h)
+    _d1_in("exams", "id", created.get("exams", []), h)
+    _d1_in("diary", "id", created.get("diary", []), h)
+    _d1_in("notices", "id", created.get("notices", []), h)
+    _d1_in("messages", "id", created.get("messages", []), h)
+    _d1_in("teaching_logs", "id", created.get("logs", []), h)
+    _d1_in("timetable", "id", created.get("timetable", []), h)
+    _d1_in("fee_records", "id", created.get("fee_records", []), h)
+    _d1_in("syllabus_topics", "id", created.get("topics", []), h)
+    _d1_in("courses", "id", created.get("courses", []), h)
+    _d1_in("notes_files", "teacher_id", created.get("users", []), h)
+    _d1_in("staff_attendance", "teacher_id", created.get("users", []), h)
+    _d1_in("parent_links", "student_id", created.get("students", []), h)
     # Admissions created by this run (fuzz rows only, by id).
     _d1_in("admissions", "id", created.get("admissions", []), h)
     # Instructions have no API delete; remove this run's rows by id.
@@ -510,13 +657,147 @@ def cleanup(h):
             _d1_in(table, col, uids, h)
         _d1_in("users", "id", uids, h)
     _d1_in("access_requests", "id", created.get("requests", []), h)
+    # Last resort for classes the API refused (a 409 if a child row was
+    # still present when the API delete ran: run 6 left FuzzClass-7039
+    # behind this way). Students are deleted by D1 here first: they
+    # have no D1 fallback above, and students.class_id REFERENCES
+    # classes(id) with NO cascade, so a surviving student makes the
+    # class delete fail with FOREIGN KEY constraint failed (run 8:
+    # student 32 stranded class 33). Attendance/marks are already gone.
+    _d1_in("students", "id", created.get("students", []), h)
+    _d1_in("classes", "id", created.get("classes", []), h)
     # The minted admin session token for this run (env var, never in a file).
     tok = os.environ.get("FUZZ_ADMIN_TOKEN")
     if tok:
         _d1("DELETE FROM sessions WHERE token = '%s';" % tok.replace("'", "''"))
     # Snapshot created by the backups/run probe, if any.
     _d1_in("backups", "id", created.get("backups", []), h)
+    _verify_cleanup(h)
+    _verify_baseline(h)
     print("cleanup done (API deletes + own-row D1 deletes only)", flush=True)
+
+
+def _verify_cleanup(h):
+    """A leftover test row must be loud, not silent: check that none of
+    this run's tracked ids survive in ANY table the run can write to.
+    The old version checked only 6 tables, so content rows (homework,
+    exams, attendance, marks, messages, courses, ...) survived
+    unnoticed."""
+    created = h.state.get("created", {})
+    checks = [("classes", "id", created.get("classes", [])),
+              ("students", "id", created.get("students", [])),
+              ("users", "id", created.get("users", [])),
+              ("fee_settings", "class_id", created.get("classes", [])),
+              ("fee_records", "id", created.get("fee_records", [])),
+              ("access_requests", "id", created.get("requests", [])),
+              ("homework", "id", created.get("homework", [])),
+              ("exams", "id", created.get("exams", [])),
+              ("diary", "id", created.get("diary", [])),
+              ("notices", "id", created.get("notices", [])),
+              ("messages", "id", created.get("messages", [])),
+              ("courses", "id", created.get("courses", [])),
+              ("syllabus_topics", "id", created.get("topics", [])),
+              ("teaching_logs", "id", created.get("logs", [])),
+              ("timetable", "id", created.get("timetable", [])),
+              ("admissions", "id", created.get("admissions", [])),
+              ("backups", "id", created.get("backups", [])),
+              ("instructions", "id", created.get("instructions", [])),
+              ("attendance", "student_id", created.get("students", [])),
+              ("marks", "exam_id", created.get("exams", [])),
+              ("staff_attendance", "teacher_id", created.get("users", [])),
+              ("password_resets", "user_id", created.get("users", [])),
+              ("parent_links", "student_id", created.get("students", [])),
+              ("teacher_classes", "teacher_id", created.get("users", [])),
+              ("notes_files", "teacher_id", created.get("users", [])),
+              ("sessions", "user_id", created.get("users", []))]
+    for table, column, ids in checks:
+        ids = sorted({int(x) for x in (ids or [])})
+        if not ids:
+            continue
+        rows = _d1_select("SELECT %s FROM %s WHERE %s IN (%s);" % (
+            column, table, column, ",".join(map(str, ids))))
+        if rows:
+            h.note("CLEANUP-LEFTOVER", "leftover %s.%s" % (table, column),
+                   [r[column] for r in rows],
+                   "these test rows survived cleanup",
+                   "no test rows remain", "harness")
+    # The minted admin session for this run must be gone too.
+    tok = os.environ.get("FUZZ_ADMIN_TOKEN")
+    if tok:
+        rows = _d1_select(
+            "SELECT token FROM sessions WHERE token = '%s';" % tok.replace("'", "''"))
+        if rows:
+            h.note("CLEANUP-LEFTOVER", "leftover minted admin session", tok[:8],
+                   "the minted admin session token survived cleanup",
+                   "no test sessions remain", "harness")
+
+
+def _verify_baseline(h):
+    """Final gate: live table counts must equal the known baseline
+    exactly. A count above baseline means a test row survived somewhere
+    (tracked or not); report it instead of passing silently."""
+    rows = _d1_select(
+        "SELECT (SELECT COUNT(*) FROM users) AS users,"
+        " (SELECT COUNT(*) FROM classes) AS classes,"
+        " (SELECT COUNT(*) FROM students) AS students,"
+        " (SELECT COUNT(*) FROM sessions) AS sessions,"
+        " (SELECT COUNT(*) FROM access_requests) AS access_requests,"
+        " (SELECT COUNT(*) FROM fee_settings) AS fee_settings,"
+        " (SELECT COUNT(*) FROM fee_records) AS fee_records,"
+        " (SELECT COUNT(*) FROM admissions) AS admissions,"
+        " (SELECT COUNT(*) FROM backups) AS backups,"
+        " (SELECT COUNT(*) FROM access_requests WHERE status='pending') AS pending;")
+    if not rows:
+        h.note("BASELINE-UNKNOWN", "baseline count query", "counts",
+               "could not read live counts; baseline unverified",
+               "live counts equal BASELINE", "harness")
+        return
+    live = rows[0]
+    # Sessions are dynamic: expected final count is the live count at
+    # run start minus the minted admin token cleanup deletes. Any other
+    # difference means a session appeared or vanished mid-run.
+    want_sessions = getattr(h, "sessions_at_start", None)
+    want_sessions = (want_sessions - 1) if isinstance(want_sessions, int) \
+        else BASELINE["sessions"]
+    for key, want in BASELINE.items():
+        if key == "sessions":
+            want = want_sessions
+        got = live.get(key)
+        if got != want:
+            h.note("BASELINE-MISMATCH", "baseline %s" % key, got,
+                   "live %s=%s, baseline %s" % (key, got, want),
+                   "live counts equal BASELINE", "harness")
+    print("baseline check: %s" % {k: live.get(k) for k in BASELINE}, flush=True)
+
+
+def _d1_select(sql):
+    """Single-statement D1 SELECT for the cleanup verifier. Returns the
+    result rows (list of dicts), or [] on failure (failure is printed)."""
+    import subprocess
+    import json as _json
+    env = dict(os.environ)
+    try:
+        proc = subprocess.run(["npx", "--yes", "wrangler", "d1", "execute",
+                               "dar-e-ilm-portal-db", "--remote", "--command", sql],
+                              cwd=os.path.expanduser("~/workspace/dar-e-ilm-portal-api"),
+                              env=env, capture_output=True, text=True, timeout=120)
+        # wrangler prints a JSON array with one object:
+        # [{"results": [...], "success": ..., "meta": ...}]. A plain
+        # json.loads() on the first "{" fails with "Extra data" on the
+        # trailing "]" (that bug made the whole verifier return [] and
+        # silently pass on run 8), so decode only the first value.
+        out = proc.stdout
+        idx = out.find("[")
+        if idx < 0:
+            print("cleanup verify got no JSON for %s" % sql, flush=True)
+            return []
+        dec = _json.JSONDecoder()
+        data, _ = dec.raw_decode(out[idx:])
+        obj = data[0] if isinstance(data, list) and data else {}
+        return obj.get("results", []) or []
+    except Exception as e:
+        print("cleanup verify failed for %s: %s" % (sql, e), flush=True)
+        return []
 
 
 def _d1_in(table, column, ids, h=None):
@@ -544,7 +825,7 @@ def _d1(sql):
                               cwd=os.path.expanduser("~/workspace/dar-e-ilm-portal-api"),
                               env=env, capture_output=True, text=True, timeout=120)
         if proc.returncode != 0:
-            print("D1 cleanup FAILED (%s): %s" % (sql, (proc.stderr or proc.stdout or "")[:300]),
+            print("D1 cleanup FAILED (%s): %s" % (sql, (proc.stderr or proc.stdout or "")[:1000]),
                   flush=True)
             return False
         return True
@@ -1207,7 +1488,9 @@ def phase_attendance_marks(h):
                   body={"classId": fc, "date": "2028-02-29",
                         "entries": [{"studentId": fs, "status": "Present"}]})
     if h.expect_ok("ATT-LEAP", "attendance on 2028-02-29", "2028-02-29", st, b, ok=(200,)):
-        _track(h, "attendance", b["entries"][0]["studentId"])
+        # Attendance rows have no API delete and no tracked id: cleanup
+        # deletes them by fuzz student id, so nothing to track here.
+        pass
     st, b = h.req("POST", "/api/attendance", token=teacher,
                   body={"classId": fc, "date": "2028-02-29",
                         "entries": [{"studentId": fs, "status": "Late"}]})
@@ -1401,10 +1684,11 @@ def phase_misc_writes(h):
         h.check("MISC-26", "admissions CSV import case %d" % i, raw[:40], st, b,
                 {200, 400})
         if st == 200:
-            st2, b2 = h.req("GET", "/api/admin/admissions?q=Fuzz", token=admin)
-            for row in b2.get("admissions", []):
-                if row.get("studentName", "").startswith("Fuzz") and row.get("id") not in h.state["created"]["admissions"]:
-                    _track(h, "admissions", row["id"])
+            # Unfiltered sweep: the '?q=Fuzz' sweep missed the
+            # "' OR 1=1 --" and 5000-char rows (admissions 12/13 of
+            # run 7), which then survived cleanup.
+            st2, b2 = h.req("GET", "/api/admin/admissions", token=admin)
+            _track_admission_rows(h, b2.get("admissions", []))
     # Admissions list filters.
     for q in ["?status=pending", "?status=added", "?status=dismissed", "?q=Fuzz"]:
         st, b = h.req("GET", "/api/admin/admissions" + q, token=admin)
@@ -1748,7 +2032,13 @@ def phase_notes_upload(h):
                          (h.parent_token, "parent", {403}),
                          (h.teacher_token, "teacher", {500})):
         req = _u.Request(BASE + "/api/notes-files/upload", data=body, method="POST",
-                         headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+                         headers={"Content-Type": "multipart/form-data; boundary=" + boundary,
+                                  # urllib's default UA trips Cloudflare's
+                                  # 1010 bot check; the curl transport
+                                  # sends this same UA everywhere else.
+                                  "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                                  "(KHTML, like Gecko) Chrome/120.0 Safari/537.36 "
+                                  "Dar-e-Ilm-Fuzz/1.0"})
         if tok:
             req.add_header("Authorization", "Bearer " + tok)
         try:
