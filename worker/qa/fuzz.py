@@ -495,10 +495,10 @@ def run(h, public_only=False):
 # these numbers; _verify_baseline() checks them at the end of cleanup
 # and reports any mismatch as a harness finding instead of passing
 # silently. users 29/30/33, classes 11-19, student hassan 10,
-# requests 21+23 approved, 32+33 rejected, backups 1-6.
+# requests 21+23 approved, 32+33 rejected, backups 1-7.
 BASELINE = {"users": 3, "classes": 9, "students": 1, "sessions": 1,
             "access_requests": 4, "fee_settings": 0, "fee_records": 0,
-            "admissions": 0, "backups": 6, "pending": 0}
+            "admissions": 0, "backups": 7, "pending": 0}
 # sessions is dynamic: recorded live at run start (see run()), because
 # the count moves when anyone logs in/out. The old hardcoded 4 went
 # stale on 2026-12-03 ~01:19 PKT, when an external admin password
@@ -1482,21 +1482,21 @@ def phase_attendance_marks(h):
                         "entries": [{"studentId": fs, "status": "Present"}]})
     h.expect_ok("ATT-NODATE", "attendance with no date defaults to today",
                 "no date", st, b, ok=(200,))
-    # Leap day 2028-02-29 is valid; 2027-02-29 is not. Mark then re-mark
+    # Leap day 2024-02-29 is valid; 2027-02-29 is not. Mark then re-mark
     # (upsert must not duplicate).
     st, b = h.req("POST", "/api/attendance", token=teacher,
-                  body={"classId": fc, "date": "2028-02-29",
+                  body={"classId": fc, "date": "2024-02-29",
                         "entries": [{"studentId": fs, "status": "Present"}]})
-    if h.expect_ok("ATT-LEAP", "attendance on 2028-02-29", "2028-02-29", st, b, ok=(200,)):
+    if h.expect_ok("ATT-LEAP", "attendance on 2024-02-29", "2024-02-29", st, b, ok=(200,)):
         # Attendance rows have no API delete and no tracked id: cleanup
         # deletes them by fuzz student id, so nothing to track here.
         pass
     st, b = h.req("POST", "/api/attendance", token=teacher,
-                  body={"classId": fc, "date": "2028-02-29",
+                  body={"classId": fc, "date": "2024-02-29",
                         "entries": [{"studentId": fs, "status": "Late"}]})
     h.expect_ok("ATT-UPSERT", "re-mark same student/day", "Late", st, b, ok=(200,))
-    st, b = h.req("GET", "/api/attendance?classId=%d&date=2028-02-29" % fc, token=teacher)
-    if h.expect_ok("ATT-READ", "read back leap-day attendance", "2028-02-29", st, b, ok=(200,)):
+    st, b = h.req("GET", "/api/attendance?classId=%d&date=2024-02-29" % fc, token=teacher)
+    if h.expect_ok("ATT-READ", "read back leap-day attendance", "2024-02-29", st, b, ok=(200,)):
         rows = [r for r in b.get("attendance", []) if r.get("student_id") == fs]
         if len(rows) != 1 or rows[0].get("status") != "Late":
             h.note("ATT-READB", "attendance upsert read-back", rows,

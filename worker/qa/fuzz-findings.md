@@ -191,3 +191,15 @@ alone). The sessions baseline is now recorded live at run start.
 ## Run 2026-12-02 20:53 PKT (1107 cases, 0 bugs, 0 notes)
 
 Clean run. No unexpected results.
+
+## Run 2026-12-03 03:04 PKT (1107 cases, 3 bugs, 2 notes)
+
+- **ATT-LEAP** [bug] `attendance on 2028-02-29` — input `2028-02-29` — observed: HTTP 400 body={"error":"Attendance date cannot be in the future."} — expected: status in [200], clean error
+- **ATT-UPSERT** [bug] `re-mark same student/day` — input `Late` — observed: HTTP 400 body={"error":"Attendance date cannot be in the future."} — expected: status in [200], clean error
+- **ATT-READB** [bug] `attendance upsert read-back` — input `[]` — observed: expected exactly 1 Late row, got [] — expected: 1 row, status Late
+- **BASELINE-MISMATCH** [harness] `baseline backups` — input `7` — observed: live backups=7, baseline 6 — expected: live counts equal BASELINE
+- **BASELINE-MISMATCH** [harness] `baseline backups` — input `7` — observed: live backups=7, baseline 6 — expected: live counts equal BASELINE
+
+## Run 2026-12-03 03:33 PKT (1107 cases, 0 bugs, 0 notes)
+
+Clean run. No unexpected results.
