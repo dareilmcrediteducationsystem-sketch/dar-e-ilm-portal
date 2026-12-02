@@ -391,7 +391,7 @@ async function feeRowsForStudents(env, students, period) {
       period,
       due,
       paid,
-      status: rec ? rec.status : "unpaid",
+      status: feeStatusFor(paid, due),
       paidAt: rec ? rec.paid_at || null : null,
       method: rec ? rec.method || null : null,
       receiptNo: rec ? rec.receipt_no || null : null,
@@ -667,7 +667,7 @@ async function handleFetch(request, env, ctx) {
     const { salt, hash } = await hashPassword(password);
     const res = await env.DB.prepare(
       "INSERT INTO users (name, phone, email, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'admin', 'active')"
-    ).bind(name.trim(), (phone || "").trim(), email.trim().toLowerCase(), hash, salt).run();
+    ).bind(name.trim(), normalizePhone(phone || ""), email.trim().toLowerCase(), hash, salt).run();
     const classCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM classes").first();
     if ((classCount?.n || 0) === 0) {
       for (const className of SCHOOL.classes) {
@@ -692,17 +692,18 @@ async function handleFetch(request, env, ctx) {
     if (role === "parent" && (!isNonEmptyString(childName) || !isNonEmptyString(childClass))) {
       return err("Child name and child class are required for a parent.", 400);
     }
-    const existingUser = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(phone.trim()).first();
+    const normPhone = normalizePhone(phone);
+    const existingUser = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(normPhone).first();
     if (existingUser) return err("This phone number is already registered.", 409);
     const pending = await env.DB.prepare(
       "SELECT id FROM access_requests WHERE phone = ? AND status = 'pending'"
-    ).bind(phone.trim()).first();
+    ).bind(normPhone).first();
     if (pending) return err("A request for this phone number is already waiting for approval.", 409);
     const { salt, hash } = await hashPassword(password);
     const res = await env.DB.prepare(
       "INSERT INTO access_requests (name, phone, password_hash, salt, role, class_name, subject, child_name, child_class, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
     ).bind(
-      name.trim(), phone.trim(), hash, salt, role,
+      name.trim(), normPhone, hash, salt, role,
       className ? String(className).trim() : null,
       subject ? String(subject).trim() : null,
       childName ? String(childName).trim() : null,
@@ -733,12 +734,12 @@ async function handleFetch(request, env, ctx) {
     const byEmail = loginId.indexOf("@") !== -1;
     const user = byEmail
       ? await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(loginId.toLowerCase()).first()
-      : await env.DB.prepare("SELECT * FROM users WHERE phone = ?").bind(loginId).first();
+      : await env.DB.prepare("SELECT * FROM users WHERE phone = ?").bind(normalizePhone(loginId)).first();
     if (!user) {
       if (!byEmail) {
         const reqRow = await env.DB.prepare(
           "SELECT status FROM access_requests WHERE phone = ? ORDER BY id DESC LIMIT 1"
-        ).bind(loginId).first();
+        ).bind(normalizePhone(loginId)).first();
         if (reqRow && reqRow.status === "pending") {
           return err("Your request is waiting for admin approval. Please wait for approval before logging in.", 403);
         }
@@ -827,6 +828,9 @@ async function handleFetch(request, env, ctx) {
     const roleErr = requireRole(user, ["admin"]);
     if (roleErr) return roleErr;
     const status = url.searchParams.get("status");
+    if (status && !["pending", "approved", "rejected"].includes(status)) {
+      return err("Status must be pending, approved or rejected.", 400);
+    }
     let rows;
     if (status && ["pending", "approved", "rejected"].includes(status)) {
       rows = await env.DB.prepare("SELECT * FROM access_requests WHERE status = ? ORDER BY created_at DESC, id DESC").bind(status).all();
@@ -852,7 +856,7 @@ async function handleFetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
     const { classId, studentId, newStudentName, newStudentClassId } = body;
-    const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(reqRow.phone).first();
+    const existing = await env.DB.prepare("SELECT id FROM users WHERE phone = ?").bind(normalizePhone(reqRow.phone)).first();
     if (existing) return err("This phone number is already registered.", 409);
     let studentToLink = null;
     if (reqRow.role === "teacher") {
@@ -916,7 +920,24 @@ async function handleFetch(request, env, ctx) {
     } else {
       rows = await env.DB.prepare("SELECT * FROM users ORDER BY name ASC").all();
     }
-    return json({ users: (rows.results || []).map(publicUser) });
+    const users = (rows.results || []).map(publicUser);
+    // Assignments, so the admin can see at a glance what each account is
+    // linked to (F16): classes for teachers, children for parents.
+    const tc = await env.DB.prepare(
+      "SELECT tc.teacher_id AS teacher_id, c.name AS name FROM teacher_classes tc JOIN classes c ON c.id = tc.class_id ORDER BY c.name ASC"
+    ).all();
+    const pl = await env.DB.prepare(
+      "SELECT pl.parent_id AS parent_id, s.name AS name FROM parent_links pl JOIN students s ON s.id = pl.student_id ORDER BY s.name ASC"
+    ).all();
+    const classByTeacher = {};
+    (tc.results || []).forEach(function (r) { (classByTeacher[r.teacher_id] = classByTeacher[r.teacher_id] || []).push(r.name); });
+    const childrenByParent = {};
+    (pl.results || []).forEach(function (r) { (childrenByParent[r.parent_id] = childrenByParent[r.parent_id] || []).push(r.name); });
+    users.forEach(function (u) {
+      if (u.role === "teacher") u.classes = classByTeacher[u.id] || [];
+      if (u.role === "parent") u.children = childrenByParent[u.id] || [];
+    });
+    return json({ users: users });
   }
 
   if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "users" && (seg[4] === "deactivate" || seg[4] === "reactivate")) {
@@ -1649,8 +1670,8 @@ async function handleFetch(request, env, ctx) {
     if (body === null) return err("Invalid JSON.", 400);
     const classId = Number(body.classId);
     const totalMarks = Number(body.totalMarks ?? body.total_marks);
-    if (!classId || !isNonEmptyString(body.title) || !Number.isFinite(totalMarks) || totalMarks <= 0) {
-      return err("Class, title and total marks above 0 are required.", 400);
+    if (!classId || !isNonEmptyString(body.title) || !Number.isInteger(totalMarks) || totalMarks <= 0) {
+      return err("Class, title and whole-number total marks above 0 are required.", 400);
     }
     if (body.date && !isValidDate(body.date)) return err("Date must be YYYY-MM-DD.", 400);
     if (user.role === "teacher" && !(await teacherClassIds(env, user.id)).includes(classId)) {
@@ -1703,8 +1724,8 @@ async function handleFetch(request, env, ctx) {
     for (const e of list) {
       const studentId = Number(e.studentId ?? e.student_id);
       const obtained = Number(e.marksObtained ?? e.marks_obtained);
-      if (!Number.isInteger(studentId) || !Number.isFinite(obtained) || obtained < 0 || obtained > Number(exam.total_marks)) {
-        return err("Marks must be between 0 and the exam total.", 400);
+      if (!Number.isInteger(studentId) || !Number.isInteger(obtained) || obtained < 0 || obtained > Number(exam.total_marks)) {
+        return err("Marks must be a whole number between 0 and the exam total.", 400);
       }
       const student = await env.DB.prepare("SELECT id FROM students WHERE id = ? AND class_id = ?").bind(studentId, exam.class_id).first();
       if (!student) return err("Student " + studentId + " is not in this exam class.", 400);
@@ -1838,6 +1859,18 @@ async function handleFetch(request, env, ctx) {
     if (authErr) return authErr;
     const teacherId = Number(seg[3]);
     if (!Number.isInteger(teacherId)) return err("Teacher not found.", 404);
+    if (user.role === "teacher" && teacherId !== user.id) {
+      return err("You can only see your own timetable.", 403);
+    }
+    if (user.role === "parent") {
+      const parentIds = await parentClassIds(env, user.id);
+      const shared = parentIds.length
+        ? await env.DB.prepare(
+            "SELECT 1 AS ok FROM timetable WHERE teacher_id = ? AND class_id IN (" + parentIds.map(() => "?").join(",") + ") LIMIT 1"
+          ).bind(teacherId, ...parentIds).first()
+        : null;
+      if (!shared) return err("You are not allowed to see this teacher.", 403);
+    }
     const rows = await env.DB.prepare(
       "SELECT t.*, c.name AS class_name FROM timetable t JOIN classes c ON c.id = t.class_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
     ).bind(teacherId).all();
@@ -1855,20 +1888,35 @@ async function handleFetch(request, env, ctx) {
     if (authErr) return authErr;
     const classId = url.searchParams.get("classId");
     const teacherId = url.searchParams.get("teacherId");
-    let rows;
+    // Scope reads by role, like homework/exams/diary: admin sees all,
+    // teachers see their own classes, parents see only their child's class.
+    let allowedClassIds = null;
+    if (user.role === "teacher") allowedClassIds = await teacherClassIds(env, user.id);
+    else if (user.role === "parent") allowedClassIds = await parentClassIds(env, user.id);
+    const conditions = [];
+    const binds = [];
     if (classId) {
-      rows = await env.DB.prepare(
-        "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id WHERE t.class_id = ? ORDER BY t.start_time ASC"
-      ).bind(Number(classId)).all();
-    } else if (teacherId) {
-      rows = await env.DB.prepare(
-        "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id WHERE t.teacher_id = ? ORDER BY t.start_time ASC"
-      ).bind(Number(teacherId)).all();
-    } else {
-      rows = await env.DB.prepare(
-        "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id ORDER BY t.start_time ASC"
-      ).all();
+      if (allowedClassIds && !allowedClassIds.includes(Number(classId))) {
+        return err("You are not allowed to see this class.", 403);
+      }
+      conditions.push("t.class_id = ?");
+      binds.push(Number(classId));
+    } else if (allowedClassIds) {
+      if (!allowedClassIds.length) return json({ timetable: [] });
+      conditions.push("t.class_id IN (" + allowedClassIds.map(() => "?").join(",") + ")");
+      binds.push(...allowedClassIds);
     }
+    if (teacherId) {
+      if (user.role === "teacher" && Number(teacherId) !== user.id) {
+        return err("You can only see your own timetable.", 403);
+      }
+      conditions.push("t.teacher_id = ?");
+      binds.push(Number(teacherId));
+    }
+    const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
+    const rows = await env.DB.prepare(
+      "SELECT t.*, c.name AS class_name, u.name AS teacher_name FROM timetable t JOIN classes c ON c.id = t.class_id JOIN users u ON u.id = t.teacher_id" + where + " ORDER BY t.start_time ASC"
+    ).bind(...binds).all();
     return json({ timetable: rows.results || [] });
   }
 
@@ -2334,6 +2382,7 @@ async function handleFetch(request, env, ctx) {
     const courseIdRaw = form.get("courseId");
     const classId = classIdRaw ? Number(classIdRaw) : null;
     const courseId = courseIdRaw ? Number(courseIdRaw) : null;
+    if (!classId) return err("A class is required.", 400);
     if (classId) {
       const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
       if (!cls) return err("Class not found.", 404);
@@ -2575,6 +2624,7 @@ async function handleFetch(request, env, ctx) {
     for (const r of rows) {
       totals.due += r.due;
       totals.collected += r.paid;
+      if (!r.feeSet) continue;
       if (r.status === "paid") totals.paidCount += 1;
       else if (r.status === "partial") totals.partialCount += 1;
       else totals.unpaidCount += 1;
@@ -2602,11 +2652,13 @@ async function handleFetch(request, env, ctx) {
     const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
     const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
     if (due === null) return err("Fee not set for this class", 400);
-    const status = feeStatusFor(amountPaid, due);
+    const totalPaid = (existing ? Number(existing.amount_paid) : 0) + amountPaid;
+    if (totalPaid > due) return err("Payment is more than the amount due.", 400);
+    const status = feeStatusFor(totalPaid, due);
     const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
     const note = body.note ? String(body.note).trim() : null;
     await env.DB.prepare(
-      "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
+      "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = fee_records.amount_paid + excluded.amount_paid, status = excluded.status, paid_at = excluded.paid_at, method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
     ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
     const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
     return json({ record: feeRecordRow(record) }, 201);
@@ -2623,14 +2675,18 @@ async function handleFetch(request, env, ctx) {
     if (!record) return err("Fee record not found.", 404);
     const amountPaid = body.amountPaid === undefined ? Number(record.amount_paid) : body.amountPaid;
     if (!Number.isInteger(amountPaid) || amountPaid < 0) return err("Amount paid must be a whole number of rupees, 0 or more.", 400);
+    const editStudent = await env.DB.prepare("SELECT class_id FROM students WHERE id = ?").bind(record.student_id).first();
+    const editSetting = editStudent ? await fetchFeeSetting(env, editStudent.class_id) : null;
+    const editDue = editSetting ? Number(editSetting.amount) : Number(record.amount_due);
+    if (body.amountPaid !== undefined && amountPaid > editDue) return err("Payment is more than the amount due.", 400);
     const method = body.method === undefined ? record.method : (body.method ? String(body.method).trim() : null);
     if (method !== null && !["cash", "bank", "online", "other"].includes(method)) return err("Method must be cash, bank, online or other.", 400);
     const receiptNo = body.receiptNo === undefined ? record.receipt_no : (body.receiptNo ? String(body.receiptNo).trim() : null);
     const note = body.note === undefined ? record.note : (body.note ? String(body.note).trim() : null);
-    const status = feeStatusFor(amountPaid, Number(record.amount_due));
+    const status = feeStatusFor(amountPaid, editDue);
     await env.DB.prepare(
-      "UPDATE fee_records SET amount_paid = ?, status = ?, paid_at = CASE WHEN ? > 0 THEN COALESCE(paid_at, datetime('now')) ELSE NULL END, method = ?, receipt_no = ?, note = ?, recorded_by = ?, updated_at = datetime('now') WHERE id = ?"
-    ).bind(amountPaid, status, amountPaid, method, receiptNo, note, user.id, recordId).run();
+      "UPDATE fee_records SET amount_due = ?, amount_paid = ?, status = ?, paid_at = CASE WHEN ? > 0 THEN COALESCE(paid_at, datetime('now')) ELSE NULL END, method = ?, receipt_no = ?, note = ?, recorded_by = ?, updated_at = datetime('now') WHERE id = ?"
+    ).bind(editDue, amountPaid, status, amountPaid, method, receiptNo, note, user.id, recordId).run();
     const updated = await env.DB.prepare("SELECT * FROM fee_records WHERE id = ?").bind(recordId).first();
     return json({ record: feeRecordRow(updated) });
   }
@@ -2651,9 +2707,16 @@ async function handleFetch(request, env, ctx) {
     if (roleErr) return roleErr;
     const period = url.searchParams.get("period") || currentMonthInPKT();
     if (!isValidMonth(period)) return err("Period must be YYYY-MM.", 400);
-    const studentRows = await env.DB.prepare(
-      "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC"
-    ).all();
+    const classIdParam = url.searchParams.get("classId");
+    const classId = classIdParam ? Number(classIdParam) : null;
+    if (classIdParam && (!Number.isInteger(classId) || classId <= 0)) return err("Class not found.", 404);
+    if (classId) {
+      const cls = await env.DB.prepare("SELECT id FROM classes WHERE id = ?").bind(classId).first();
+      if (!cls) return err("Class not found.", 404);
+    }
+    const studentRows = classId
+      ? await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id WHERE s.class_id = ? ORDER BY c.name ASC, s.name ASC").bind(classId).all()
+      : await env.DB.prepare("SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id ORDER BY c.name ASC, s.name ASC").all();
     const feeRows = await feeRowsForStudents(env, studentRows.results || [], period);
     const csvRows = feeRows.map((r) => ({
       student: r.studentName,
@@ -2661,13 +2724,22 @@ async function handleFetch(request, env, ctx) {
       period: r.period,
       due: r.due,
       paid: r.paid,
+      pending: r.due - r.paid,
       status: r.status,
+      fee_set: r.feeSet ? "yes" : "no",
       method: r.method || "",
       receipt_no: r.receiptNo || "",
       paid_at: r.paidAt || "",
     }));
-    const header = "student,class,period,due,paid,status,method,receipt_no,paid_at\n";
-    return textResponse(csvRows.length ? toCsv(csvRows) : header, 200);
+    let totalDue = 0, totalPaid = 0;
+    for (const r of feeRows) { totalDue += r.due; totalPaid += r.paid; }
+    csvRows.push({
+      student: "TOTAL", class: "", period,
+      due: totalDue, paid: totalPaid, pending: totalDue - totalPaid,
+      status: "", fee_set: "", method: "", receipt_no: "", paid_at: "",
+    });
+    const header = "student,class,period,due,paid,pending,status,fee_set,method,receipt_no,paid_at\n";
+    return textResponse(csvRows.length > 1 ? toCsv(csvRows) : header, 200);
   }
 
   // ---- Fees: teacher view (own classes only) ----
@@ -2729,11 +2801,13 @@ async function handleFetch(request, env, ctx) {
     const existing = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
     const due = setting ? Number(setting.amount) : existing ? Number(existing.amount_due) : null;
     if (due === null) return err("Fee not set for this class", 400);
-    const status = feeStatusFor(amountPaid, due);
+    const totalPaid = (existing ? Number(existing.amount_paid) : 0) + amountPaid;
+    if (totalPaid > due) return err("Payment is more than the amount due.", 400);
+    const status = feeStatusFor(totalPaid, due);
     const receiptNo = body.receiptNo ? String(body.receiptNo).trim() : null;
     const note = body.note ? String(body.note).trim() : null;
     await env.DB.prepare(
-      "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = excluded.amount_paid, status = excluded.status, paid_at = COALESCE(fee_records.paid_at, excluded.paid_at), method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
+      "INSERT INTO fee_records (student_id, period_key, amount_due, amount_paid, status, paid_at, method, receipt_no, note, recorded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, datetime('now'), datetime('now')) ON CONFLICT(student_id, period_key) DO UPDATE SET amount_due = excluded.amount_due, amount_paid = fee_records.amount_paid + excluded.amount_paid, status = excluded.status, paid_at = excluded.paid_at, method = excluded.method, receipt_no = excluded.receipt_no, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')"
     ).bind(studentId, period, due, amountPaid, status, method, receiptNo, note, user.id).run();
     const record = await env.DB.prepare("SELECT * FROM fee_records WHERE student_id = ? AND period_key = ?").bind(studentId, period).first();
     return json({ record: feeRecordRow(record) }, 201);

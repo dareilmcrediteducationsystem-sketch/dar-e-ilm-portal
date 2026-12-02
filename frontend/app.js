@@ -448,8 +448,6 @@
       feeHistory: "Payment history",
       feeNoHistory: "No payment history yet.",
       feeNoFeeInfo: "No fee information yet.",
-      feeClassTotals: "Fee totals by class",
-      feeThisMonth: "This month",
       skeletonLoading: "Loading, please wait.",
       admTitle: "Admissions",
       admHint: "New admission form entries arrive here automatically once the Apps Script is installed in the school Google account. Until then, import the sheet as CSV below.",
@@ -572,7 +570,101 @@
       confirmDeleteLecture: "Delete this lecture?",
       confirmDeleteHomework: "Delete this homework?",
       confirmDeleteExam: "Delete this exam? Its marks are deleted too. Use this for a mistaken exam.",
-      confirmDeleteDiary: "Delete this diary note?"
+      confirmDeleteDiary: "Delete this diary note?",
+      /* QA round: new keys for translated errors, labels and confirms. */
+      requestFailed: "Something went wrong. Please try again.",
+      downloadFailed: "Download failed. Please try again.",
+      uploadFailed: "Upload failed. Please try again.",
+      setupNotReady: "The portal is being set up. The school office is connecting it to the school system. Please try again later.",
+      loggedInAs: "Logged in as",
+      roleAdmin: "Admin",
+      roleTeacher: "Teacher",
+      roleParent: "Parent",
+      changePwConfirm: "Confirm new password",
+      pwMismatch: "The two passwords do not match.",
+      pwSameAsCurrent: "The new password must be different from the current password.",
+      invalidPhone: "Enter a valid mobile number, for example 03001234567.",
+      childNameRequired: "Enter the child name.",
+      timeEndAfterStart: "End time must be after start time.",
+      feeAmountTooLarge: "Amount is too large. Enter an amount up to 1,000,000.",
+      nameRequired: "Enter a name.",
+      alreadyExists: "This name already exists.",
+      topicTitleRequired: "Enter a topic title.",
+      admReadFileFailed: "Could not read this file. Please try another file.",
+      confirmMarkAllPresent: "Mark all students in this class present for this date?",
+      confirmMarkPaidFull: "Record the full remaining fee as paid in cash?",
+      pickStudentOrNew: "Pick an existing student, or enter a new student name and class.",
+      fileTooLarge: "The file is larger than 10 MB. Please pick a smaller file.",
+      par_myChildren: "My children",
+      quickJump: "Quick jump",
+      par_timingsText: "8:00-1:30, Friday 8:00-12:00",
+      selectCourseOptional: "Select a course (optional)",
+      teacherLabel: "Teacher",
+      dayLabel: "Day",
+      dateLabel: "Date",
+      statusLabel: "Status",
+      monthLabel: "Month",
+      addClassLabel: "Add a class",
+      classExample: "For example, Class 6",
+      renameLabel: "Rename",
+      classDeleteHint: "A class can only be deleted when it is empty. If it has students or records, the delete is refused and the reason is shown.",
+      addStudentLabel: "Add a student",
+      studentNamePh: "Student name",
+      filterByClass: "Filter by class",
+      allClasses: "All classes",
+      staffHint: "The office marks teachers daily. Pick a teacher in the monthly report to see a day by day view.",
+      staffMarksAll: "All staff marks",
+      thMarked: "Marked",
+      thStudent: "Student",
+      instSendTo: "Send to",
+      instAllTeachers: "All teachers",
+      instTo: "To",
+      yesWord: "Yes",
+      noWord: "Not yet",
+      acknowledgeBtn: "Acknowledge",
+      noticeLabel: "Notice",
+      noticeShowTo: "Show to",
+      noticeAll: "Everyone",
+      noticeTeachers: "Teachers only",
+      noticeParents: "Parents only",
+      msgConversation: "Conversation",
+      msgConversationWith: "Conversation with",
+      msgTitle: "Messages",
+      msgAdminHint: "The admin can message anyone. Pick a conversation to open it.",
+      msgNoConv: "No conversations yet.",
+      msgNoMessages: "No messages in this thread yet.",
+      msgReply: "Reply",
+      msgSend: "Send message",
+      backupDownloadFull: "Download full backup (JSON)",
+      regDownloaded: "{reg} spreadsheet downloaded.",
+      marksRange: "(0 to {total})",
+      adm_deactivateHint: "Deactivating an account stops its login at once. The person is logged out immediately.",
+      adm_assignTitle: "Assign a teacher to a class",
+      adm_linkTitle: "Link a parent to a child",
+      adm_classesLabel: "Classes", adm_childrenLabel: "Children",
+      filterRole: "Filter by role",
+      allRoles: "All roles",
+      sinceWord: "since",
+      thisIsYou: "this is you",
+      childLabel: "Child",
+      adm_pickStudentCreate: "Select a student, or create one below",
+      adm_newNamePh: "Student name, for example {name}",
+      logout: "Log out",
+      campusName: "Depalpur Campus",
+      footAddress: "Pepli Pahar Road, Royal City, Depalpur, District Okara, Punjab, Pakistan",
+      footProject: "A project of Saadat School System and Colleges, Faisalabad",
+      footPrincipal: "Principal: Ahmad Hassan",
+      footAdmin: "Admin: Jameela Sadaf",
+      footTimings: "Timings: 8:00-1:30, Friday 8:00-12:00",
+      footPhone: "Phone / WhatsApp",
+      footEmail: "Email",
+      srvInvalidPhone: "Invalid phone number or password.",
+      srvInvalidEmail: "Invalid email or password.",
+      srvWrongCurrent: "Current password is wrong.",
+      srvStorageNotConfigured: "File storage is not configured.",
+      srvNotLoggedIn: "Not logged in. Please log in first.",
+      srvSessionEnded: "Your session ended. Please log in again.",
+      srvSyncNotConfigured: "Admissions sync is not configured yet."
     },
     ur: {
       schoolName: "دارالعلم کریڈٹ ایجوکیشن سسٹم",
@@ -995,8 +1087,6 @@
       feeHistory: "ادائیگی کی تاریخ",
       feeNoHistory: "ابھی کوئی ادائیگی کی تاریخ نہیں ہے۔",
       feeNoFeeInfo: "ابھی فیس کی کوئی معلومات نہیں ہے۔",
-      feeClassTotals: "کلاس کے حساب سے فیس کا حساب",
-      feeThisMonth: "اس مہینے",
       skeletonLoading: "لوڈ ہو رہا ہے، براہ کرم انتظار کریں۔",
       admTitle: "داخلے",
       admHint: "اسکول کے گوگل اکاؤنٹ میں ایپس اسکرپٹ انسٹال ہونے کے بعد نئے داخلہ فارم کی درخواستیں یہاں خود بخود آ جائیں گی۔ اس وقت تک شیٹ کو نیچے CSV کے طور پر درآمد کریں۔",
@@ -1119,10 +1209,105 @@
       confirmDeleteLecture: "کیا یہ لیکچر حذف کر دیا جائے؟",
       confirmDeleteHomework: "کیا یہ ہوم ورک حذف کر دیا جائے؟",
       confirmDeleteExam: "کیا یہ امتحان حذف کر دیا جائے؟ اس کے نمبر بھی حذف کر دیے جائیں گے۔ غلطی سے بنے امتحان کے لیے استعمال کریں۔",
-      confirmDeleteDiary: "کیا یہ ڈائری نوٹ حذف کر دیا جائے؟"
+      confirmDeleteDiary: "کیا یہ ڈائری نوٹ حذف کر دیا جائے؟",
+      /* QA round: new keys for translated errors, labels and confirms. */
+      requestFailed: "کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔",
+      downloadFailed: "ڈاؤن لوڈ ناکام ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔",
+      uploadFailed: "اپ لوڈ ناکام ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔",
+      setupNotReady: "پورٹل تیار کیا جا رہا ہے۔ اسکول کا دفتر اسے اسکول کے نظام سے جوڑ رہا ہے۔ براہ کرم بعد میں دوبارہ کوشش کریں۔",
+      loggedInAs: "لاگ ان بطور",
+      roleAdmin: "ایڈمن",
+      roleTeacher: "استاد",
+      roleParent: "والدین",
+      changePwConfirm: "نیا پاس ورڈ دوبارہ لکھیں",
+      pwMismatch: "دونوں پاس ورڈ ایک جیسے نہیں ہیں۔",
+      pwSameAsCurrent: "نیا پاس ورڈ موجودہ پاس ورڈ سے مختلف ہونا چاہیے۔",
+      invalidPhone: "صحیح موبائل نمبر درج کریں، مثلاً 03001234567۔",
+      childNameRequired: "بچے کا نام درج کریں۔",
+      timeEndAfterStart: "ختم ہونے کا وقت شروع ہونے کے وقت سے بعد میں ہونا چاہیے۔",
+      feeAmountTooLarge: "رقم بہت زیادہ ہے۔ 1,000,000 تک کی رقم درج کریں۔",
+      nameRequired: "نام درج کریں۔",
+      alreadyExists: "یہ نام پہلے سے موجود ہے۔",
+      topicTitleRequired: "موضوع کا عنوان درج کریں۔",
+      admReadFileFailed: "یہ فائل پڑھی نہیں جا سکی۔ براہ کرم دوسری فائل آزمائیں۔",
+      confirmMarkAllPresent: "کیا اس تاریخ کے لیے اس کلاس کے تمام طلبہ کو حاضر لگا دیا جائے؟",
+      confirmMarkPaidFull: "کیا باقی پوری فیس نقد کے طور پر ادا شدہ درج کر دی جائے؟",
+      pickStudentOrNew: "موجودہ طالب علم منتخب کریں، یا نیا نام اور کلاس درج کریں۔",
+      fileTooLarge: "فائل 10 MB سے بڑی ہے۔ براہ کرم چھوٹی فائل منتخب کریں۔",
+      par_myChildren: "میرے بچے",
+      quickJump: "فوری رسائی",
+      par_timingsText: "8:00-1:30، جمعہ 8:00-12:00",
+      selectCourseOptional: "کورس منتخب کریں (اختیاری)",
+      teacherLabel: "استاد",
+      dayLabel: "دن",
+      dateLabel: "تاریخ",
+      statusLabel: "حالت",
+      monthLabel: "مہینہ",
+      addClassLabel: "کلاس شامل کریں",
+      classExample: "مثلاً، کلاس 6",
+      renameLabel: "نام تبدیل کریں",
+      classDeleteHint: "کلاس صرف اس وقت حذف ہو سکتی ہے جب خالی ہو۔ اگر اس میں طلبہ یا ریکارڈ ہوں تو حذف نہیں ہو گا اور وجہ دکھائی جائے گی۔",
+      addStudentLabel: "طالب علم شامل کریں",
+      studentNamePh: "طالب علم کا نام",
+      filterByClass: "کلاس کے حساب سے فلٹر کریں",
+      allClasses: "تمام کلاسیں",
+      staffHint: "دفتر روزانہ اساتذہ کی حاضری لگاتا ہے۔ دن بہ دن دیکھنے کے لیے ماہانہ رپورٹ میں استاد منتخب کریں۔",
+      staffMarksAll: "عملے کی تمام حاضریاں",
+      thMarked: "لگائی گئی",
+      thStudent: "طالب علم",
+      instSendTo: "بھیجیں",
+      instAllTeachers: "تمام اساتذہ",
+      instTo: "کو",
+      yesWord: "جی ہاں",
+      noWord: "ابھی نہیں",
+      acknowledgeBtn: "تسلیم کریں",
+      noticeLabel: "نوٹس",
+      noticeShowTo: "دکھائیں",
+      noticeAll: "سب کو",
+      noticeTeachers: "صرف اساتذہ",
+      noticeParents: "صرف والدین",
+      msgConversation: "گفتگو",
+      msgConversationWith: "گفتگو بمع",
+      msgTitle: "پیغامات",
+      msgAdminHint: "ایڈمن کسی کو بھی پیغام بھیج سکتا ہے۔ گفتگو کھولنے کے لیے منتخب کریں۔",
+      msgNoConv: "ابھی کوئی گفتگو نہیں ہے۔",
+      msgNoMessages: "اس گفتگو میں ابھی کوئی پیغام نہیں ہے۔",
+      msgReply: "جواب",
+      msgSend: "پیغام بھیجیں",
+      backupDownloadFull: "مکمل بیک اپ ڈاؤن لوڈ کریں (JSON)",
+      regDownloaded: "{reg} اسپریڈ شیٹ ڈاؤن لوڈ کر دی گئی۔",
+      marksRange: "(0 سے {total} تک)",
+      adm_deactivateHint: "اکاؤنٹ غیر فعال کرنے سے اس کا لاگ ان فوراً بند ہو جاتا ہے۔ وہ شخص فوراً لاگ آؤٹ ہو جاتا ہے۔",
+      adm_assignTitle: "استاد کو کلاس دیں",
+      adm_linkTitle: "والدین کو بچے سے جوڑیں",
+      adm_classesLabel: "کلاسیں", adm_childrenLabel: "بچے",
+      filterRole: "کردار کے حساب سے فلٹر کریں",
+      allRoles: "تمام کردار",
+      sinceWord: "سے",
+      thisIsYou: "یہ آپ ہیں",
+      childLabel: "بچہ",
+      adm_pickStudentCreate: "طالب علم منتخب کریں، یا نیچے نیا بنائیں",
+      adm_newNamePh: "طالب علم کا نام، مثلاً {name}",
+      logout: "لاگ آؤٹ",
+      campusName: "دیپالپور کیمپس",
+      footAddress: "پیپلی پہاڑ روڈ، رائل سٹی، دیپالپور، ضلع اوکاڑہ، پنجاب، پاکستان",
+      footProject: "سعادت اسکول سسٹم اینڈ کالجز، فیصل آباد کا ایک منصوبہ",
+      footPrincipal: "پرنسپل: احمد حسن",
+      footAdmin: "ایڈمن: جمیلہ صدف",
+      footTimings: "اوقات: 8:00-1:30، جمعہ 8:00-12:00",
+      footPhone: "فون / واٹس ایپ",
+      footEmail: "ای میل",
+      srvInvalidPhone: "غلط فون نمبر یا پاس ورڈ۔",
+      srvInvalidEmail: "غلط ای میل یا پاس ورڈ۔",
+      srvWrongCurrent: "موجودہ پاس ورڈ غلط ہے۔",
+      srvStorageNotConfigured: "فائل اسٹوریج ترتیب نہیں دی گئی۔",
+      srvNotLoggedIn: "آپ لاگ ان نہیں ہیں۔ براہ کرم پہلے لاگ ان کریں۔",
+      srvSessionEnded: "آپ کا سیشن ختم ہو گیا۔ براہ کرم دوبارہ لاگ ان کریں۔",
+      srvSyncNotConfigured: "داخلہ ہم آہنگی ابھی ترتیب نہیں دی گئی۔"
     }
   };
   var lang = localStorage.getItem(LANG_KEY) || "en";
+  var parentChildIdx = 0;
   /* t(key, vars) looks up the key in the current language, falling back to
      English. vars replaces {name} style placeholders, so one key can carry
      a dynamic value such as a student count. */
@@ -1161,10 +1346,32 @@
   function monthStr() { return todayStr().slice(0, 7); }
   function weekdayName(dateStr) {
     var d = new Date(dateStr + "T12:00:00");
-    return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()];
+    return dayLabel(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()]);
+  }
+  /* Server messages arrive in English. Map the common ones to the current
+     language so Urdu users see Urdu, not raw English. Anything unmapped
+     passes through unchanged. */
+  var SERVER_MESSAGES = {
+    "Invalid phone number or password.": "srvInvalidPhone",
+    "Invalid email or password.": "srvInvalidEmail",
+    "Current password is wrong.": "srvWrongCurrent",
+    "File storage is not configured.": "srvStorageNotConfigured",
+    "Not logged in. Please log in first.": "srvNotLoggedIn",
+    "Your session ended. Please log in again.": "srvSessionEnded",
+    "Admissions sync is not configured yet.": "srvSyncNotConfigured"
+  };
+  function humanError(msg) {
+    var m = String(msg || "");
+    return SERVER_MESSAGES[m] ? t(SERVER_MESSAGES[m]) : m;
+  }
+  var DAYS_UR = ["پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار"];
+  function dayLabel(enDay) {
+    var i = DAYS.indexOf(enDay);
+    if (i === -1) return enDay;
+    return lang === "ur" ? DAYS_UR[i] : enDay;
   }
   function toast(msg) {
-    toastEl.textContent = msg;
+    toastEl.textContent = humanError(msg);
     toastEl.classList.remove("hidden");
     setTimeout(function () { toastEl.classList.add("hidden"); }, 4000);
   }
@@ -1211,7 +1418,7 @@
   /* API helper. Returns parsed JSON, or throws an Error with the server message, word for word. */
   async function api(path, options) {
     options = options || {};
-    if (!API_CONFIGURED) throw new Error("The portal is being set up. The school office is connecting it to the school system. Please try again later.");
+    if (!API_CONFIGURED) throw new Error(t("setupNotReady"));
     var headers = { "Content-Type": "application/json" };
     var token = getToken();
     if (token) headers["Authorization"] = "Bearer " + token;
@@ -1240,16 +1447,21 @@
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
     if (res.status === 401 && token && isSessionExpired(data)) throw sessionExpiredError();
     if (!res.ok) {
-      var msg = (data && data.error) || ("Request failed, status " + res.status + ".");
+      var msg = (data && data.error) || t("requestFailed");
       throw new Error(msg);
     }
     return data;
   }
   /* CSV download helper, for the backup registers. */
   async function apiCsv(path, filename) {
-    if (!API_CONFIGURED) throw new Error("The portal is being set up. Please try again later.");
+    if (!API_CONFIGURED) throw new Error(t("setupNotReady"));
     var token = getToken();
-    var res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + token } });
+    var res;
+    try {
+      res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + token } });
+    } catch (e) {
+      throw new Error(t("networkError"));
+    }
     /* Read the body first: a 401 ends the session only when it says the
        session itself is dead. Any other 401 falls through as a normal
        download error with the server's real message. */
@@ -1257,12 +1469,12 @@
       var errData = null;
       try { errData = await res.json(); } catch (e) { errData = null; }
       if (token && isSessionExpired(errData)) throw sessionExpiredError();
-      throw new Error((errData && errData.error) || ("Download failed, status " + res.status + "."));
+      throw new Error((errData && errData.error) || t("downloadFailed"));
     }
     if (!res.ok) {
       var data = null;
       try { data = await res.json(); } catch (e) { data = null; }
-      throw new Error((data && data.error) || ("Download failed, status " + res.status + "."));
+      throw new Error((data && data.error) || t("downloadFailed"));
     }
     var text = await res.text();
     var blob = new Blob([text], { type: "text/csv" });
@@ -1279,7 +1491,7 @@
     downloadBlob(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }), filename);
   }
   function fieldError(container, err) {
-    if (container) container.innerHTML = '<div class="error">' + esc(err.message || String(err)) + "</div>";
+    if (container) container.innerHTML = '<div class="error">' + esc(humanError(err.message || String(err))) + "</div>";
   }
   function fieldSuccess(container, msg) {
     if (container) container.innerHTML = '<div class="success">' + esc(msg) + "</div>";
@@ -1317,14 +1529,14 @@
     return '<span class="badge-pending">' + esc(t("admPending")) + "</span>";
   }
   function classOptions(selectedId, classes) {
-    var opts = '<option value="">Select a class</option>';
+    var opts = '<option value="">' + esc(t("feeSelectClass")) + "</option>";
     (classes || []).forEach(function (c) {
       opts += '<option value="' + c.id + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + ">" + esc(c.name) + "</option>";
     });
     return opts;
   }
   function dayOptions(selected) {
-    return DAYS.map(function (d) { return '<option' + (d === selected ? " selected" : "") + ">" + d + "</option>"; }).join("");
+    return DAYS.map(function (d) { return '<option value="' + d + '"' + (d === selected ? " selected" : "") + ">" + esc(dayLabel(d)) + "</option>"; }).join("");
   }
   function statusOptions(selected) {
     return STATUSES.map(function (s) { return '<option' + (s === selected ? " selected" : "") + ">" + s + "</option>"; }).join("");
@@ -1383,11 +1595,16 @@
   }
   /* Multipart upload helper, for notes files. No JSON content type here. */
   async function apiUpload(path, formData) {
-    if (!API_CONFIGURED) throw new Error("The portal is being set up. Please try again later.");
+    if (!API_CONFIGURED) throw new Error(t("setupNotReady"));
     var headers = {};
     var token = getToken();
     if (token) headers["Authorization"] = "Bearer " + token;
-    var res = await fetch(API_BASE + path, { method: "POST", headers: headers, body: formData });
+    var res;
+    try {
+      res = await fetch(API_BASE + path, { method: "POST", headers: headers, body: formData });
+    } catch (e) {
+      throw new Error(t("networkError"));
+    }
     /* Read the body first: only a dead session clears the session and sends
        the user to login. Any other 401 falls through as a normal upload
        error with the server's real message. */
@@ -1395,14 +1612,19 @@
     var data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
     if (res.status === 401 && token && isSessionExpired(data)) throw sessionExpiredError();
-    if (!res.ok) throw new Error((data && data.error) || ("Upload failed, status " + res.status + "."));
+    if (!res.ok) throw new Error((data && data.error) || t("uploadFailed"));
     return data;
   }
   /* Download a file that needs the login token, using a blob, so the token never appears in a link. */
   async function downloadAuthFile(path, filename) {
-    if (!API_CONFIGURED) throw new Error("The portal is being set up. Please try again later.");
+    if (!API_CONFIGURED) throw new Error(t("setupNotReady"));
     var token = getToken();
-    var res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + token } });
+    var res;
+    try {
+      res = await fetch(API_BASE + path, { headers: { "Authorization": "Bearer " + token } });
+    } catch (e) {
+      throw new Error(t("networkError"));
+    }
     /* Read the body first: a 401 ends the session only when it says the
        session itself is dead. Any other 401 falls through as a normal
        download error with the server's real message. */
@@ -1410,25 +1632,25 @@
       var errData = null;
       try { errData = await res.json(); } catch (e) { errData = null; }
       if (token && isSessionExpired(errData)) throw sessionExpiredError();
-      throw new Error((errData && errData.error) || ("Download failed, status " + res.status + "."));
+      throw new Error((errData && errData.error) || t("downloadFailed"));
     }
     if (!res.ok) {
       var data = null;
       try { data = await res.json(); } catch (e) { data = null; }
-      throw new Error((data && data.error) || ("Download failed, status " + res.status + "."));
+      throw new Error((data && data.error) || t("downloadFailed"));
     }
     var blob = await res.blob();
     downloadBlob(blob, filename);
   }
   function courseOptions(courses, selectedId) {
-    var opts = '<option value="">Select a course (optional)</option>';
+    var opts = '<option value="">' + esc(t("selectCourseOptional")) + "</option>";
     (courses || []).forEach(function (c) {
       opts += '<option value="' + c.id + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + ">" + esc(c.name) + (c.className ? " (" + esc(c.className) + ")" : "") + "</option>";
     });
     return opts;
   }
   function teacherOptions(users, selectedId) {
-    var opts = '<option value="">Select a teacher</option>';
+    var opts = '<option value="">' + esc(t("adm_selectTeacher")) + "</option>";
     (users || []).forEach(function (u) {
       opts += '<option value="' + u.id + '"' + (String(u.id) === String(selectedId) ? " selected" : "") + ">" + esc(u.name) + "</option>";
     });
@@ -1536,7 +1758,7 @@
     hideSetupBanner();
 
     if (!API_CONFIGURED) {
-      showSetupBanner("The portal is being set up. The school office is connecting it to the school system. Please try again later.");
+      showSetupBanner(t("setupNotReady"));
     }
 
     /* First run setup check, only on the public pages and only when configured. */
@@ -1629,8 +1851,9 @@
   /* Shared page head for dashboards */
   function dashHead(title, sub) {
     var user = getUser() || {};
+    var roleLabel = user.role === "admin" ? t("roleAdmin") : user.role === "teacher" ? t("roleTeacher") : user.role === "parent" ? t("roleParent") : (user.role || "");
     return '<div class="card"><h2>' + esc(title) + '</h2>' +
-      '<p class="muted">Logged in as <strong>' + esc(user.name || "") + '</strong> (' + esc(user.role || "") + ", " + esc(user.email || user.phone || "") + "). " + esc(sub || "") + '</p>' +
+      '<p class="muted">' + esc(t("loggedInAs")) + ' <strong>' + esc(user.name || "") + '</strong> (' + esc(roleLabel) + ", " + esc(user.email || user.phone || "") + "). " + esc(sub || "") + '</p>' +
       '<p><button type="button" class="btn btn-outline btn-small" id="changePwLink">' + esc(t("changePwTitle")) + '</button></p></div>';
   }
   function tabsHtml(base, tabs, active) {
@@ -1649,6 +1872,7 @@
       '<div id="pwMsg"></div>' +
       '<form id="pwForm"><label for="pwCurrent">' + esc(t("changePwCurrent")) + '</label><input id="pwCurrent" type="password" required autocomplete="current-password">' +
       '<label for="pwNew">' + esc(t("changePwNew")) + '</label><input id="pwNew" type="password" required minlength="6" autocomplete="new-password">' +
+      '<label for="pwConfirm">' + esc(t("changePwConfirm")) + '</label><input id="pwConfirm" type="password" required minlength="6" autocomplete="new-password">' +
       '<p><button class="btn" type="submit">' + esc(t("changePwButton")) + '</button></p></form></div>';
   }
   function bindChangePassword() {
@@ -1657,8 +1881,12 @@
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       var msg = $("#pwMsg");
+      var currentPw = $("#pwCurrent").value;
+      var nextPw = $("#pwNew").value;
+      if (nextPw !== $("#pwConfirm").value) { fieldError(msg, new Error(t("pwMismatch"))); return; }
+      if (nextPw === currentPw) { fieldError(msg, new Error(t("pwSameAsCurrent"))); return; }
       try {
-        await api("/api/change-password", { method: "POST", body: { currentPassword: $("#pwCurrent").value, newPassword: $("#pwNew").value } });
+        await api("/api/change-password", { method: "POST", body: { currentPassword: currentPw, newPassword: nextPw } });
         fieldSuccess(msg, t("pwChanged"));
         form.reset();
       } catch (err) { fieldError(msg, err); }
@@ -1692,9 +1920,11 @@
       e.preventDefault();
       var msg = $("#loginMsg");
       var btn = $("#loginBtn");
+      var loginId = $("#loginPhone").value.trim();
+      if (loginId.indexOf("@") === -1 && !/^03\d{2}[- ]?\d{7}$/.test(loginId)) { fieldError(msg, new Error(t("invalidPhone"))); return; }
       btn.disabled = true; btn.textContent = t("loginLoggingIn");
       try {
-        var data = await api("/api/login", { method: "POST", body: { login: $("#loginPhone").value.trim(), password: $("#loginPassword").value } });
+        var data = await api("/api/login", { method: "POST", body: { login: loginId, password: $("#loginPassword").value } });
         setSession(data.token, data.user);
         toast(t("welcomeUser", { name: data.user.name }));
         go(data.user.role === "admin" ? "#/admin" : data.user.role === "teacher" ? "#/teacher" : "#/parent");
@@ -1821,8 +2051,11 @@
       e.preventDefault();
       var msg = $("#signupMsg");
       if ($("#suPassword").value !== $("#suConfirm").value) { fieldError(msg, new Error(t("signupPasswordsMismatch"))); return; }
+      var suPhone = $("#suPhone").value.trim();
+      if (!/^03\d{2}[- ]?\d{7}$/.test(suPhone)) { fieldError(msg, new Error(t("invalidPhone"))); return; }
       var role = $("#suRole").value;
-      var body = { name: $("#suName").value.trim(), phone: $("#suPhone").value.trim(), password: $("#suPassword").value, role: role };
+      if (role === "parent" && !$("#suChild").value.trim()) { fieldError(msg, new Error(t("childNameRequired"))); return; }
+      var body = { name: $("#suName").value.trim(), phone: suPhone, password: $("#suPassword").value, role: role };
       if (role === "teacher") { body.className = $("#suClass").value; body.subject = $("#suSubject").value.trim(); }
       else { body.childName = $("#suChild").value.trim(); body.childClass = $("#suChildClass").value; }
       var btn = $("#suBtn");
@@ -1991,8 +2224,8 @@
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_requestsTitle")) + '</h3><p class="card-sub">' + esc(t("adm_requestsSub")) + '</p></div><div class="card-body">' + (lastRequestDecision ? '<div class="success">' + esc(lastRequestDecision) + "</div>" : "") + '<div id="reqMsg"></div>' +
       list.map(function (r) {
         var detail = r.role === "teacher"
-          ? "Teacher, class " + esc(r.className || "") + (r.subject ? ", subject " + esc(r.subject) : "")
-          : "Parent, child " + esc(r.childName || "") + ", class " + esc(r.childClass || "");
+          ? esc(t("roleTeacher")) + ", " + esc(t("classLabel")) + " " + esc(r.className || "") + (r.subject ? ", " + esc(t("subjectLabel")) + " " + esc(r.subject) : "")
+          : esc(t("roleParent")) + ", " + esc(t("childLabel")) + " " + esc(r.childName || "") + ", " + esc(t("classLabel")) + " " + esc(r.childClass || "");
         var approveBox = "";
         if (r.status === "pending") {
           if (r.role === "teacher") {
@@ -2000,9 +2233,9 @@
               '<p><button class="btn btn-gold btn-small" data-approve-teacher="' + r.id + '">' + esc(t("adm_approve")) + '</button> ' +
               '<button class="btn btn-danger btn-small" data-reject="' + r.id + '">' + esc(t("adm_reject")) + "</button></p>";
           } else {
-            approveBox = '<div class="form-grid"><label>' + esc(t("adm_pickChild")) + '</label><select id="approveStudent-' + r.id + '"><option value="">Select a student, or create one below</option>' +
+            approveBox = '<div class="form-grid"><label>' + esc(t("adm_pickChild")) + '</label><select id="approveStudent-' + r.id + '"><option value="">' + esc(t("adm_pickStudentCreate")) + '</option>' +
               (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + "</select>" +
-              '<label>' + esc(t("adm_createHere")) + '</label><input id="approveNewName-' + r.id + '" placeholder="Student name, for example ' + esc(r.childName || "") + '">' +
+              '<label>' + esc(t("adm_createHere")) + '</label><input id="approveNewName-' + r.id + '" placeholder="' + esc(t("adm_newNamePh", { name: r.childName || "" })) + '">' +
               '<label>' + esc(t("adm_newStuClass")) + '</label><select id="approveNewClass-' + r.id + '">' + classOptions(null, classes.classes) + "</select></div>" +
               '<p><button class="btn btn-gold btn-small" data-approve-parent="' + r.id + '">' + esc(t("adm_approve")) + '</button> ' +
               '<button class="btn btn-danger btn-small" data-reject="' + r.id + '">' + esc(t("adm_reject")) + "</button></p>";
@@ -2023,7 +2256,7 @@
       btn.addEventListener("click", async function () {
         var id = btn.getAttribute("data-approve-teacher");
         var classId = $("#approveClass-" + id).value;
-        if (!classId) { fieldError($("#reqMsg"), new Error("Pick the class to assign before approving.")); return; }
+        if (!classId) { fieldError($("#reqMsg"), new Error(t("tch_pickClassFirst"))); return; }
         try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: { classId: Number(classId) } }); lastRequestDecision = t("requestDecisionApprovedTeacher"); toast(t("requestDecisionApprovedTeacher")); renderAdmin("requests"); }
         catch (e) { fieldError($("#reqMsg"), e); }
       });
@@ -2037,7 +2270,7 @@
         var payload = {};
         if (studentId) payload.studentId = Number(studentId);
         else if (newName && newClassId) { payload.newStudentName = newName; payload.newStudentClassId = Number(newClassId); }
-        else { fieldError($("#reqMsg"), new Error("Pick an existing student, or enter a new student name and class.")); return; }
+        else { fieldError($("#reqMsg"), new Error(t("pickStudentOrNew"))); return; }
         try { await api("/api/admin/requests/" + id + "/approve", { method: "POST", body: payload }); lastRequestDecision = t("requestDecisionApprovedParent"); toast(t("parentApproved")); renderAdmin("requests"); }
         catch (e) { fieldError($("#reqMsg"), e); }
       });
@@ -2052,28 +2285,30 @@
     var list = data.users || [];
     var teachers = list.filter(function (u) { return u.role === "teacher"; });
     var parents = list.filter(function (u) { return u.role === "parent"; });
-    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_usersTitle")) + '</h3><p class="card-sub">' + esc(t("adm_usersSub")) + '</p></div><div class="card-body"><p class="hint">Deactivating an account stops its login at once. The person is logged out immediately.</p><div id="userMsg"></div>' +
-      '<div class="grid-2"><div><h3 class="card-title">Assign a teacher to a class</h3><form id="assignForm"><div class="form-grid"><label for="assignTeacher">Teacher</label><select id="assignTeacher">' + teachers.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="assignClass">Class</label><select id="assignClass">' + classOptions(null, classes.classes) + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_assignTeacher")) + '</button></p></form></div>' +
-      '<div><h3 class="card-title">Link a parent to a child</h3><form id="linkForm"><div class="form-grid"><label for="linkParent">Parent</label><select id="linkParent">' + parents.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="linkStudent">Student</label><select id="linkStudent">' + (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_linkParent")) + '</button></p></form></div></div>' +
-      '<label for="userRoleFilter">Filter by role</label><select id="userRoleFilter"><option value="">All roles</option><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="parent">Parent</option></select>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_usersTitle")) + '</h3><p class="card-sub">' + esc(t("adm_usersSub")) + '</p></div><div class="card-body"><p class="hint">' + esc(t("adm_deactivateHint")) + '</p><div id="userMsg"></div>' +
+      '<div class="grid-2"><div><h3 class="card-title">' + esc(t("adm_assignTitle")) + '</h3><form id="assignForm"><div class="form-grid"><label for="assignTeacher">' + esc(t("teacherLabel")) + '</label><select id="assignTeacher">' + teachers.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="assignClass">' + esc(t("classLabel")) + '</label><select id="assignClass">' + classOptions(null, classes.classes) + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_assignTeacher")) + '</button></p></form></div>' +
+      '<div><h3 class="card-title">' + esc(t("adm_linkTitle")) + '</h3><form id="linkForm"><div class="form-grid"><label for="linkParent">' + esc(t("roleParent")) + '</label><select id="linkParent">' + parents.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="linkStudent">' + esc(t("thStudent")) + '</label><select id="linkStudent">' + (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_linkParent")) + '</button></p></form></div></div>' +
+      '<label for="userRoleFilter">' + esc(t("filterRole")) + '</label><select id="userRoleFilter"><option value="">' + esc(t("allRoles")) + '</option><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="parent">Parent</option></select>' +
       searchBoxHtml("userSearch", "searchUsers") +
       '<div id="userList">' + userRows(list, me) + "</div></div></div>";
     $("#assignForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: Number($("#assignTeacher").value), classId: Number($("#assignClass").value) } }); toast(t("teacherAssigned")); }
+      try { await api("/api/admin/assign-teacher", { method: "POST", body: { teacherId: Number($("#assignTeacher").value), classId: Number($("#assignClass").value) } }); toast(t("teacherAssigned")); renderAdmin("users"); }
       catch (err) { fieldError($("#userMsg"), err); }
     });
     $("#linkForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/admin/link-parent", { method: "POST", body: { parentId: Number($("#linkParent").value), studentId: Number($("#linkStudent").value) } }); toast(t("parentLinked")); }
+      try { await api("/api/admin/link-parent", { method: "POST", body: { parentId: Number($("#linkParent").value), studentId: Number($("#linkStudent").value) } }); toast(t("parentLinked")); renderAdmin("users"); }
       catch (err) { fieldError($("#userMsg"), err); }
     });
     $("#userRoleFilter").addEventListener("change", async function (e) {
       var role = e.target.value;
-      var d = await api("/api/admin/users" + (role ? "?role=" + role : ""));
-      $("#userList").innerHTML = userRows(d.users || [], me);
-      applyListSearch($("#userSearch"), $("#userList"));
-      bindUserButtons();
+      try {
+        var d = await api("/api/admin/users" + (role ? "?role=" + role : ""));
+        $("#userList").innerHTML = userRows(d.users || [], me);
+        applyListSearch($("#userSearch"), $("#userList"));
+        bindUserButtons();
+      } catch (err) { fieldError($("#userMsg"), err); }
     });
     attachListSearch($("#userSearch"), $("#userList"));
     bindUserButtons();
@@ -2097,11 +2332,16 @@
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_usersEmpty")) + '</strong><p>' + esc(t("adm_usersEmptySub")) + "</p></div>";
     return list.map(function (u) {
       var canToggle = !(me && u.id === me.id);
+      var links = u.role === "teacher" && u.classes && u.classes.length
+        ? '<br><span class="muted">' + esc(t("adm_classesLabel")) + ": " + esc(u.classes.join(", ")) + "</span>"
+        : u.role === "parent" && u.children && u.children.length
+          ? '<br><span class="muted">' + esc(t("adm_childrenLabel")) + ": " + esc(u.children.join(", ")) + "</span>"
+          : "";
       var btn = u.status === "active"
         ? '<button class="btn btn-danger btn-small" data-deactivate="' + u.id + '"' + (canToggle ? "" : " disabled") + '>' + esc(t("adm_deactivate")) + "</button>"
         : '<button class="btn btn-small" data-reactivate="' + u.id + '">' + esc(t("adm_reactivate")) + "</button>";
       return '<div class="list-row"><div><strong>' + esc(u.name) + '</strong> <span class="pill ' + (u.status === "active" ? "pill-green" : "pill-grey") + '">' + esc(u.status === "active" ? t("adm_active") : t("adm_inactive")) + "</span><br>" +
-        '<span class="muted">' + esc(u.role) + " | " + '<span class="nowrap">' + esc(u.phone) + '</span>' + " | since " + fmtDateTime(u.created_at) + (canToggle ? "" : " | this is you") + "</span></div>" +
+        '<span class="muted">' + esc(u.role === "admin" ? t("roleAdmin") : u.role === "teacher" ? t("roleTeacher") : u.role === "parent" ? t("roleParent") : u.role) + " | " + '<span class="nowrap">' + esc(u.phone) + '</span>' + " | " + esc(t("sinceWord")) + " " + fmtDateTime(u.created_at) + (canToggle ? "" : " | " + esc(t("thisIsYou"))) + "</span>" + links + "</div>" +
         '<div class="actions">' + btn + "</div></div>";
     }).join("");
   }
@@ -2109,23 +2349,27 @@
   async function adminClasses(body) {
     var data = await api("/api/classes");
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_classesTitle")) + '</h3><p class="card-sub">' + esc(t("adm_classesSub")) + '</p></div><div class="card-body"><div id="classMsg"></div>' +
-      '<form id="addClassForm"><label for="newClassName">Add a class</label><div class="field-row"><input id="newClassName" required placeholder="For example, Class 6"><button class="btn btn-gold" type="submit">' + esc(t("adm_addClass")) + '</button></div></form>' +
+      '<form id="addClassForm"><label for="newClassName">' + esc(t("addClassLabel")) + '</label><div class="field-row"><input id="newClassName" required placeholder="' + esc(t("classExample")) + '"><button class="btn btn-gold" type="submit">' + esc(t("adm_addClass")) + '</button></div></form>' +
       '<div id="classList">' + (data.classes || []).map(function (c) {
         return '<div class="list-row"><div><strong>' + esc(c.name) + '</strong><div class="rename-row">' +
-          '<input data-rename="' + c.id + '" value="' + esc(c.name) + '" aria-label="Rename ' + esc(c.name) + '">' +
+          '<input data-rename="' + c.id + '" value="' + esc(c.name) + '" aria-label="' + esc(t("renameLabel")) + " " + esc(c.name) + '">' +
           '<button class="btn btn-small" data-rename-btn="' + c.id + '">' + esc(t("adm_rename")) + "</button>" +
-          '<button class="btn btn-danger btn-small" data-del-class="' + c.id + '">Delete</button></div></div></div>';
+          '<button class="btn btn-danger btn-small" data-del-class="' + c.id + '">' + esc(t("deleteLabel")) + '</button></div></div></div>';
       }).join("") + ((data.classes || []).length ? "" : '<div class="empty-state"><strong>' + esc(t("adm_classesEmpty")) + '</strong><p>' + esc(t("adm_classesEmptySub")) + "</p></div>") + "</div>" +
-      '<p class="hint">A class can only be deleted when it is empty. If it has students or records, the delete is refused and the reason is shown.</p></div></div>';
+      '<p class="hint">' + esc(t("classDeleteHint")) + '</p></div></div>';
     $("#addClassForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      try { await api("/api/classes", { method: "POST", body: { name: $("#newClassName").value.trim() } }); toast(t("classAdded")); renderAdmin("classes"); }
+      var newClassName = $("#newClassName").value.trim();
+      if (!newClassName) { fieldError($("#classMsg"), new Error(t("nameRequired"))); return; }
+      if ((data.classes || []).some(function (c) { return c.name.toLowerCase() === newClassName.toLowerCase(); })) { fieldError($("#classMsg"), new Error(t("alreadyExists"))); return; }
+      try { await api("/api/classes", { method: "POST", body: { name: newClassName } }); toast(t("classAdded")); renderAdmin("classes"); }
       catch (err) { fieldError($("#classMsg"), err); }
     });
     body.querySelectorAll("[data-rename-btn]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         var id = btn.getAttribute("data-rename-btn");
         var name = $('input[data-rename="' + id + '"]').value.trim();
+        if (!name) { fieldError($("#classMsg"), new Error(t("nameRequired"))); return; }
         try { await api("/api/classes/" + id, { method: "PUT", body: { name: name } }); toast(t("classRenamed")); renderAdmin("classes"); }
         catch (e) { fieldError($("#classMsg"), e); }
       });
@@ -2143,22 +2387,27 @@
     var classes = await api("/api/classes");
     var data = await api("/api/students");
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_studentsTitle")) + '</h3><p class="card-sub">' + esc(t("adm_studentsSub")) + '</p></div><div class="card-body"><div id="stuMsg"></div>' +
-      '<form id="addStudentForm"><label for="newStuName">Add a student</label><div class="field-row"><input id="newStuName" required placeholder="Student name"><select id="newStuClass">' + classOptions(null, classes.classes) + '</select><button class="btn btn-gold" type="submit">' + esc(t("adm_addStudent")) + '</button></div></form>' +
-      '<label for="stuClassFilter">Filter by class</label><select id="stuClassFilter"><option value="">All classes</option>' + (classes.classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select>" +
+      '<form id="addStudentForm"><label for="newStuName">' + esc(t("addStudentLabel")) + '</label><div class="field-row"><input id="newStuName" required placeholder="' + esc(t("studentNamePh")) + '"><select id="newStuClass">' + classOptions(null, classes.classes) + '</select><button class="btn btn-gold" type="submit">' + esc(t("adm_addStudent")) + '</button></div></form>' +
+      '<label for="stuClassFilter">' + esc(t("filterByClass")) + '</label><select id="stuClassFilter"><option value="">' + esc(t("allClasses")) + '</option>' + (classes.classes || []).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select>" +
       searchBoxHtml("stuSearch", "searchStudents") +
       '<div id="stuList">' + studentRows(data.students || [], classes.classes) + "</div></div></div>";
     $("#addStudentForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var classId = $("#newStuClass").value;
-      if (!classId) { fieldError($("#stuMsg"), new Error("Pick a class for the student.")); return; }
-      try { await api("/api/students", { method: "POST", body: { name: $("#newStuName").value.trim(), classId: Number(classId) } }); toast(t("studentAdded")); renderAdmin("students"); }
+      if (!classId) { fieldError($("#stuMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      var newStuName = $("#newStuName").value.trim();
+      if (!newStuName) { fieldError($("#stuMsg"), new Error(t("nameRequired"))); return; }
+      if ((data.students || []).some(function (s) { return String(s.class_id) === String(classId) && s.name.toLowerCase() === newStuName.toLowerCase(); })) { fieldError($("#stuMsg"), new Error(t("alreadyExists"))); return; }
+      try { await api("/api/students", { method: "POST", body: { name: newStuName, classId: Number(classId) } }); toast(t("studentAdded")); renderAdmin("students"); }
       catch (err) { fieldError($("#stuMsg"), err); }
     });
     $("#stuClassFilter").addEventListener("change", async function (e) {
-      var d = await api("/api/students" + (e.target.value ? "?classId=" + e.target.value : ""));
-      $("#stuList").innerHTML = studentRows(d.students || [], classes.classes);
-      applyListSearch($("#stuSearch"), $("#stuList"));
-      bindStudentButtons();
+      try {
+        var d = await api("/api/students" + (e.target.value ? "?classId=" + e.target.value : ""));
+        $("#stuList").innerHTML = studentRows(d.students || [], classes.classes);
+        applyListSearch($("#stuSearch"), $("#stuList"));
+        bindStudentButtons();
+      } catch (err) { fieldError($("#stuMsg"), err); }
     });
     attachListSearch($("#stuSearch"), $("#stuList"));
     bindStudentButtons();
@@ -2167,6 +2416,7 @@
         btn.addEventListener("click", async function () {
           var id = btn.getAttribute("data-save-stu");
           var name = $('input[data-stu-name="' + id + '"]').value.trim();
+          if (!name) { fieldError($("#stuMsg"), new Error(t("nameRequired"))); return; }
           var classId = $('select[data-stu-class="' + id + '"]').value;
           try { await api("/api/students/" + id, { method: "PUT", body: { name: name, classId: Number(classId) } }); toast(t("studentUpdated")); renderAdmin("students"); }
           catch (e) { fieldError($("#stuMsg"), e); }
@@ -2184,10 +2434,10 @@
   function studentRows(list, classes) {
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_studentsEmpty")) + '</strong><p>' + esc(t("adm_studentsEmptySub")) + "</p></div>";
     return list.map(function (s) {
-      return '<div class="list-row"><div><input data-stu-name="' + s.id + '" value="' + esc(s.name) + '" aria-label="Student name">' +
-        '<select data-stu-class="' + s.id + '" aria-label="Student class">' + classOptions(s.class_id, classes) + "</select></div>" +
+      return '<div class="list-row"><div><input data-stu-name="' + s.id + '" value="' + esc(s.name) + '" aria-label="' + esc(t("studentNamePh")) + '">' +
+        '<select data-stu-class="' + s.id + '" aria-label="' + esc(t("classLabel")) + '">' + classOptions(s.class_id, classes) + "</select></div>" +
         '<div class="actions"><button class="btn btn-small" data-save-stu="' + s.id + '">' + esc(t("adm_save")) + "</button>" +
-        '<button class="btn btn-danger btn-small" data-del-stu="' + s.id + '">Delete</button></div></div>';
+        '<button class="btn btn-danger btn-small" data-del-stu="' + s.id + '">' + esc(t("deleteLabel")) + '</button></div></div>';
     }).join("");
   }
 
@@ -2199,17 +2449,17 @@
     var report = null;
     try { report = await api("/api/admin/staff-report?month=" + month); } catch (e) { report = null; }
     var currentReport = report;
-    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_staffTitle")) + '</h3><p class="card-sub">' + esc(t("adm_staffSub")) + '</p></div><div class="card-body"><p class="hint">The office marks teachers daily. Pick a teacher in the monthly report to see a day by day view.</p><div id="staffMsg"></div>' +
-      '<form id="staffForm"><div class="form-grid"><label for="staffTeacher">Teacher</label><select id="staffTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
-      '<label for="staffDate">Date</label><input id="staffDate" type="date" value="' + todayStr() + '">' +
-      '<label for="staffStatus">Status</label><select id="staffStatus">' + statusOptions("Present") + "</select></div>" +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_staffTitle")) + '</h3><p class="card-sub">' + esc(t("adm_staffSub")) + '</p></div><div class="card-body"><p class="hint">' + esc(t("staffHint")) + '</p><div id="staffMsg"></div>' +
+      '<form id="staffForm"><div class="form-grid"><label for="staffTeacher">' + esc(t("teacherLabel")) + '</label><select id="staffTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
+      '<label for="staffDate">' + esc(t("dateLabel")) + '</label><input id="staffDate" type="date" value="' + todayStr() + '">' +
+      '<label for="staffStatus">' + esc(t("statusLabel")) + '</label><select id="staffStatus">' + statusOptions("Present") + "</select></div>" +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_markStaff")) + '</button></p></form></div></div>' +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("staffReport")) + ', ' + esc(month) + '</h3></div><div class="card-body">' +
-      '<label for="staffMonth">Month</label><input id="staffMonth" type="month" value="' + month + '">' +
+      '<label for="staffMonth">' + esc(t("monthLabel")) + '</label><input id="staffMonth" type="month" value="' + month + '">' +
       '<p><button class="btn btn-outline" type="button" id="staffCsvBtn">' + esc(t("exportCsv")) + '</button></p>' +
       '<div id="staffReport">' + staffReportHtml(report) + "</div></div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("absentToday")) + ', ' + esc(todayStr()) + '</h3></div><div class="card-body"><div id="absentTodayBox">' + absentTodayHtml(report) + "</div></div></div>" +
-      '<div class="card"><div class="card-head"><h3 class="card-title">All staff marks, ' + esc(month) + '</h3></div><div class="card-body"><div id="staffRowsBox">' + staffRows(rows, true) + "</div></div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("staffMarksAll")) + ", " + esc(month) + '</h3></div><div class="card-body"><div id="staffRowsBox">' + staffRows(rows, true) + "</div></div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_dayTitle")) + '</h3><p class="card-sub">' + esc(t("adm_daySub")) + '</p></div><div class="card-body">' +
       '<div class="field-row"><select id="dayTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select>' +
       '<input id="dayDate" type="date" value="' + todayStr() + '"><button class="btn btn-gold" type="button" id="dayBtn">' + esc(t("adm_viewDay")) + '</button></div>' +
@@ -2238,6 +2488,7 @@
       } catch (e) {
         currentReport = null;
         $("#staffReport").innerHTML = "<p>" + esc(t("reportNotAvailable")) + "</p>";
+        $("#absentTodayBox").innerHTML = "<p>" + esc(t("reportNotAvailable")) + "</p>";
       }
     }
     $("#staffMonth").addEventListener("change", function (e) { loadStaffMonth(e.target.value); });
@@ -2253,7 +2504,7 @@
   }
   function staffRows(rows, canDelete) {
     if (!rows.length) return '<div class="empty-state"><strong>' + esc(t("adm_staffEmpty")) + '</strong><p>' + esc(t("adm_staffEmptySub")) + "</p></div>";
-    return '<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Date</th><th>Status</th><th>Marked</th>' + (canDelete ? "<th></th>" : "") + '</tr></thead><tbody>' +
+    return '<div class="table-wrap"><table><thead><tr><th>' + esc(t("teacherLabel")) + '</th><th>' + esc(t("dateLabel")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th>' + (canDelete ? "<th></th>" : "") + '</tr></thead><tbody>' +
       rows.map(function (r) { return "<tr><td>" + esc(r.teacher_name) + "</td><td>" + fmtDate(r.date) + '</td><td><span class="status-' + esc(r.status) + '">' + esc(r.status) + "</span></td><td>" + markedLineHtml(r) + "</td>" + (canDelete ? '<td><button class="btn btn-danger btn-small" data-del-staff-att="' + r.id + '">' + esc(t("deleteLabel")) + "</button></td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
   }
   /* Monthly staff report table, from GET /api/admin/staff-report. */
@@ -2291,10 +2542,10 @@
     var teachers = await api("/api/admin/users?role=teacher");
     var data = await api("/api/instructions");
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_insTitle")) + '</h3><p class="card-sub">' + esc(t("adm_insSub")) + '</p></div><div class="card-body"><div id="insMsg"></div>' +
-      '<form id="insForm"><div class="form-grid"><label for="insTeacher">Send to</label><select id="insTeacher"><option value="">All teachers</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
-      '<label for="insTitle">Title</label><input id="insTitle" required>' +
-      '<label for="insBody">Details</label><textarea id="insBody" required></textarea>' +
-      '<label for="insDue">Due date</label><input id="insDue" type="date"></div>' +
+      '<form id="insForm"><div class="form-grid"><label for="insTeacher">' + esc(t("instSendTo")) + '</label><select id="insTeacher"><option value="">' + esc(t("instAllTeachers")) + '</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select>" +
+      '<label for="insTitle">' + esc(t("tch_title")) + '</label><input id="insTitle" required>' +
+      '<label for="insBody">' + esc(t("tch_details")) + '</label><textarea id="insBody" required></textarea>' +
+      '<label for="insDue">' + esc(t("tch_dueDate")) + '</label><input id="insDue" type="date"></div>' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_sendIns")) + '</button></p></form></div></div>' +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_sentTitle")) + '</h3></div><div class="card-body">' + instructionRows(data.instructions || [], teachers.users || [], true) + "</div></div>";
     $("#insForm").addEventListener("submit", async function (e) {
@@ -2313,9 +2564,9 @@
       return found ? found.name : "Teacher " + id;
     }
     return list.map(function (x) {
-      return '<div class="list-row"><div><strong>' + esc(x.title) + '</strong><br>' + esc(x.body) + '<br><span class="muted">To ' + esc(teacherName(x.target_teacher_id)) + " | due " + (x.due_date ? fmtDate(x.due_date) : "no due date") + " | " + fmtDateTime(x.created_at) + "</span>" +
-        (isAdmin ? "" : '<br><span class="muted">Acknowledged: ' + (x.acknowledged ? "Yes" : "Not yet") + "</span>") + "</div>" +
-        (!isAdmin && !x.acknowledged ? '<div class="actions"><button class="btn btn-small" data-ack="' + x.id + '">Acknowledge</button></div>' : "") + "</div>";
+      return '<div class="list-row"><div><strong>' + esc(x.title) + '</strong><br>' + esc(x.body) + '<br><span class="muted">' + esc(t("instTo")) + " " + esc(teacherName(x.target_teacher_id)) + " | " + esc(t("tch_due")) + " " + (x.due_date ? fmtDate(x.due_date) : esc(t("tch_noDueDate"))) + " | " + fmtDateTime(x.created_at) + "</span>" +
+        (isAdmin ? "" : '<br><span class="muted">' + esc(t("acknowledged")) + ": " + (x.acknowledged ? esc(t("yesWord")) : esc(t("noWord"))) + "</span>") + "</div>" +
+        (!isAdmin && !x.acknowledged ? '<div class="actions"><button class="btn btn-small" data-ack="' + x.id + '">' + esc(t("acknowledgeBtn")) + '</button></div>' : "") + "</div>";
     }).join("");
   }
 
@@ -2325,19 +2576,21 @@
     var data = await api("/api/timetable");
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_ttTitle")) + '</h3><p class="card-sub">' + esc(t("adm_ttSub")) + '</p></div><div class="card-body"><div id="ttMsg"></div>' +
       '<form id="ttForm"><div class="grid-2">' +
-      '<div><label for="ttClass">Class</label><select id="ttClass">' + classOptions(null, classes.classes) + "</select></div>" +
-      '<div><label for="ttTeacher">Teacher</label><select id="ttTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select></div>" +
-      '<div><label for="ttDay">Day</label><select id="ttDay">' + dayOptions("Monday") + "</select></div>" +
-      '<div><label for="ttSubject">Subject</label><input id="ttSubject" required></div>' +
-      '<div><label for="ttStart">Start time</label><input id="ttStart" type="time" value="08:00" required></div>' +
-      '<div><label for="ttEnd">End time</label><input id="ttEnd" type="time" value="08:45" required></div></div>' +
+      '<div><label for="ttClass">' + esc(t("classLabel")) + '</label><select id="ttClass">' + classOptions(null, classes.classes) + "</select></div>" +
+      '<div><label for="ttTeacher">' + esc(t("teacherLabel")) + '</label><select id="ttTeacher">' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + "</select></div>" +
+      '<div><label for="ttDay">' + esc(t("dayLabel")) + '</label><select id="ttDay">' + dayOptions("Monday") + "</select></div>" +
+      '<div><label for="ttSubject">' + esc(t("subjectLabel")) + '</label><input id="ttSubject" required></div>' +
+      '<div><label for="ttStart">' + esc(t("tch_startTime")) + '</label><input id="ttStart" type="time" value="08:00" required></div>' +
+      '<div><label for="ttEnd">' + esc(t("tch_endTime")) + '</label><input id="ttEnd" type="time" value="08:45" required></div></div>' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_addLecture")) + '</button></p></form></div></div>' +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_lecturesTitle")) + '</h3></div><div class="card-body">' + timetableRows(data.timetable || [], true) + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_byTeacherTitle")) + '</h3><p class="card-sub">' + esc(t("adm_byTeacherSub")) + '</p></div><div class="card-body">' +
-      '<div class="field-row"><select id="byTeacherSel"><option value="">Select a teacher</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select></div>' +
+      '<div class="field-row"><select id="byTeacherSel"><option value="">' + esc(t("adm_selectTeacher")) + '</option>' + (teachers.users || []).map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select></div>' +
       '<div id="byTeacherResult"></div></div></div>';
     $("#ttForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!Number($("#ttClass").value)) { fieldError($("#ttMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      if ($("#ttEnd").value <= $("#ttStart").value) { fieldError($("#ttMsg"), new Error(t("timeEndAfterStart"))); return; }
       try {
         await api("/api/timetable", { method: "POST", body: { classId: Number($("#ttClass").value), teacherId: Number($("#ttTeacher").value), day: $("#ttDay").value, subject: $("#ttSubject").value.trim(), startTime: $("#ttStart").value, endTime: $("#ttEnd").value } });
         toast(t("lectureAdded")); renderAdmin("timetable");
@@ -2346,15 +2599,17 @@
     bindTimetableButtons(body, "admin");
     $("#byTeacherSel").addEventListener("change", async function (e) {
       if (!e.target.value) { $("#byTeacherResult").innerHTML = ""; return; }
-      var d = await api("/api/timetable/teacher/" + e.target.value);
-      $("#byTeacherResult").innerHTML = byDayHtml(d.byDay || {}, d.timetable || []);
+      try {
+        var d = await api("/api/timetable/teacher/" + e.target.value);
+        $("#byTeacherResult").innerHTML = byDayHtml(d.byDay || {}, d.timetable || []);
+      } catch (err) { $("#byTeacherResult").innerHTML = '<div class="error">' + esc(err.message) + "</div>"; }
     });
   }
   function timetableRows(list, canEdit) {
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_lecturesEmpty")) + '</strong><p>' + esc(t("adm_lecturesEmptySub")) + "</p></div>";
     return list.map(function (x) {
-      return '<div class="list-row"><div><strong>' + esc(x.subject) + '</strong> ' + esc(x.class_name || "") + '<br><span class="muted">' + esc(x.day) + ", " + esc(x.start_time) + " to " + esc(x.end_time) + " | " + esc(x.teacher_name || "") + "</span></div>" +
-        (canEdit ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-tt="' + x.id + '">Delete</button></div>' : "") + "</div>";
+      return '<div class="list-row"><div><strong>' + esc(x.subject) + '</strong> ' + esc(x.class_name || "") + '<br><span class="muted">' + esc(dayLabel(x.day)) + ", " + esc(x.start_time) + " - " + esc(x.end_time) + " | " + esc(x.teacher_name || "") + "</span></div>" +
+        (canEdit ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-tt="' + x.id + '">' + esc(t("deleteLabel")) + '</button></div>' : "") + "</div>";
     }).join("");
   }
   function byDayHtml(byDay, flat) {
@@ -2378,9 +2633,9 @@
   async function adminNotices(body) {
     var data = await api("/api/notices");
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_noticesTitle")) + '</h3><p class="card-sub">' + esc(t("adm_noticesSub")) + '</p></div><div class="card-body"><div id="noticeMsg"></div>' +
-      '<form id="noticeForm"><div class="form-grid"><label for="noticeTitle">Title</label><input id="noticeTitle" required>' +
-      '<label for="noticeBody">Notice</label><textarea id="noticeBody" required></textarea>' +
-      '<label for="noticeScope">Show to</label><select id="noticeScope"><option value="all">Everyone</option><option value="teachers">Teachers only</option><option value="parents">Parents only</option></select></div>' +
+      '<form id="noticeForm"><div class="form-grid"><label for="noticeTitle">' + esc(t("tch_title")) + '</label><input id="noticeTitle" required>' +
+      '<label for="noticeBody">' + esc(t("noticeLabel")) + '</label><textarea id="noticeBody" required></textarea>' +
+      '<label for="noticeScope">' + esc(t("noticeShowTo")) + '</label><select id="noticeScope"><option value="all">' + esc(t("noticeAll")) + '</option><option value="teachers">' + esc(t("noticeTeachers")) + '</option><option value="parents">' + esc(t("noticeParents")) + '</option></select></div>' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_postNotice")) + '</button></p></form></div></div>' +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_allNoticesTitle")) + '</h3></div><div class="card-body">' + noticeRows(data.notices || [], true) + "</div></div>";
     $("#noticeForm").addEventListener("submit", async function (e) {
@@ -2393,7 +2648,7 @@
   function noticeRows(list, canDelete) {
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_noticesEmpty")) + '</strong><p>' + esc(t("adm_noticesEmptySub")) + "</p></div>";
     return list.map(function (n) {
-      return '<div class="list-row"><div><strong>' + esc(n.title) + '</strong> <span class="pill">' + esc(n.scope || "all") + "</span><br>" + esc(n.body) + '<br><span class="muted">' + fmtDateTime(n.created_at) + "</span></div>" +
+      return '<div class="list-row"><div><strong>' + esc(n.title) + '</strong> <span class="pill">' + esc(n.scope === "teachers" ? t("noticeTeachers") : n.scope === "parents" ? t("noticeParents") : t("noticeAll")) + "</span><br>" + esc(n.body) + '<br><span class="muted">' + fmtDateTime(n.created_at) + "</span></div>" +
         (canDelete ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-notice="' + n.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "") + "</div>";
     }).join("");
   }
@@ -2421,7 +2676,7 @@
     try {
       var data = await api("/api/admin/threads/" + teacherId + "/" + parentId);
       var msgs = data.messages || [];
-      box.innerHTML = '<h3>Conversation: ' + esc(label || "") + '</h3><div id="adminThreadMsgs">' +
+      box.innerHTML = '<h3>' + esc(t("msgConversation")) + ": " + esc(label || "") + '</h3><div id="adminThreadMsgs">' +
         (msgs.length ? msgs.map(function (m) {
           return '<div class="list-row"><div><strong>' + esc(m.senderName || m.sender_name || "") + ':</strong> ' + esc(m.body) + '<br><span class="muted small">' + fmtDateTime(m.createdAt || m.created_at) + "</span></div>" +
             '<div class="actions"><button class="btn btn-danger btn-small" data-del-msg="' + m.id + '">' + esc(t("deleteLabel")) + "</button></div></div>";
@@ -2432,11 +2687,11 @@
   /* Fallback used only if the new admin threads endpoint is not live yet. */
   async function adminMessagesLegacy(body) {
     var threads = await api("/api/messages/threads");
-    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">Messages</h3><p class="card-sub">The admin can message anyone. Pick a conversation to open it.</p></div><div class="card-body">' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("msgTitle")) + '</h3><p class="card-sub">' + esc(t("msgAdminHint")) + '</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
-      }).join("") : '<div class="empty-state"><strong>No conversations yet.</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + "</div>" +
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role === "admin" ? t("roleAdmin") : th.role === "teacher" ? t("roleTeacher") : th.role === "parent" ? t("roleParent") : th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
+      }).join("") : '<div class="empty-state"><strong>' + esc(t("msgNoConv")) + '</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + "</div>" +
       '<div id="threadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#threadList"));
     body.querySelectorAll("[data-open-thread]").forEach(function (btn) {
@@ -2453,12 +2708,12 @@
       var data = await api("/api/messages?withUserId=" + otherUserId);
       var msgs = data.messages || [];
       var me = getUser();
-      box.innerHTML = '<h3>Conversation with ' + esc(otherName || "") + '</h3><div id="threadMsgs">' +
+      box.innerHTML = '<h3>' + esc(t("msgConversationWith")) + " " + esc(otherName || "") + '</h3><div id="threadMsgs">' +
         (msgs.length ? msgs.map(function (m) {
           var mine = me && String(m.sender_id) === String(me.id);
           return '<div class="list-row"><div><strong>' + (mine ? esc(t("youLabel")) : esc(otherName || "")) + ':</strong> ' + esc(m.body) + '<br><span class="muted small">' + fmtDateTime(m.created_at) + "</span></div></div>";
-        }).join("") : "<p>No messages in this thread yet.</p>") + "</div>" +
-        '<form id="threadReplyForm"><label for="threadReplyText">Reply</label><textarea id="threadReplyText" required></textarea><p><button class="btn btn-gold" type="submit">Send message</button></p></form><div id="threadReplyMsg"></div>';
+        }).join("") : "<p>" + esc(t("msgNoMessages")) + "</p>") + "</div>" +
+        '<form id="threadReplyForm"><label for="threadReplyText">' + esc(t("msgReply")) + '</label><textarea id="threadReplyText" required></textarea><p><button class="btn btn-gold" type="submit">' + esc(t("msgSend")) + '</button></p></form><div id="threadReplyMsg"></div>';
       $("#threadReplyForm").addEventListener("submit", async function (e) {
         e.preventDefault();
         try {
@@ -2477,7 +2732,7 @@
     var classes = classesData.classes || [];
     var studentsData = await api("/api/students");
     var allStudents = studentsData.students || [];
-    var settingsData = await api("/api/admin/fees/settings").catch(function () { return { settings: [] }; });
+    var settingsData = await api("/api/admin/fees/settings");
     var settings = settingsData.settings || [];
     var currentRows = [];
     body.innerHTML =
@@ -2498,7 +2753,7 @@
       '<p><button class="btn btn-gold" type="submit">' + esc(t("feeSavePayment")) + '</button></p></form></div>' +
       '<div class="card hidden" id="feeEditBox"><h3>' + esc(t("feeEditPayment")) + '</h3><div id="feeEditMsg"></div>' +
       '<form id="feeEditForm" class="fee-form form-grid"><input type="hidden" id="feeEditId">' +
-      '<label for="feeEditAmount">' + esc(t("feeAmountPaid")) + '</label><input id="feeEditAmount" type="number" min="0" step="1">' +
+      '<label for="feeEditAmount">' + esc(t("feeAmountPaid")) + '</label><input id="feeEditAmount" type="number" min="1" step="1" required>' +
       '<label for="feeEditMethod">' + esc(t("feeMethod")) + '</label><select id="feeEditMethod"><option value="cash">' + esc(t("feeMethodCash")) + '</option><option value="bank">' + esc(t("feeMethodBank")) + '</option><option value="online">' + esc(t("feeMethodOnline")) + '</option><option value="other">' + esc(t("feeMethodOther")) + "</option></select>" +
       '<label for="feeEditReceipt">' + esc(t("feeReceiptNo")) + '</label><input id="feeEditReceipt">' +
       '<label for="feeEditNote">' + esc(t("feeNote")) + '</label><input id="feeEditNote">' +
@@ -2593,10 +2848,11 @@
       if (!classId) { fieldError($("#feeSetMsg"), new Error(t("feePickClassFirst"))); return; }
       var amount = Number($("#feeSetAmount").value);
       if (!amount || amount <= 0) { fieldError($("#feeSetMsg"), new Error(t("feeEnterAmount"))); return; }
+      if (amount > 1000000) { fieldError($("#feeSetMsg"), new Error(t("feeAmountTooLarge"))); return; }
       try {
         await api("/api/admin/fees/settings", { method: "PUT", body: { classId: Number(classId), amount: amount, periodLabel: $("#feeSetPeriodLabel").value.trim() || undefined } });
         toast(t("feeSaved"));
-        var d = await api("/api/admin/fees/settings").catch(function () { return { settings: [] }; });
+        var d = await api("/api/admin/fees/settings");
         settings = d.settings || [];
         $("#feeSettingsList").innerHTML = feeSettingsHtml(settings);
         loadReport();
@@ -2613,6 +2869,7 @@
       if (!studentId) { fieldError($("#feePayMsg"), new Error(t("feePickStudentFirst"))); return; }
       var amount = Number($("#feePayAmount").value);
       if (!amount || amount <= 0) { fieldError($("#feePayMsg"), new Error(t("feeEnterAmount"))); return; }
+      if (amount > 1000000) { fieldError($("#feePayMsg"), new Error(t("feeAmountTooLarge"))); return; }
       try {
         await api("/api/admin/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: $("#feePayPeriod").value || monthStr(), amountPaid: amount, method: $("#feePayMethod").value, receiptNo: $("#feePayReceipt").value.trim() || undefined, note: $("#feePayNote").value.trim() || undefined } });
         toast(t("feePaymentSaved"));
@@ -2625,8 +2882,11 @@
     $("#feeEditForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var id = $("#feeEditId").value;
+      var editAmount = Number($("#feeEditAmount").value);
+      if (!editAmount || editAmount <= 0) { fieldError($("#feeEditMsg"), new Error(t("feeEnterAmount"))); return; }
+      if (editAmount > 1000000) { fieldError($("#feeEditMsg"), new Error(t("feeAmountTooLarge"))); return; }
       try {
-        await api("/api/admin/fees/records/" + id, { method: "PUT", body: { amountPaid: Number($("#feeEditAmount").value), method: $("#feeEditMethod").value, receiptNo: $("#feeEditReceipt").value.trim() || undefined, note: $("#feeEditNote").value.trim() || undefined } });
+        await api("/api/admin/fees/records/" + id, { method: "PUT", body: { amountPaid: editAmount, method: $("#feeEditMethod").value, receiptNo: $("#feeEditReceipt").value.trim() || undefined, note: $("#feeEditNote").value.trim() || undefined } });
         toast(t("feePaymentUpdated"));
         $("#feeEditBox").classList.add("hidden");
         loadReport();
@@ -2637,7 +2897,8 @@
     $("#feeSearchInput").addEventListener("input", applyFeeSearch);
     $("#feeExportBtn").addEventListener("click", async function () {
       var p = $("#feeReportPeriod").value || monthStr();
-      try { await apiCsv("/api/admin/fees/export?period=" + encodeURIComponent(p), "dar-e-ilm-fees-" + p + ".csv"); toast(t("feeExported")); }
+      var expClass = $("#feeReportClass").value;
+      try { await apiCsv("/api/admin/fees/export?period=" + encodeURIComponent(p) + (expClass ? "&classId=" + encodeURIComponent(expClass) : ""), "dar-e-ilm-fees-" + p + ".csv"); toast(t("feeExported")); }
       catch (e) { fieldError($("#feeReportMsg"), e); }
     });
     loadReport();
@@ -2737,7 +2998,7 @@
           renderAdmin("admissions");
         } catch (err) { fieldError($("#admImportMsg"), err); }
       };
-      reader.onerror = function () { fieldError($("#admImportMsg"), new Error(t("admChooseFile"))); };
+      reader.onerror = function () { fieldError($("#admImportMsg"), new Error(t("admReadFileFailed"))); };
       reader.readAsText(file);
     });
   }
@@ -2747,22 +3008,25 @@
   async function adminCourses(body) {
     var classes = await api("/api/classes");
     var teachers = await api("/api/admin/users?role=teacher");
-    var data = await api("/api/courses").catch(function () { return { courses: [] }; });
+    var data = await api("/api/courses");
     var courses = data.courses || [];
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("courses")) + '</h3><p class="card-sub">' + esc(t("adm_coursesSub")) + '</p></div><div class="card-body"><div id="courseMsg"></div>' +
       '<form id="courseForm"><div class="grid-2">' +
       '<div><label for="courseName">' + esc(t("courseName")) + '</label><input id="courseName" required></div>' +
       '<div><label for="courseSubject">' + esc(t("subjectLabel")) + '</label><input id="courseSubject" required placeholder="For example, English"></div>' +
       '<div><label for="courseClass">' + esc(t("classLabel")) + '</label><select id="courseClass">' + classOptions(null, classes.classes) + '</select></div>' +
-      '<div><label for="courseTeacher">Teacher</label><select id="courseTeacher">' + teacherOptions(teachers.users || [], null) + '</select></div></div>' +
+      '<div><label for="courseTeacher">' + esc(t("teacherLabel")) + '</label><select id="courseTeacher">' + teacherOptions(teachers.users || [], null) + '</select></div></div>' +
       '<label for="courseDesc">' + esc(t("descriptionLabel")) + '</label><textarea id="courseDesc"></textarea>' +
       '<p><button class="btn btn-gold" type="submit">' + esc(t("addCourse")) + '</button></p></form></div></div>' +
       '<div id="courseList">' + courseCardsHtml(courses, classes.classes, teachers.users || []) + "</div>";
     $("#courseForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var classId = $("#courseClass").value, teacherId = $("#courseTeacher").value;
-      if (!classId || !teacherId) { fieldError($("#courseMsg"), new Error("Pick a class and a teacher for the course.")); return; }
-      try { await api("/api/courses", { method: "POST", body: { name: $("#courseName").value.trim(), subject: $("#courseSubject").value.trim(), classId: Number(classId), teacherId: Number(teacherId), description: $("#courseDesc").value.trim() } }); toast(t("courseAdded")); renderAdmin("courses"); }
+      if (!classId || !teacherId) { fieldError($("#courseMsg"), new Error(t("pickTeacherClass"))); return; }
+      var courseName = $("#courseName").value.trim();
+      if (!courseName) { fieldError($("#courseMsg"), new Error(t("nameRequired"))); return; }
+      if ((courses || []).some(function (c) { return c.name.toLowerCase() === courseName.toLowerCase() && String(c.class_id) === String(classId); })) { fieldError($("#courseMsg"), new Error(t("alreadyExists"))); return; }
+      try { await api("/api/courses", { method: "POST", body: { name: courseName, subject: $("#courseSubject").value.trim(), classId: Number(classId), teacherId: Number(teacherId), description: $("#courseDesc").value.trim() } }); toast(t("courseAdded")); renderAdmin("courses"); }
       catch (err) { fieldError($("#courseMsg"), err); }
     });
     bindCourseButtons(body, classes.classes, teachers.users || []);
@@ -2784,7 +3048,7 @@
         '<p><button class="btn btn-small" type="submit">' + esc(t("addTopic")) + '</button></p></form>' +
         '<details class="edit-course"><summary>' + esc(t("editCourse")) + '</summary>' +
         '<form data-edit-form="' + c.id + '"><div class="grid grid-2">' +
-        '<div><label>Teacher</label><select data-edit-teacher>' + teacherOptions(teachers, c.teacherId) + '</select></div>' +
+        '<div><label>' + esc(t("teacherLabel")) + '</label><select data-edit-teacher>' + teacherOptions(teachers, c.teacherId) + '</select></div>' +
         '<div><label>' + esc(t("classLabel")) + '</label><select data-edit-class>' + classOptions(c.classId, classes) + '</select></div>' +
         '<div><label>' + esc(t("subjectLabel")) + '</label><input data-edit-subject value="' + esc(c.subject || "") + '"></div>' +
         '<div><label>' + esc(t("descriptionLabel")) + '</label><input data-edit-desc value="' + esc(c.description || "") + '"></div></div>' +
@@ -2799,7 +3063,7 @@
         var courseId = form.getAttribute("data-topic-form");
         var title = form.querySelector("[data-topic-title]").value.trim();
         var details = form.querySelector("[data-topic-details]").value.trim();
-        if (!title) return;
+        if (!title) { toast(t("topicTitleRequired")); return; }
         try { await api("/api/courses/" + courseId + "/topics", { method: "POST", body: { title: title, details: details } }); toast(t("topicAdded")); renderAdmin("courses"); }
         catch (err) { toast(err.message); }
       });
@@ -2878,7 +3142,7 @@
         '<p class="student-meta">' + esc(t("classLabel")) + ": " + esc(s.className || s.class_name || "") + "<br>" +
         esc(t("parent")) + ": " + (s.parentName ? esc(s.parentName) + ", " + '<span class="nowrap">' + esc(s.parentPhone || t("noPhone")) + '</span>' : esc(t("noParentLinked"))) + "</p>" + att + "</div>";
     }).join("") : '<div class="empty-state"><strong>' + esc(t("noStudentsYet")) + '</strong><p>' + esc(t("adm_studentsEmptySub")) + "</p></div>";
-    var attHtml = attendance.length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Status</th><th>Marked</th><th></th></tr></thead><tbody>' +
+    var attHtml = attendance.length ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("dateLabel")) + '</th><th>' + esc(t("thStudent")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th><th></th></tr></thead><tbody>' +
       attendance.map(function (a) {
         return "<tr><td>" + fmtDate(a.date) + "</td><td>" + esc(a.studentName || a.student_name || "") + '</td><td><span class="status-' + esc(a.status) + '">' + esc(a.status) + "</span></td><td>" + markedLineHtml(a) + "</td>" +
           '<td><button class="btn btn-danger btn-small" data-del-att="' + a.id + '">' + esc(t("deleteLabel")) + "</button></td></tr>";
@@ -2892,9 +3156,9 @@
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(teacher.name || "") + '</h3></div><div class="card-body"><p class="muted">' + '<span class="nowrap">' + esc(teacher.phone || "") + '</span>' + (teacher.email ? " | " + esc(teacher.email) : "") + "</p></div></div>" +
       '<div class="card my-students"><div class="card-head"><h3 class="card-title">' + esc(t("myStudents")) + " (" + students.length + ")</h3></div><div class=\"card-body\">" + studentRowsHtml + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div><div class="card-body">' + attHtml + "</div></div>" +
-      '<div class="card"><div class="card-head"><h3 class="card-title">Homework</h3></div><div class="card-body">' + homeworkRows(homework, undefined) + "</div></div>" +
-      '<div class="card"><div class="card-head"><h3 class="card-title">Diary</h3></div><div class="card-body">' + diaryRows(diary, undefined) + "</div></div>" +
-      '<div class="card"><div class="card-head"><h3 class="card-title">Timetable</h3></div><div class="card-body">' + timetableRows(timetable, false) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabHomework")) + '</h3></div><div class="card-body">' + homeworkRows(homework, undefined) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabDiary")) + '</h3></div><div class="card-body">' + diaryRows(diary, undefined) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabTimetable")) + '</h3></div><div class="card-body">' + timetableRows(timetable, false) + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("whatITaught")) + '</h3></div><div class="card-body">' + teachingLogRows(logs, true) + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("myNotes")) + '</h3></div><div class="card-body">' + filesHtml + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("allThreads")) + '</h3></div><div class="card-body">' + threadsHtml + '<div id="previewThreadBox"></div></div></div>';
@@ -2951,7 +3215,7 @@
       rowsHtml + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_manualTitle")) + '</h3><p class="card-sub">' + esc(t("adm_manualSub")) + '</p></div><div class="card-body">' +
       '<div id="backupMsg"></div>' +
-      '<p><button class="btn btn-gold" type="button" id="fullBackupBtn">Download full backup (JSON)</button></p>' +
+      '<p><button class="btn btn-gold" type="button" id="fullBackupBtn">' + esc(t("backupDownloadFull")) + '</button></p>' +
       '<h3 class="card-title">' + esc(t("adm_csvTitle")) + '</h3><div class="actions">' +
       BACKUP_REGISTERS.map(function (r) { return '<button class="btn btn-outline btn-small" data-csv="' + r + '">' + esc(r) + ".csv</button>"; }).join("") +
       "</div></div></div>";
@@ -2982,7 +3246,7 @@
     body.querySelectorAll("[data-csv]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         var reg = btn.getAttribute("data-csv");
-        try { await apiCsv("/api/admin/backup/" + reg + ".csv", "dar-e-ilm-" + reg + "-" + todayStr() + ".csv"); toast(reg + " spreadsheet downloaded."); }
+        try { await apiCsv("/api/admin/backup/" + reg + ".csv", "dar-e-ilm-" + reg + "-" + todayStr() + ".csv"); toast(t("regDownloaded", { reg: reg })); }
         catch (e) { fieldError($("#backupMsg"), e); }
       });
     });
@@ -3003,16 +3267,16 @@
   }
   function studentAttendanceHtml(s) {
     var a = s.attendance || null;
-    var label = '<span class="att-label" data-en="Attendance this month" data-ur="اس مہینے کی حاضری">' + esc(t("attendanceThisMonth")) + (a && a.month ? " (" + esc(a.month) + ")" : "") + ":</span> ";
+    var label = '<span class="att-label">' + esc(t("attendanceThisMonth")) + (a && a.month ? " (" + esc(a.month) + ")" : "") + ":</span> ";
     if (!a || !a.total) {
       return '<p class="att-summary">' + label + '<span class="muted">' + esc(t("noAttendanceYet")) + "</span></p>";
     }
     var pct = (a.percent === null || a.percent === undefined) ? esc(t("noAttendanceYet")) : esc(a.percent) + "%";
     return '<p class="att-summary">' + label +
-      '<span class="att-chip" data-en="Present" data-ur="حاضر">' + esc(t("attPresent")) + " " + (a.present || 0) + "</span>" +
-      '<span class="att-chip" data-en="Absent" data-ur="غیر حاضر">' + esc(t("attAbsent")) + " " + (a.absent || 0) + "</span>" +
-      '<span class="att-chip" data-en="Late" data-ur="دیر سے">' + esc(t("attLate")) + " " + (a.late || 0) + "</span>" +
-      '<span class="att-chip" data-en="Leave" data-ur="چھٹی">' + esc(t("attLeave")) + " " + (a.leave || 0) + "</span>" +
+      '<span class="att-chip">' + esc(t("attPresent")) + " " + (a.present || 0) + "</span>" +
+      '<span class="att-chip">' + esc(t("attAbsent")) + " " + (a.absent || 0) + "</span>" +
+      '<span class="att-chip">' + esc(t("attLate")) + " " + (a.late || 0) + "</span>" +
+      '<span class="att-chip">' + esc(t("attLeave")) + " " + (a.leave || 0) + "</span>" +
       '<span class="att-percent">' + pct + "</span></p>";
   }
   function myStudentsHtml(list) {
@@ -3025,13 +3289,13 @@
           ? esc(s.parent_name) + ", " + (s.parent_phone ? '<span class="nowrap">' + esc(s.parent_phone) + '</span>' : esc(t("noPhone")))
           : esc(t("noParentLinked"));
         return '<div class="student-row"><h4>' + esc(s.name) + "</h4>" +
-          '<p class="student-meta"><span data-en="Class" data-ur="کلاس">' + esc(t("classLabel")) + "</span>: " + esc(s.class_name || "") + "<br>" +
-          '<span data-en="Parent" data-ur="والدین">' + esc(t("parent")) + "</span>: " + parentLine + "</p>" +
+          '<p class="student-meta"><span>' + esc(t("classLabel")) + "</span>: " + esc(s.class_name || "") + "<br>" +
+          '<span>' + esc(t("parent")) + "</span>: " + parentLine + "</p>" +
           studentAttendanceHtml(s) + "</div>";
       }).join("");
     }
-    return '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents" data-en="My Students" data-ur="میرے طلبہ">' + esc(t("myStudents")) + " (" + list.length + ")</h3>" +
-      '<p class="muted" data-en="These children are with me." data-ur="یہ بچے میرے پاس ہیں۔">' + esc(t("myStudentsSub")) + "</p>" + rows + "</div>";
+    return '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents">' + esc(t("myStudents")) + " (" + list.length + ")</h3>" +
+      '<p class="muted">' + esc(t("myStudentsSub")) + "</p>" + rows + "</div>";
   }
 
   /* TEACHER DASHBOARD */
@@ -3112,7 +3376,7 @@
     var myStudentsError = null;
     try { myStudents = await fetchMyStudents(); } catch (e) { myStudentsError = e; }
     body.innerHTML = (myStudentsError
-      ? '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents" data-en="My Students" data-ur="میرے طلبہ">' + esc(t("myStudents")) + '</h3><div class="error">' + esc(myStudentsError.message) + "</div></div>"
+      ? '<div class="card my-students" id="myStudents"><h3 data-i18n="myStudents">' + esc(t("myStudents")) + '</h3><div class="error">' + esc(myStudentsError.message) + "</div></div>"
       : myStudentsHtml(myStudents)) +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tch_myDay")) + ", " + esc(data.day || weekdayName(todayStr())) + ", " + fmtDate(data.date || todayStr()) + '</h3></div><div class="card-body">' +
       '<div id="checkinMsg"></div><p><button class="btn btn-gold" type="button" id="checkinBtn">' + esc(t("tch_checkIn")) + '</button> <span class="muted">' + esc(t("tch_checkInHint")) + "</span></p>" +
@@ -3124,7 +3388,7 @@
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div></div>" : "") +
       "</div></div>";
     $("#checkinBtn").addEventListener("click", async function () {
-      try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: me.id, date: todayStr(), status: "Present" } }); fieldSuccess($("#checkinMsg"), t("checkedIn")); }
+      try { await api("/api/staff-attendance", { method: "POST", body: { teacherId: me.id, date: todayStr(), status: "Present" } }); fieldSuccess($("#checkinMsg"), t("checkedIn")); renderTeacher("myday"); }
       catch (e) { fieldError($("#checkinMsg"), e); }
     });
   }
@@ -3140,7 +3404,7 @@
     var myClassIds = Array.from(new Set((students.students || []).map(function (s) { return s.class_id; })));
     var myClasses = (classes.classes || []).filter(function (c) { return myClassIds.indexOf(c.id) !== -1; });
     if (!myClasses.length) myClasses = classes.classes || [];
-    body.innerHTML = '<div class="card"><div class="section-head"><h3 class="card-title">' + esc(t("tch_attTitle")) + '</h3><p class="card-sub" data-en="Same children as My Students, in the same order." data-ur="وہی بچے جو میرے طلبہ میں ہیں، اسی ترتیب میں۔">' + esc(t("sameAsMyStudents")) + "</p></div>" + '<div id="attMsg"></div>' +
+    body.innerHTML = '<div class="card"><div class="section-head"><h3 class="card-title">' + esc(t("tch_attTitle")) + '</h3><p class="card-sub">' + esc(t("sameAsMyStudents")) + "</p></div>" + '<div id="attMsg"></div>' +
       '<div class="form-grid grid-2"><div><label for="attClass">' + esc(t("classLabel")) + '</label><select id="attClass">' + classOptions(null, myClasses) + '</select></div>' +
       '<div><label for="attDate">' + esc(t("tch_date")) + '</label><input id="attDate" type="date" value="' + todayStr() + '"></div></div>' +
       '<p><button class="btn" type="button" id="attLoad">' + esc(t("tch_loadStudents")) + '</button> <button class="btn btn-gold" type="button" id="attAllPresent">' + esc(t("tch_markAllPresent")) + "</button></p>" +
@@ -3173,7 +3437,7 @@
         });
       });
       var hist = existing.attendance || [];
-      $("#attHistory").innerHTML = hist.length ? '<div class="section-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Status</th><th>Marked</th></tr></thead><tbody>' +
+      $("#attHistory").innerHTML = hist.length ? '<div class="section-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div><div class="table-wrap"><table><thead><tr><th>' + esc(t("thStudent")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th></tr></thead><tbody>' +
         hist.map(function (a) {
           var stu = list.find(function (s) { return String(s.id) === String(a.student_id); });
           return "<tr><td>" + esc(a.studentName || a.student_name || (stu ? stu.name : "")) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>";
@@ -3183,6 +3447,7 @@
     $("#attAllPresent").addEventListener("click", async function () {
       var classId = $("#attClass").value;
       if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      if (!confirmAction(t("confirmMarkAllPresent"))) return;
       try { await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, markAllPresent: true } }); fieldSuccess($("#attMsg"), t("allPresent")); loadStudents(); }
       catch (e) { fieldError($("#attMsg"), e); }
     });
@@ -3191,19 +3456,22 @@
       if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var entries = Object.keys(marks).map(function (sid) { return { studentId: Number(sid), status: marks[sid] }; });
       if (!entries.length) { fieldError($("#attMsg"), new Error(t("tch_loadFirst"))); return; }
-      try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, entries: entries } }); fieldSuccess($("#attMsg"), t("attendanceSaved", { n: r.marked || entries.length })); }
+      try { var r = await api("/api/attendance", { method: "POST", body: { classId: Number(classId), date: $("#attDate").value, entries: entries } }); fieldSuccess($("#attMsg"), t("attendanceSaved", { n: r.marked || entries.length })); loadStudents(); }
       catch (e) { fieldError($("#attMsg"), e); }
     });
     $("#attMonthBtn").addEventListener("click", async function () {
       var classId = $("#attClass").value;
       if (!classId) { fieldError($("#attMsg"), new Error(t("tch_pickClassFirst"))); return; }
-      var d = await api("/api/attendance/monthly?classId=" + classId + "&month=" + $("#attMonth").value);
+      var d;
+      try {
+        d = await api("/api/attendance/monthly?classId=" + classId + "&month=" + $("#attMonth").value);
+      } catch (e) { fieldError($("#attMsg"), e); return; }
       $("#attMonthResult").innerHTML = (d.summary || []).length
-        ? '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th><th>Total</th></tr></thead><tbody>' +
+        ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("thStudent")) + '</th><th>' + esc(t("attPresent")) + '</th><th>' + esc(t("attAbsent")) + '</th><th>' + esc(t("attLate")) + '</th><th>' + esc(t("attLeave")) + '</th><th>' + esc(t("par_totalWord")) + '</th></tr></thead><tbody>' +
           d.summary.map(function (s) { return "<tr><td>" + esc(s.name) + "</td><td>" + s.Present + "</td><td>" + s.Absent + "</td><td>" + s.Late + "</td><td>" + s.Leave + "</td><td>" + s.total + "</td></tr>"; }).join("") + "</tbody></table></div>"
         : emptyStateHtml(t("tch_noAttMonth"));
     });
-    if (myClasses.length === 1) { $("#attClass").value = String(myClasses[0].id); loadStudents().catch(function () {}); }
+    if (myClasses.length === 1) { $("#attClass").value = String(myClasses[0].id); loadStudents().catch(function (e) { fieldError($("#attMsg"), e); }); }
   }
 
   /* TEACHER, Fees: who paid in my classes, per month, plus record payments
@@ -3293,6 +3561,7 @@
           var remaining = Number(btn.getAttribute("data-amount") || 0);
           var studentId = btn.getAttribute("data-mark-paid-full");
           if (!studentId || !remaining || remaining <= 0) return;
+          if (!confirmAction(t("confirmMarkPaidFull"))) return;
           btn.disabled = true;
           try {
             await api("/api/teacher/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: p, amountPaid: remaining, method: "cash" } });
@@ -3308,6 +3577,7 @@
       var studentId = $("#teacherFeePayStudent").value;
       if (!studentId) { fieldError($("#teacherFeePayMsg"), new Error(t("feePickStudentFirst"))); return; }
       var amount = Number($("#teacherFeePayAmount").value);
+      if (amount > 1000000) { fieldError($("#teacherFeePayMsg"), new Error(t("feeAmountTooLarge"))); return; }
       if (!amount || amount <= 0) { fieldError($("#teacherFeePayMsg"), new Error(t("feeEnterAmount"))); return; }
       try {
         await api("/api/teacher/fees/payments", { method: "POST", body: { studentId: Number(studentId), period: $("#teacherFeePayPeriod").value || monthStr(), amountPaid: amount, method: $("#teacherFeePayMethod").value, receiptNo: $("#teacherFeePayReceipt").value.trim() || undefined, note: $("#teacherFeePayNote").value.trim() || undefined } });
@@ -3339,6 +3609,7 @@
       '<div class="card">' + sectionHeadHtml(t("tch_myHomework")) + homeworkRows(data.homework || [], me.id) + "</div>";
     $("#hwForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!Number($("#hwClass").value)) { fieldError($("#hwMsg"), new Error(t("tch_pickClassFirst"))); return; }
       try { await api("/api/homework", { method: "POST", body: { classId: Number($("#hwClass").value), title: $("#hwTitle").value.trim(), details: $("#hwDetails").value.trim(), dueDate: $("#hwDue").value || undefined } }); toast(t("homeworkAdded")); renderTeacher("homework"); }
       catch (err) { fieldError($("#hwMsg"), err); }
     });
@@ -3382,6 +3653,7 @@
       '<div class="field-row"><select id="rcStudent"><option value="">' + esc(t("tch_selectStudent")) + '</option></select><button class="btn" type="button" id="rcBtn">' + esc(t("tch_viewReportCard")) + '</button></div><div id="rcResult"></div></div>';
     $("#examForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!Number($("#examClass").value)) { fieldError($("#examMsg"), new Error(t("tch_pickClassFirst"))); return; }
       try { await api("/api/exams", { method: "POST", body: { classId: Number($("#examClass").value), title: $("#examTitle").value.trim(), totalMarks: Number($("#examTotal").value), date: $("#examDate").value } }); toast(t("examCreated")); renderTeacher("exams"); }
       catch (err) { fieldError($("#examMsg"), err); }
     });
@@ -3390,11 +3662,13 @@
         var examId = btn.getAttribute("data-marks");
         var total = Number(btn.getAttribute("data-total"));
         var classId = btn.getAttribute("data-class");
-        var students = await api("/api/students?classId=" + classId);
+        var students;
+        try { students = await api("/api/students?classId=" + classId); }
+        catch (e) { fieldError($("#examMsg"), e); return; }
         var box = $("#marksBox");
         box.innerHTML = '<h3 class="card-title">' + esc(t("tch_enterMarksHead")) + " " + total + '</h3><div id="marksMsg"></div>' +
           '<form id="marksForm">' + (students.students || []).map(function (s) {
-            return '<label>' + esc(s.name) + ' (0 to ' + total + ')</label><input type="number" min="0" max="' + total + '" data-marks-for="' + s.id + '" required>';
+            return '<label>' + esc(s.name) + ' ' + esc(t("marksRange", { total: total })) + '</label><input type="number" min="0" max="' + total + '" data-marks-for="' + s.id + '" required>';
           }).join("") + '<p><button class="btn btn-gold" type="submit">' + esc(t("tch_saveMarks")) + "</button></p></form>";
         $("#marksForm").addEventListener("submit", async function (e) {
           e.preventDefault();
@@ -3412,11 +3686,11 @@
         catch (e) { toast(e.message); }
       });
     });
-    var rcStudents = await api("/api/students").catch(function () { return { students: [] }; });
+    var rcStudents = await api("/api/students");
     $("#rcStudent").innerHTML = '<option value="">' + esc(t("tch_selectStudent")) + "</option>" + (rcStudents.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("");
     $("#rcBtn").addEventListener("click", async function () {
       var sid = $("#rcStudent").value;
-      if (!sid) { fieldError($("#rcMsg"), new Error("Pick a student first.")); return; }
+      if (!sid) { fieldError($("#rcMsg"), new Error(t("feePickStudentFirst"))); return; }
       try {
         var d = await api("/api/report-card/" + sid);
         var rc = d.reportCard || d.report_card || {};
@@ -3437,6 +3711,7 @@
       '<div class="card">' + sectionHeadHtml(t("tch_myDiary")) + diaryRows(data.diary || [], me.id) + "</div>";
     $("#diaryForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!Number($("#diaryClass").value)) { fieldError($("#diaryMsg"), new Error(t("tch_pickClassFirst"))); return; }
       try { await api("/api/diary", { method: "POST", body: { classId: Number($("#diaryClass").value), text: $("#diaryText").value.trim(), date: $("#diaryDate").value } }); toast(t("diaryNoteAdded")); renderTeacher("diary"); }
       catch (err) { fieldError($("#diaryMsg"), err); }
     });
@@ -3462,7 +3737,7 @@
     var classes = await api("/api/classes");
     var coursesData = await api("/api/courses").catch(function () { return { courses: [] }; });
     var myCourses = (coursesData.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
-    var data = await api("/api/teaching-logs?teacherId=" + me.id).catch(function () { return { teachingLogs: [] }; });
+    var data = await api("/api/teaching-logs?teacherId=" + me.id);
     var logs = data.teachingLogs || data.teaching_logs || data.logs || [];
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("whatITaught"), t("tch_logHint")) + '<div id="logMsg"></div>' +
       '<form id="logForm" class="form-grid"><div class="grid grid-2">' +
@@ -3478,7 +3753,7 @@
     $("#logForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var classId = $("#logClass").value;
-      if (!classId) { fieldError($("#logMsg"), new Error("Pick a class first.")); return; }
+      if (!classId) { fieldError($("#logMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var payload = { date: $("#logDate").value, classId: Number(classId), subject: $("#logSubject").value.trim(), topic: $("#logTopic").value.trim(), notes: $("#logNotes").value.trim() };
       var courseId = $("#logCourse").value;
       if (courseId) payload.courseId = Number(courseId);
@@ -3508,7 +3783,7 @@
     var classes = await api("/api/classes");
     var coursesData = await api("/api/courses").catch(function () { return { courses: [] }; });
     var myCourses = (coursesData.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
-    var data = await api("/api/notes-files?teacherId=" + me.id).catch(function () { return { files: [] }; });
+    var data = await api("/api/notes-files?teacherId=" + me.id);
     var files = data.files || data.notesFiles || data.notes_files || [];
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("myNotes"), t("tch_notesHint")) + '<div id="fileMsg"></div>' +
       '<form id="fileForm" class="form-grid"><label for="fileTitle">' + esc(t("fileTitle")) + '</label><input id="fileTitle" required placeholder="' + esc(t("tch_fileExample")) + '">' +
@@ -3521,9 +3796,9 @@
       e.preventDefault();
       var file = $("#fileInput").files[0];
       if (!file) return;
-      if (file.size > 10 * 1024 * 1024) { fieldError($("#fileMsg"), new Error("The file is larger than 10 MB. Please pick a smaller file.")); return; }
+      if (file.size > 10 * 1024 * 1024) { fieldError($("#fileMsg"), new Error(t("fileTooLarge"))); return; }
       var classId = $("#fileClass").value;
-      if (!classId) { fieldError($("#fileMsg"), new Error("Pick a class first.")); return; }
+      if (!classId) { fieldError($("#fileMsg"), new Error(t("tch_pickClassFirst"))); return; }
       var fd = new FormData();
       fd.append("file", file);
       fd.append("title", $("#fileTitle").value.trim());
@@ -3558,7 +3833,7 @@
   /* TEACHER, My courses: courses assigned to me, with syllabus topics in order. Read-only here. */
   async function teacherCourses(body) {
     var me = getUser();
-    var data = await api("/api/courses").catch(function () { return { courses: [] }; });
+    var data = await api("/api/courses");
     var mine = (data.courses || []).filter(function (c) { return String(c.teacherId) === String(me.id); });
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("myCourses"), t("tch_coursesHint")) + "</div>" +
       (mine.length ? mine.map(function (c) {
@@ -3600,6 +3875,8 @@
       '<h3 class="card-title">' + esc(t("tch_myLectures")) + "</h3>" + timetableRows(data.timetable || [], true) + "</div>";
     $("#myTtForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (!Number($("#myTtClass").value)) { fieldError($("#ttMsg"), new Error(t("tch_pickClassFirst"))); return; }
+      if ($("#myTtEnd").value <= $("#myTtStart").value) { fieldError($("#ttMsg"), new Error(t("timeEndAfterStart"))); return; }
       try { await api("/api/timetable", { method: "POST", body: { classId: Number($("#myTtClass").value), teacherId: me.id, day: $("#myTtDay").value, subject: $("#myTtSubject").value.trim(), startTime: $("#myTtStart").value, endTime: $("#myTtEnd").value } }); toast(t("lectureAdded")); renderTeacher("timetable"); }
       catch (err) { fieldError($("#ttMsg"), err); }
     });
@@ -3668,7 +3945,8 @@
         body.innerHTML = '<div class="card">' + sectionHeadHtml(t("par_noChild")) + '<p>' + esc(t("par_noChildText")) + ' <span class="nowrap">0346-7969310</span>, ' + esc(t("par_noChildText2")) + "</p></div>";
         return;
       }
-      var child = children[0];
+      if (parentChildIdx >= children.length) parentChildIdx = 0;
+      var child = children[parentChildIdx];
       var student = child.student || {};
       var rc = child.reportCard || child.report_card || null;
       var report = rc && (rc.reportCard || rc);
@@ -3676,8 +3954,15 @@
       var reportData = report && report.reportCard ? report.reportCard : report;
       var counts = child.attendanceCounts || {};
       var monogram = (student.name || "?").trim().charAt(0).toUpperCase();
+      var switcherHtml = children.length > 1
+        ? '<div class="chips" role="tablist" aria-label="' + esc(t("par_myChildren")) + '">' + children.map(function (c, i) {
+            var nm = (c.student && c.student.name) || "";
+            return '<button type="button" class="chip' + (i === parentChildIdx ? " active" : "") + '" data-parent-child="' + i + '">' + esc(nm) + "</button>";
+          }).join("") + "</div>"
+        : "";
       body.innerHTML =
-        '<div class="chips quick-chips" role="navigation" aria-label="Quick jump">' +
+        switcherHtml +
+        '<div class="chips quick-chips" role="navigation" aria-label="' + esc(t("quickJump")) + '">' +
         '<button type="button" class="chip" data-jump="fees">' + esc(t("fees")) + '</button><button type="button" class="chip" data-jump="attendance">' + esc(t("par_attendance")) + '</button><button type="button" class="chip" data-jump="homework">' + esc(t("par_homework")) + '</button><button type="button" class="chip" data-jump="report">' + esc(t("par_report")) + '</button><button type="button" class="chip" data-jump="diary">' + esc(t("par_diary")) + '</button><button type="button" class="chip" data-jump="notices">' + esc(t("par_notices")) + '</button><button type="button" class="chip" data-jump="timings">' + esc(t("par_timings")) + '</button><button type="button" class="chip" data-jump="messages">' + esc(t("par_messages")) + "</button></div>" +
         '<div class="child-hero"><div class="child-monogram" aria-hidden="true">' + esc(monogram) + '</div><div><h2 class="child-name">' + esc(student.name || "") + '</h2><p class="card-sub">' + esc(t("classLabel")) + ": " + esc(student.className || student.class_name || child.className || "") + " | " + esc(t("par_month")) + ": " + esc(child.month || month) + "</p></div></div>" +
         '<div class="card"><div class="field-row"><label for="parentMonth">' + esc(t("par_changeMonth")) + '</label> <input id="parentMonth" type="month" value="' + esc(child.month || month) + '"> <button class="btn btn-small" type="button" id="parentMonthBtn">' + esc(t("par_view")) + "</button></div></div>" +
@@ -3690,14 +3975,20 @@
         '<div class="stat-card"><span class="stat-num">' + (counts.Late || 0) + '</span><span class="stat-label">' + esc(t("attLate")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (counts.Leave || 0) + '</span><span class="stat-label">' + esc(t("attLeave")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (counts.total || 0) + '</span><span class="stat-label">' + esc(t("par_totalWord")) + "</span></div></div>" +
-        ((child.monthlyAttendance || []).length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Marked</th></tr></thead><tbody>' + (child.monthlyAttendance || []).map(function (a) { return "<tr><td>" + fmtDate(a.date) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>"; }).join("") + "</tbody></table></div>" : emptyStateHtml(t("par_noAttRows"))) + "</div>" +
+        ((child.monthlyAttendance || []).length ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("dateLabel")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th></tr></thead><tbody>' + (child.monthlyAttendance || []).map(function (a) { return "<tr><td>" + fmtDate(a.date) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>"; }).join("") + "</tbody></table></div>" : emptyStateHtml(t("par_noAttRows"))) + "</div>" +
         '<div class="card" id="homework">' + sectionHeadHtml(t("par_homework")) + homeworkRows(child.homework || []) + "</div>" +
         '<div class="card" id="report">' + sectionHeadHtml(t("par_report")) + (reportData && reportData.exams ? reportCardHtml(reportData) : emptyStateHtml(t("par_noReport"))) + "</div>" +
         '<div class="card" id="diary">' + sectionHeadHtml(t("par_diary")) + diaryRows(child.diary || []) + "</div>" +
         '<div class="card" id="notices">' + sectionHeadHtml(t("par_notices")) + noticeRows(notices) + "</div>" +
-        '<div class="card" id="timings">' + sectionHeadHtml(t("par_timings")) + '<p>' + esc(child.timings || overview.timings || "8:00-1:30, Friday 8:00-12:00") + '</p>' +
+        '<div class="card" id="timings">' + sectionHeadHtml(t("par_timings")) + '<p>' + esc(child.timings || overview.timings || t("par_timingsText")) + '</p>' +
         '<h3 class="card-title">' + esc(t("par_timetable")) + "</h3>" + timetableRows(child.timetable || [], false) + "</div>" +
         '<div class="card" id="messages">' + sectionHeadHtml(t("par_messages"), t("par_msgHint")) + '<div id="parentThreads"></div><div id="parentThreadBox"></div></div>';
+      body.querySelectorAll("[data-parent-child]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          parentChildIdx = Number(btn.getAttribute("data-parent-child")) || 0;
+          renderParent(month);
+        });
+      });
       $("#parentMonthBtn").addEventListener("click", function () { go("#/parent?month=" + $("#parentMonth").value); });
       /* Message thread: use the threads list to find the class teacher, or fall back to the teacher list. */
       var threads = await api("/api/messages/threads").catch(function () { return { threads: [] }; });
@@ -3731,7 +4022,7 @@
         emptyStateHtml(t("par_noReport")) + "</div>";
     }
     return '<div class="report-card report-card-print">' +
-      '<p class="muted">Dar-e-Ilm Credit Education System, Depalpur Campus. Nurturing Faith, Building Future.</p>' +
+      '<p class="muted">' + esc(t("schoolName")) + ", " + esc(t("campusName")) + ". " + esc(t("motto")) + '.</p>' +
       '<p><button class="btn btn-outline no-print" type="button" data-print-report>' + esc(t("printReportCard")) + "</button></p>" +
       '<p><strong>' + esc(rc.student ? rc.student.name : "") + '</strong>, ' + esc(rc.student ? (rc.student.className || rc.student.class_name || "") : "") + '</p>' +
       '<p class="report-grade"><span class="grade-badge">' + esc(t("par_grade")) + " " + esc(rc.grade || "") + '</span> (' + esc(rc.percentage === undefined ? "" : rc.percentage) + '%)</p>' +

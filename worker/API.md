@@ -52,7 +52,7 @@ Response 200:
 Auth: none. Creates the first admin account. Only works when no users exist yet, otherwise 409 "Setup is already done."
 Request:
 ```json
-{ "name": "Ahmad Hassan", "phone": "03467969310", "password": "chosen-password" }
+{ "name": "Ahmad Hassan", "email": "dareilmcrediteducationsystem@gmail.com", "phone": "03467969310", "password": "chosen-password" }
 ```
 Response 201:
 ```json
@@ -62,7 +62,7 @@ Response 201:
 ### Access requests and login
 
 #### POST /api/request-access
-Auth: none. Role must be `teacher` or `parent`. Phone must be unique across users and pending requests, otherwise 409.
+Auth: none. Role must be `teacher` or `parent`. Phone must be unique across users and pending requests, otherwise 409. Phone numbers are normalized (spaces, dashes and brackets removed) before the duplicate check and before login, so the same number in another format cannot register or log in twice.
 Request, teacher:
 ```json
 { "name": "Fatima Ali", "phone": "03001234567", "password": "chosen-password", "role": "teacher", "className": "Class 3", "subject": "English" }
@@ -110,7 +110,7 @@ Response 200:
 ### Admin: access requests
 
 #### GET /api/admin/requests
-Auth: admin only. Optional query `?status=pending`, `approved` or `rejected`. Without it, all requests are listed, newest first.
+Auth: admin only. Optional query `?status=pending`, `approved` or `rejected`; any other value returns 400. Without it, all requests are listed, newest first.
 Response 200:
 ```json
 { "requests": [ { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00", "decided_at": null, "decided_by": null } ] }
@@ -145,6 +145,7 @@ Request: no body. Response 200: `{ "ok": true }`
 #### GET /api/admin/users
 Auth: admin only. Optional query `?role=admin`, `teacher` or `parent`.
 Response 200: `{ "users": [ { "id": 1, "name": "Ahmad Hassan", "phone": "03467969310", "role": "admin", "status": "active", "created_at": "2026-11-26 00:00:00" } ] }`
+Teachers also carry `classes` (array of assigned class names) and parents carry `children` (array of linked student names), so the admin Users tab can show each account's links.
 
 #### POST /api/admin/users/:id/deactivate
 Auth: admin only. Sets status to `inactive` and deletes that user sessions, so they are logged out at once. An admin cannot deactivate their own account (400).
@@ -322,7 +323,7 @@ Auth: any logged in user, scoped as homework above.
 Response 200: `{ "exams": [ { "id": 1, "class_id": 4, "teacher_id": 2, "title": "English Test 1", "total_marks": 50, "date": "2026-11-27", "created_at": "2026-11-26 00:00:00" } ] }`
 
 #### POST /api/exams/:id/marks
-Auth: the teacher who made the exam, a teacher of that class, or admin. Marks must be between 0 and the exam total, otherwise 400. Each student must be in the exam class.
+Auth: the teacher who made the exam, a teacher of that class, or admin. Marks and total marks must be whole numbers; marks must be between 0 and the exam total, otherwise 400. Each student must be in the exam class.
 Request:
 ```json
 { "marks": [ { "studentId": 7, "marksObtained": 42 }, { "studentId": 8, "marksObtained": 38 } ] }
@@ -374,7 +375,7 @@ Response 200: `{ "ok": true }`. Error 404 if the notice does not exist.
 ### Timetable
 
 #### GET /api/timetable?classId=
-Auth: any logged in user. Optional `?teacherId=` instead of `classId`. Without a filter, all entries are returned.
+Auth: any logged in user, scoped by role like homework/exams/diary: admin sees all, a teacher sees only their own classes (and only their own id for `?teacherId=`), a parent sees only their child's class. Optional `?teacherId=` instead of `classId`.
 Response 200: `{ "timetable": [ { "id": 1, "class_id": 4, "class_name": "Class 3", "teacher_id": 2, "teacher_name": "Fatima Ali", "day": "Monday", "subject": "English", "start_time": "08:00", "end_time": "08:45" } ] }`
 
 #### POST /api/timetable
@@ -392,7 +393,7 @@ Auth: admin, or the class teacher for that class.
 Response 200: `{ "ok": true }`
 
 #### GET /api/timetable/teacher/:teacherId
-Auth: any logged in user. Whole week of lectures with class, day and time, the "By teacher" view.
+Auth: any logged in user, scoped by role: admin sees any teacher, a teacher sees only themself, a parent sees only a teacher who teaches their child's class. Whole week of lectures with class, day and time, the "By teacher" view.
 Response 200:
 ```json
 { "teacherId": 2, "timetable": [ { "id": 1, "class_id": 4, "class_name": "Class 3", "teacher_id": 2, "day": "Monday", "subject": "English", "start_time": "08:00", "end_time": "08:45" } ], "byDay": { "Monday": [ ], "Tuesday": [ ], "Wednesday": [ ], "Thursday": [ ], "Friday": [ ], "Saturday": [ ], "Sunday": [ ] } }
@@ -512,9 +513,9 @@ Response 200: `{ "ok": true }`. Error 404 if the log does not exist.
 Notes files live in the R2 bucket `dar-e-ilm-portal-files`, key `notes/<teacherId>/<epoch>-<filename>`. Uploads are at most 10 MB, teachers only, and only `pdf`, `png`, `jpg`, `jpeg`, `webp`, `doc`, `docx` files are allowed.
 
 #### POST /api/notes-files/upload
-Auth: teacher only. Multipart form data with fields `file` (the file), `title`, `classId`, `courseId`. The class must be one of the teacher own classes, otherwise 403. A `courseId` must exist and belong to the class, otherwise 404 or 400.
+Auth: teacher only. Multipart form data with fields `file` (the file), `title`, `classId` (required), `courseId`. The class must be one of the teacher own classes, otherwise 403. A `courseId` must exist and belong to the class, otherwise 404 or 400.
 Response 201: `{ "file": { "id": 1, "title": "English notes", "filename": "english-notes.pdf", "mime": "application/pdf", "size": 12345, "createdAt": "2026-11-26 00:00:00", "created_at": "2026-11-26 00:00:00", "classId": 4, "class_id": 4, "courseId": 1, "course_id": 1 } }`
-Errors: 400 if no file is given or the file type is not allowed ("Only pdf, png, jpg, jpeg, webp, doc and docx files are allowed."); 413 if the file is over 10 MB ("File is too large. Maximum size is 10 MB.").
+Errors: 400 if no file or no class is given, or the file type is not allowed ("Only pdf, png, jpg, jpeg, webp, doc and docx files are allowed."); 413 if the file is over 10 MB ("File is too large. Maximum size is 10 MB.").
 
 #### GET /api/notes-files?teacherId=&classId=
 Auth: admin sees any files, a teacher sees only their own files. Parents get 403. A teacher asking for another teacher id gets 403.
@@ -560,7 +561,7 @@ Response 200: `{ "ok": true, "restored": { "users": 3, "classes": 9, "students":
 
 ### Fees
 
-All money is PKR, integer rupees. No fee amount is invented anywhere: the admin sets the fee once per class, and until it is set the class has no fee setting and every student in it shows `feeSet: false` with `due: 0`. A fee record is one student for one month (`period` is `YYYY-MM`). Status is `unpaid` (paid 0), `partial` (paid something but less than due), or `paid` (paid at least the due amount). Method is one of `cash`, `bank`, `online`, `other`.
+All money is PKR, integer rupees. No fee amount is invented anywhere: the admin sets the fee once per class, and until it is set the class has no fee setting and every student in it shows `feeSet: false` with `due: 0`. A fee record is one student for one month (`period` is `YYYY-MM`). Status is `unpaid` (paid 0), `partial` (paid something but less than due), or `paid` (paid at least the due amount). Status is always recomputed from the current class fee setting against the total paid, so changing the fee re-states every row; report counts only count students whose class has a fee set. Method is one of `cash`, `bank`, `online`, `other`.
 
 #### GET /api/admin/fees/settings
 Auth: admin only. All class fee settings.
@@ -578,11 +579,11 @@ Response 200:
 ```
 
 #### POST /api/admin/fees/payments
-Auth: admin only. Record a payment for one student for one month. Body: `{ "studentId": 12, "period": "2026-11", "amountPaid": 2500, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `period` defaults to the current month in PKT when omitted. `amountPaid` must be a whole number of rupees greater than 0 and `method` must be `cash`, `bank`, `online` or `other`, otherwise 400. The due amount is the class fee setting, else the existing record `amount_due`; when neither exists the call fails with 400 "Fee not set for this class". Creates the student and period record or updates the existing one. Status is `paid` when `amountPaid` is at least the due amount, else `partial`. `paid_at` is set when a payment is recorded.
+Auth: admin only. Record a payment for one student for one month. Body: `{ "studentId": 12, "period": "2026-11", "amountPaid": 2500, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `period` defaults to the current month in PKT when omitted. `amountPaid` must be a whole number of rupees greater than 0 and `method` must be `cash`, `bank`, `online` or `other`, otherwise 400. The due amount is the class fee setting, else the existing record `amount_due`; when neither exists the call fails with 400 "Fee not set for this class". Each call records one more payment: `amountPaid` is ADDED to the total already paid for the student and period, so instalments accumulate. Status is `paid` when the total paid is at least the due amount, else `partial`. A payment that would take the total above the due amount fails with 400 "Payment is more than the amount due." `paid_at` is the latest payment time.
 Response 201: `{ "record": { "id": 1, "studentId": 12, "student_id": 12, "period": "2026-11", "period_key": "2026-11", "amountDue": 5000, "amount_due": 5000, "amountPaid": 2500, "amount_paid": 2500, "due": 5000, "paid": 2500, "status": "partial", "paidAt": "2026-11-29 18:51:11", "paid_at": "2026-11-29 18:51:11", "method": "cash", "receiptNo": "QA-R1", "receipt_no": "QA-R1", "note": "QA partial", "recordedBy": 29, "recorded_by": 29, "createdAt": "2026-11-29 18:51:11", "created_at": "2026-11-29 18:51:11", "updatedAt": "2026-11-29 18:51:11", "updated_at": "2026-11-29 18:51:11" } }`
 
 #### PUT /api/admin/fees/records/:id
-Auth: admin only. Correct a payment record. Body, all optional: `{ "amountPaid": 5000, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `amountPaid` must be a whole number of rupees, 0 or more. Status is recomputed from `amountPaid` against `amount_due`. Setting `amountPaid` to 0 clears `paid_at` and returns the status to `unpaid`. Unknown record returns 404.
+Auth: admin only. Correct a payment record. Body, all optional: `{ "amountPaid": 5000, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `amountPaid` must be a whole number of rupees, 0 or more. Status and `amount_due` are recomputed from `amountPaid` against the current class fee setting (falling back to the stored due when no fee is set). Setting `amountPaid` to 0 clears `paid_at` and returns the status to `unpaid`. Unknown record returns 404.
 Response 200: `{ "record": { } }` (same shape as the payment record above).
 
 #### DELETE /api/admin/fees/records/:id
@@ -590,11 +591,12 @@ Auth: admin only. Deletes one fee record. Unknown record returns 404.
 Response 200: `{ "ok": true }`
 
 #### GET /api/admin/fees/export?period=YYYY-MM
-Auth: admin only. The full fee report for the period as CSV. `period` defaults to the current month in PKT.
+Auth: admin only. The full fee report for the period as CSV. `period` defaults to the current month in PKT. `classId` optionally filters to one class. Columns: student,class,period,due,paid,pending,status,fee_set,method,receipt_no,paid_at, plus a final TOTAL row.
 Response 200, `Content-Type: text/csv`:
 ```csv
-student,class,period,due,paid,status,method,receipt_no,paid_at
-QA-Fee Student,Class 1,2026-11,5000,5000,paid,cash,QA-R1,2026-11-29 18:51:11
+student,class,period,due,paid,pending,status,fee_set,method,receipt_no,paid_at
+QA-Fee Student,Class 1,2026-11,5000,5000,0,paid,yes,cash,QA-R1,2026-11-29 18:51:11
+TOTAL,,2026-11,5000,5000,0,,,,,
 ```
 
 #### GET /api/teacher/fees?period=YYYY-MM
@@ -605,7 +607,7 @@ Response 200:
 ```
 
 #### POST /api/teacher/fees/payments
-Auth: teacher only. Record a payment for one student for one month, exactly like `POST /api/admin/fees/payments`, with one extra rule: the student must belong to one of the calling teacher's own classes (checked through `teacher_classes` joined to the student class), otherwise 403 "You can only record fees for students in your own classes." Body: `{ "studentId": 12, "period": "2026-11", "amountPaid": 2500, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `period` defaults to the current month in PKT when omitted. `amountPaid` must be a whole number of rupees greater than 0 and `method` must be `cash`, `bank`, `online` or `other`, otherwise 400. The due amount is the class fee setting, else the existing record `amount_due`; when neither exists the call fails with 400 "Fee not set for this class". Creates the student and period record or updates the existing one. Status is `paid` when `amountPaid` is at least the due amount, else `partial`. `paid_at` is set when a payment is recorded. `recorded_by` is the teacher id. Teachers do not get edit or delete of fee records, that stays admin only.
+Auth: teacher only. Record a payment for one student for one month, exactly like `POST /api/admin/fees/payments`, with one extra rule: the student must belong to one of the calling teacher's own classes (checked through `teacher_classes` joined to the student class), otherwise 403 "You can only record fees for students in your own classes." Body: `{ "studentId": 12, "period": "2026-11", "amountPaid": 2500, "method": "cash", "receiptNo": "QA-R1", "note": "" }`. `period` defaults to the current month in PKT when omitted. `amountPaid` must be a whole number of rupees greater than 0 and `method` must be `cash`, `bank`, `online` or `other`, otherwise 400. The due amount is the class fee setting, else the existing record `amount_due`; when neither exists the call fails with 400 "Fee not set for this class". Creates the student and period record or updates the existing one. Status is `paid` when the total paid is at least the due amount, else `partial`. `paid_at` is the latest payment time. `recorded_by` is the teacher id. Teachers do not get edit or delete of fee records, that stays admin only.
 Response 201: `{ "record": { } }` (same shape as the admin payment record above).
 
 #### GET /api/parent/fees
