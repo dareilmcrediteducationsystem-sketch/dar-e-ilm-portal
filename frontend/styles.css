@@ -135,7 +135,7 @@ p { overflow-wrap: break-word; }
 .site-footer strong { color: #fff; }
 .footer-inner { display: grid; gap: 16px; }
 @media (min-width: 720px) {
-  .footer-inner { grid-template-columns: 1.4fr 1fr 1fr; }
+  .footer-inner { grid-template-columns: 1.3fr 1fr 1.3fr; }
   .brand h1 { font-size: 1.4rem; }
 }
 
@@ -211,7 +211,10 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus { outline: 3px solid var(--gold-soft); border-color: var(--navy); }
 textarea { min-height: 84px; resize: vertical; }
 .field-row { display: flex; gap: 8px; align-items: end; }
-.field-row input, .field-row select, .field-row textarea { flex: 1 1 auto; min-width: 0; }
+/* The input takes the remaining space from a zero basis, never from 100%:
+   with width:100% as its basis it had to shrink around the button, and the
+   Show button could sit half over the field's right edge. */
+.field-row input, .field-row select, .field-row textarea { flex: 1 1 0; width: auto; min-width: 0; }
 .field-row .btn { flex: 0 0 auto; width: auto; white-space: nowrap; }
 .rename-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .rename-row input { flex: 1; min-width: 160px; }
@@ -306,6 +309,9 @@ textarea { min-height: 84px; resize: vertical; }
   display: flex; gap: 8px; overflow-x: auto; border-bottom: 2px solid var(--gold);
   scrollbar-width: thin;
 }
+/* The parent quick-jump row wraps instead of scrolling sideways, so no
+   pill is ever cut off at tablet width and below. */
+.quick-chips { flex-wrap: wrap; overflow-x: visible; }
 /* When both chip rows are present (parent with 2+ children), the quick-jump
    row sticks below the child switcher instead of on top of it. */
 .chips + .quick-chips { top: 66px; }
@@ -437,6 +443,20 @@ td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; f
 }
 .skeleton-line--sm, .skeleton-text--sm { height: 12px; width: 55%; }
 .skeleton-line--lg, .skeleton-text--lg { height: 22px; width: 85%; }
+/* The first-paint skeleton mirrors the landing page in the school colours,
+   so the first thing anyone sees is the site loading, not grey bars. */
+.skeleton--landing { background: transparent; padding: 0; }
+.skeleton-hero {
+  border-radius: var(--radius); padding: 28px 20px;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 58%, var(--navy-3) 100%);
+  border-bottom: 4px solid var(--gold);
+}
+.skeleton-line--hero { height: 22px; width: 70%; background: rgba(255, 255, 255, .35); }
+.skeleton-line--hero-sm { height: 14px; width: 45%; background: rgba(255, 255, 255, .25); }
+.skeleton-cards { display: grid; gap: 12px; margin-top: 16px; }
+@media (min-width: 720px) { .skeleton-cards { grid-template-columns: repeat(3, 1fr); } }
+.skeleton-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px; }
+.skeleton-note { text-align: center; color: var(--muted); font-size: 0.95rem; margin: 14px 0 0; }
 @keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .skeleton, .skeleton-line, .skeleton-text { animation: none; } }
 

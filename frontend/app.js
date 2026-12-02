@@ -139,6 +139,9 @@
       par_messages: "Messages with the class teacher",
       par_msgHint: "Send a message to the class teacher and read their replies here.",
       par_noReport: "No report card yet. Marks appear here once the teacher enters them.",
+      par_noHwNext: "Your child's teacher has not added homework yet.",
+      par_noDiaryNext: "Your child's teacher has not added a diary note yet.",
+      par_noTtNext: "Your child's teacher has not added a timetable yet.",
       par_noThread: "No conversation yet. Ask the school office for the class teacher name, or wait for the teacher first message. The admin can also start the thread.",
       par_grade: "Grade",
       par_totalObtained: "Total obtained",
@@ -198,6 +201,7 @@
       confirmDelete: "Delete this record? This cannot be undone.",
       attendanceHistory: "Attendance history",
       noAttendanceRows: "No attendance rows yet.",
+      noAttendanceSaved: "No attendance saved for this date yet.",
       totalStudents: "Students",
       totalTeachers: "Teachers",
       totalParents: "Parents",
@@ -243,6 +247,7 @@
       adm_lecturesTitle: "All lectures",
       adm_lecturesEmpty: "No timetable entries yet.",
       adm_lecturesEmptySub: "Add the first lecture with the form above.",
+      adm_lecturesEmptyReadonly: "No lectures scheduled yet.",
       adm_byTeacherTitle: "By teacher view",
       adm_byTeacherSub: "Pick a teacher to see the whole week of lectures with class, day and time.",
       adm_noLectures: "No lectures.",
@@ -396,6 +401,7 @@
       admissions: "Admissions",
       feePerClass: "Monthly fee per class",
       feeSetHint: "Set the fee once per class. The amount is shown to teachers and parents. No fee is shown until you set it here.",
+      tch_feeHint: "The admin sets the fee once per class. Until then, no fee is shown here. You can record payments for your classes below.",
       feeAmount: "Fee amount (PKR)",
       feePeriodLabel: "Period label",
       feePeriodLabelHint: "For example, Monthly",
@@ -896,6 +902,9 @@
       par_messages: "کلاس ٹیچر سے پیغامات",
       par_msgHint: "کلاس ٹیچر کو پیغام بھیجیں اور ان کے جوابات یہیں پڑھیں۔",
       par_noReport: "ابھی کوئی رپورٹ کارڈ نہیں ہے۔ ٹیچر کے نمبر درج کرتے ہی نمبر یہاں نظر آئیں گے۔",
+      par_noHwNext: "آپ کے بچے کے استاد نے ابھی ہوم ورک شامل نہیں کیا ہے۔",
+      par_noDiaryNext: "آپ کے بچے کے استاد نے ابھی کوئی ڈائری نوٹ شامل نہیں کیا ہے۔",
+      par_noTtNext: "آپ کے بچے کے استاد نے ابھی ٹائم ٹیبل شامل نہیں کیا ہے۔",
       par_noThread: "ابھی کوئی گفتگو نہیں ہے۔ کلاس ٹیچر کا نام اسکول دفتر سے پوچھیں، یا ٹیچر کے پہلے پیغام کا انتظار کریں۔ ایڈمن بھی گفتگو شروع کر سکتا ہے۔",
       par_grade: "گریڈ",
       par_totalObtained: "حاصل کردہ کل نمبر",
@@ -955,6 +964,7 @@
       confirmDelete: "کیا یہ ریکارڈ حذف کر دیا جائے؟ یہ واپس نہیں ہوگا۔",
       attendanceHistory: "حاضری کی تاریخ",
       noAttendanceRows: "ابھی کوئی حاضری نہیں ہے۔",
+      noAttendanceSaved: "اس تاریخ کے لیے ابھی کوئی حاضری محفوظ نہیں ہوئی ہے۔",
       totalStudents: "طلبہ",
       totalTeachers: "اساتذہ",
       totalParents: "والدین",
@@ -1000,6 +1010,7 @@
       adm_lecturesTitle: "تمام لیکچر",
       adm_lecturesEmpty: "ابھی ٹائم ٹیبل کی کوئی اندراج نہیں ہے۔",
       adm_lecturesEmptySub: "اوپر والے فارم سے پہلا لیکچر شامل کریں۔",
+      adm_lecturesEmptyReadonly: "ابھی کوئی لیکچر مقرر نہیں ہے۔",
       adm_byTeacherTitle: "استاد کے حساب سے جائزہ",
       adm_byTeacherSub: "کلاس، دن اور وقت کے ساتھ پورے ہفتے کے لیکچر دیکھنے کے لیے استاد منتخب کریں۔",
       adm_noLectures: "کوئی لیکچر نہیں ہے۔",
@@ -1153,6 +1164,7 @@
       admissions: "داخلے",
       feePerClass: "ہر کلاس کی ماہانہ فیس",
       feeSetHint: "ہر کلاس کی فیس ایک بار مقرر کریں۔ رقم اساتذہ اور والدین کو دکھائی جائے گی۔ جب تک آپ یہاں فیس مقرر نہ کریں، کوئی فیس نہیں دکھائی جائے گی۔",
+      tch_feeHint: "ایڈمن ہر کلاس کی فیس ایک بار مقرر کرتا ہے۔ اس وقت تک یہاں کوئی فیس نظر نہیں آئے گی۔ آپ اپنی کلاسوں کی ادائیگیاں نیچے درج کر سکتے ہیں۔",
       feeAmount: "فیس کی رقم (روپے)",
       feePeriodLabel: "مدت کا لیبل",
       feePeriodLabelHint: "مثال کے طور پر، ماہانہ",
@@ -2255,14 +2267,17 @@
     return '<div class="card" id="changePassword"><h3>' + esc(t("changePwTitle")) + '</h3>' +
       '<p class="hint">' + esc(t("changePwHint")) + '</p>' +
       '<div id="pwMsg"></div>' +
-      '<form id="pwForm"><label for="pwCurrent">' + esc(t("changePwCurrent")) + '</label><input id="pwCurrent" type="password" required autocomplete="current-password">' +
-      '<label for="pwNew">' + esc(t("changePwNew")) + '</label><input id="pwNew" type="password" required minlength="6" autocomplete="new-password">' +
-      '<label for="pwConfirm">' + esc(t("changePwConfirm")) + '</label><input id="pwConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+      '<form id="pwForm"><label for="pwCurrent">' + esc(t("changePwCurrent")) + '</label><div class="field-row"><input id="pwCurrent" type="password" required autocomplete="current-password"><button type="button" class="btn btn-outline" id="pwCurrentToggle">' + esc(t("show")) + '</button></div>' +
+      '<label for="pwNew">' + esc(t("changePwNew")) + '</label><div class="field-row"><input id="pwNew" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline" id="pwNewToggle">' + esc(t("show")) + '</button></div>' +
+      '<label for="pwConfirm">' + esc(t("changePwConfirm")) + '</label><div class="field-row"><input id="pwConfirm" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline" id="pwConfirmToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn" type="submit">' + esc(t("changePwButton")) + '</button></p></form></div>';
   }
   function bindChangePassword() {
     var form = $("#pwForm");
     if (!form) return;
+    togglePassword($("#pwCurrentToggle"), $("#pwCurrent"));
+    togglePassword($("#pwNewToggle"), $("#pwNew"));
+    togglePassword($("#pwConfirmToggle"), $("#pwConfirm"));
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       var msg = $("#pwMsg");
@@ -2532,7 +2547,7 @@
       '<p>' + esc(t("land_contactTimings")) + '</p>' +
       '<p>' + esc(t("land_contactPrincipal")) + '</p>' +
       '<p>' + esc(t("land_contactAdmin")) + '</p>' +
-      '<p>' + esc(t("footEmail")) + ': <span dir="ltr"><a href="mailto:dareilmcrediteducationsystem@gmail.com" class="nowrap">dareilmcrediteducationsystem@gmail.com</a></span></p>' +
+      '<p><span class="nowrap">' + esc(t("footEmail")) + ': <span dir="ltr"><a href="mailto:dareilmcrediteducationsystem@gmail.com" class="nowrap">dareilmcrediteducationsystem@gmail.com</a></span></span></p>' +
       '<p>' + esc(t("land_contactPhone")) + ': <a href="tel:03467969310"><span class="nowrap">0346-7969310</span></a></p>' +
       '</div></section>';
     bindLoginForm();
@@ -2557,7 +2572,7 @@
       '<p>' + esc(t("aboutProject")) + '</p>' +
       '<p>' + esc(t("aboutClasses")) + '</p>' +
       '<p>' + esc(t("aboutStaff")) + '</p>' +
-      '<p>' + esc(t("footEmail")) + ': <span dir="ltr"><a href="mailto:dareilmcrediteducationsystem@gmail.com" class="nowrap">dareilmcrediteducationsystem@gmail.com</a></span></p>' +
+      '<p><span class="nowrap">' + esc(t("footEmail")) + ': <span dir="ltr"><a href="mailto:dareilmcrediteducationsystem@gmail.com" class="nowrap">dareilmcrediteducationsystem@gmail.com</a></span></span></p>' +
       '<p>' + esc(t("aboutParents")) + '</p>' +
       '</div></div>';
     bindLoginForm();
@@ -2921,10 +2936,12 @@
           var box = $("#resetPwBox");
           if (!box) return;
           box.innerHTML = '<div class="card"><h3>' + esc(t("admResetPwTitle", { name: name })) + '</h3><div id="resetPwMsg"></div>' +
-            '<form id="resetPwForm"><label for="resetPwNew">' + esc(t("changePwNew")) + '</label><input id="resetPwNew" type="password" required minlength="6" autocomplete="new-password">' +
-            '<label for="resetPwConfirm">' + esc(t("changePwConfirm")) + '</label><input id="resetPwConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+            '<form id="resetPwForm"><label for="resetPwNew">' + esc(t("changePwNew")) + '</label><div class="field-row"><input id="resetPwNew" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline" id="resetPwNewToggle">' + esc(t("show")) + '</button></div>' +
+            '<label for="resetPwConfirm">' + esc(t("changePwConfirm")) + '</label><div class="field-row"><input id="resetPwConfirm" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline" id="resetPwConfirmToggle">' + esc(t("show")) + '</button></div>' +
             '<p><button class="btn btn-gold" type="submit">' + esc(t("admResetPw")) + '</button> <button class="btn btn-outline" type="button" id="resetPwCancel">' + esc(t("feeCancel")) + '</button></p></form></div>';
           box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          togglePassword($("#resetPwNewToggle"), $("#resetPwNew"));
+          togglePassword($("#resetPwConfirmToggle"), $("#resetPwConfirm"));
           $("#resetPwCancel").addEventListener("click", function () { box.innerHTML = ""; });
           $("#resetPwForm").addEventListener("submit", async function (e) {
             e.preventDefault();
@@ -3260,8 +3277,8 @@
       } catch (err) { $("#byTeacherResult").innerHTML = '<div class="error">' + esc(err.message) + "</div>"; }
     });
   }
-  function timetableRows(list, canEdit) {
-    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_lecturesEmpty")) + '</strong><p>' + esc(t("adm_lecturesEmptySub")) + "</p></div>";
+  function timetableRows(list, canEdit, parentView) {
+    if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_lecturesEmpty")) + '</strong><p>' + esc(parentView ? t("par_noTtNext") : canEdit ? t("adm_lecturesEmptySub") : t("adm_lecturesEmptyReadonly")) + "</p></div>";
     return list.map(function (x) {
       return '<div class="list-row"><div><strong>' + esc(x.subject) + '</strong> ' + esc(x.class_name || "") + '<br><span class="muted">' + esc(dayLabel(x.day)) + ", " + esc(x.start_time) + " - " + esc(x.end_time) + " | " + esc(x.teacher_name || "") + "</span></div>" +
         (canEdit ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-tt="' + x.id + '">' + esc(t("deleteLabel")) + '</button></div>' : "") + "</div>";
@@ -3858,8 +3875,8 @@
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(teacher.name || "") + '</h3></div><div class="card-body"><p class="muted">' + '<span class="nowrap">' + esc(teacher.phone || "") + '</span>' + (teacher.email ? " | " + esc(teacher.email) : "") + "</p></div></div>" +
       '<div class="card my-students"><div class="card-head"><h3 class="card-title">' + esc(t("myStudents")) + " (" + students.length + ")</h3></div><div class=\"card-body\">" + studentRowsHtml + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div><div class="card-body">' + attHtml + "</div></div>" +
-      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabHomework")) + '</h3></div><div class="card-body">' + homeworkRows(homework, undefined) + "</div></div>" +
-      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabDiary")) + '</h3></div><div class="card-body">' + diaryRows(diary, undefined) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabHomework")) + '</h3></div><div class="card-body">' + homeworkRows(homework, undefined, undefined, true) + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabDiary")) + '</h3></div><div class="card-body">' + diaryRows(diary, undefined, undefined, true) + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tabTimetable")) + '</h3></div><div class="card-body">' + timetableRows(timetable, false) + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("whatITaught")) + '</h3></div><div class="card-body">' + teachingLogRows(logs, true) + "</div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("myNotes")) + '</h3></div><div class="card-body">' + filesHtml + "</div></div>" +
@@ -4312,7 +4329,7 @@
         hist.map(function (a) {
           var stu = list.find(function (s) { return String(s.id) === String(a.student_id); });
           return "<tr><td>" + esc(a.studentName || a.student_name || (stu ? stu.name : "")) + "</td><td>" + attPill(a.status) + "</td><td>" + markedLineHtml(a) + "</td></tr>";
-        }).join("") + "</tbody></table></div>" : emptyStateHtml(t("noAttendanceRows"));
+        }).join("") + "</tbody></table></div>" : '<div class="section-head"><h3 class="card-title">' + esc(t("attendanceHistory")) + '</h3></div>' + emptyStateHtml(t("noAttendanceSaved"));
     }
     $("#attLoad").addEventListener("click", function () { loadStudents().catch(function (e) { fieldError($("#attMsg"), e); }); });
     /* Changing class or date reloads the list, so the marks on screen
@@ -4363,7 +4380,7 @@
   async function teacherFees(body) {
     var period = monthStr();
     var teacherFeeClasses = [];
-    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("fees"), t("feeSetHint")) + '<div id="teacherFeeMsg"></div>' +
+    body.innerHTML = '<div class="card">' + sectionHeadHtml(t("fees"), t("tch_feeHint")) + '<div id="teacherFeeMsg"></div>' +
       '<label for="teacherFeePeriod">' + esc(t("feePeriod")) + '</label><input id="teacherFeePeriod" type="month" value="' + esc(period) + '">' +
       '<div id="teacherFeeBox">' + loadingHtml() + "</div></div>" +
       '<div class="card">' + sectionHeadHtml(t("recordPayment"), t("feeTeacherPayHint")) + '<div id="teacherFeePayMsg"></div>' +
@@ -4506,8 +4523,8 @@
     });
     bindHomeworkDelete(body, $("#hwMsg"));
   }
-  function homeworkRows(list, myId, canDelete) {
-    if (!list.length) return emptyStateHtml(t("tch_noHomework"), t("tch_noHwNext"));
+  function homeworkRows(list, myId, canDelete, readOnly) {
+    if (!list.length) return emptyStateHtml(t("tch_noHomework"), canDelete === false ? t("par_noHwNext") : readOnly ? undefined : t("tch_noHwNext"));
     var today = todayStr();
     return list.map(function (h) {
       var overdue = h.due_date && h.due_date < today;
@@ -4648,8 +4665,8 @@
       });
     });
   }
-  function diaryRows(list, myId, canDelete) {
-    if (!list.length) return emptyStateHtml(t("tch_noDiary"), t("tch_noDiaryNext"));
+  function diaryRows(list, myId, canDelete, readOnly) {
+    if (!list.length) return emptyStateHtml(t("tch_noDiary"), canDelete === false ? t("par_noDiaryNext") : readOnly ? undefined : t("tch_noDiaryNext"));
     return list.map(function (d) {
       return '<div class="list-row"><div>' + esc(d.text) + '<br><span class="muted">' + fmtDate(d.date) + " | " + fmtDateTime(d.created_at) + "</span></div>" +
         (canDelete === false ? "" : (myId === undefined || d.teacher_id === myId ? '<div class="actions"><button class="btn btn-danger btn-small" data-del-diary="' + d.id + '">' + esc(t("deleteLabel")) + "</button></div>" : "")) + "</div>";
@@ -4934,7 +4951,7 @@
         '<div class="card" id="diary">' + sectionHeadHtml(t("par_diary")) + diaryRows(child.diary || [], undefined, false) + "</div>" +
         '<div class="card" id="notices">' + sectionHeadHtml(t("par_notices")) + noticeRows(notices) + "</div>" +
         '<div class="card" id="timings">' + sectionHeadHtml(t("par_timings")) + '<p>' + esc(child.timings || overview.timings || t("par_timingsText")) + '</p>' +
-        '<h3 class="card-title">' + esc(t("par_timetable")) + "</h3>" + timetableRows(child.timetable || [], false) + "</div>" +
+        '<h3 class="card-title">' + esc(t("par_timetable")) + "</h3>" + timetableRows(child.timetable || [], false, true) + "</div>" +
         '<div class="card" id="messages">' + sectionHeadHtml(t("par_messages"), t("par_msgHint")) + '<div id="parentThreads"></div><div id="parentThreadBox"></div></div>';
       body.querySelectorAll("[data-parent-child]").forEach(function (btn) {
         btn.addEventListener("click", function () {
