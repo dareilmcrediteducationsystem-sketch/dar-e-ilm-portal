@@ -6,7 +6,7 @@ Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City
 
 ## Base, auth, and conventions
 
-- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`, `migrations/0004_fees.sql`, `migrations/0005_admissions.sql`.
+- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`, `migrations/0004_fees.sql`, `migrations/0005_admissions.sql`, `migrations/0006_backups.sql`, `migrations/0007_password_resets.sql`.
 - Base URL (after deploy): the Worker URL, for example `https://dar-e-ilm-portal-api.<subdomain>.workers.dev`. The frontend is on a different Cloudflare Pages origin, so CORS allows all origins, allows `Authorization` and `Content-Type` headers, and answers `OPTIONS` preflight with status 204.
 - Auth: `Authorization: Bearer <token>`. A session token is created on login, stored server side, and expires after 30 days.
 - Roles: `admin`, `teacher`, `parent`. Every endpoint checks the caller role server side. Never trust a role sent by the client.
@@ -24,11 +24,12 @@ Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City
 
 ## Signup and login flow (confirmed design)
 
-1. A teacher or parent signs up with `POST /api/request-access`, giving name, phone number, a password they choose, role, and class/subject (teacher) or child name and class (parent). The phone number is the login ID.
+1. A teacher or parent signs up with `POST /api/request-access`, giving name, phone number, a password they choose, role, and class/subject (teacher) or child name and class (parent). The phone number is the login ID. An email address is optional at signup; when given it is saved on the request and copied onto the user at approval, and it is what password reset codes are sent to.
 2. Signup creates a PENDING access request. The person cannot log in yet. Login with a pending phone number fails with: "Your request is waiting for admin approval. Please wait for approval before logging in." A rejected request fails with: "Your access request was rejected. Please contact the school office."
 3. The admin approves with one tap, `POST /api/admin/requests/:id/approve`. At approval the admin assigns the class for a teacher. For a parent the admin picks the child from the existing student list, or creates the student if not present. On approval the account becomes active and the person logs in with their phone number and the password they chose at signup. No passwords are set by the admin, no passwords are sent by WhatsApp, nothing for the office to remember.
-4. ONLY the admin can approve, reject, deactivate or reactivate an account. Teachers and parents have no endpoint that lets them approve, reject or remove any account. They can only change their OWN password with `POST /api/change-password`.
+4. ONLY the admin can approve, reject, deactivate or reactivate an account. Teachers and parents have no endpoint that lets them approve, reject or remove any account. They can only change their OWN password with `POST /api/change-password`. The admin can also set a teacher or parent password directly with `POST /api/admin/users/:id/reset-password` (for example when the person has no email saved); admins themselves reset by email code, see "Forgot password" below.
 5. When an admin deactivates an account, that person's sessions are deleted at once, so they are logged out immediately and login fails with: "Your account is inactive. Please contact the school office."
+6. Forgot password: anyone who forgot their password asks for a 6-digit code with `POST /api/forgot-password` (login ID is an email for the admin, a phone number for a teacher or parent). The code is emailed to the address saved on the account and expires in 15 minutes. The person then sets a new password with `POST /api/reset-password`. Both steps always answer 200 for an unknown login ID, so nobody can probe which accounts exist. A code is only stored after the email is actually sent. After a successful reset every session for that user is deleted, so they log in fresh everywhere.
 
 ## Endpoints
 
@@ -62,18 +63,18 @@ Response 201:
 ### Access requests and login
 
 #### POST /api/request-access
-Auth: none. Role must be `teacher` or `parent`. Phone must be unique across users and pending requests, otherwise 409. Phone numbers are normalized (spaces, dashes and brackets removed) before the duplicate check and before login, so the same number in another format cannot register or log in twice.
+Auth: none. Role must be `teacher` or `parent`. Phone must be unique across users and pending requests, otherwise 409. Phone numbers are normalized (spaces, dashes and brackets removed) before the duplicate check and before login, so the same number in another format cannot register or log in twice. `email` is optional; when given it must be a valid email address, it is saved on the request, and approval copies it onto the user so password reset codes can be emailed to it.
 Request, teacher:
 ```json
-{ "name": "Fatima Ali", "phone": "03001234567", "password": "chosen-password", "role": "teacher", "className": "Class 3", "subject": "English" }
+{ "name": "Fatima Ali", "phone": "03001234567", "password": "chosen-password", "role": "teacher", "className": "Class 3", "subject": "English", "email": "fatima@example.com" }
 ```
 Request, parent:
 ```json
-{ "name": "Bilal Ahmed", "phone": "03007654321", "password": "chosen-password", "role": "parent", "childName": "Ayesha Bilal", "childClass": "Class 2" }
+{ "name": "Bilal Ahmed", "phone": "03007654321", "password": "chosen-password", "role": "parent", "childName": "Ayesha Bilal", "childClass": "Class 2", "email": "bilal@example.com" }
 ```
 Response 201:
 ```json
-{ "message": "Your request is waiting for admin approval. You can log in after the admin approves it.", "request": { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00" } }
+{ "message": "Your request is waiting for admin approval. You can log in after the admin approves it.", "request": { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "email": "fatima@example.com", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00" } }
 ```
 
 #### POST /api/login
@@ -93,7 +94,7 @@ Auth: any logged in user. Deletes the current session token.
 Request: no body. Response 200: `{ "ok": true }`
 
 #### POST /api/change-password
-Auth: any logged in user. Own password only.
+Auth: any logged in user. Own password only. After a successful change every other session for the user is deleted, so they stay logged in on this device and are logged out everywhere else.
 Request:
 ```json
 { "currentPassword": "old-password", "newPassword": "new-password" }
@@ -107,17 +108,57 @@ Response 200:
 { "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "status": "active", "created_at": "2026-11-26 00:00:00" } }
 ```
 
+#### PUT /api/me/email
+Auth: any logged in user. Sets or clears the signed-in user's own email. An empty string clears it. The email is what password reset codes are sent to. It must be a valid email address when given, and must not belong to another account (409).
+Request:
+```json
+{ "email": "fatima@example.com" }
+```
+Response 200:
+```json
+{ "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "email": "fatima@example.com", "role": "teacher", "status": "active", "created_at": "2026-11-26 00:00:00" } }
+```
+
+### Forgot password
+
+Reset codes are sent by email through Resend (free plan), plain `fetch()` to `https://api.resend.com/emails`, no wrangler binding and no npm dependency. The API key is the Worker secret `RESEND_API_KEY` (set with `wrangler secret put RESEND_API_KEY`). Sender is `Dar-e-Ilm <noreply@dareilmcrediteducationsystem.com>`, subject is "Your Dar-e-Ilm password reset code". A code is 6 digits, expires in 15 minutes, and is invalidated after 5 wrong attempts. Only the PBKDF2 hash of a code is ever stored (table `password_resets`, migration `0007_password_resets.sql`); a code is never stored in plain text, never logged, and never returned in a response. The Resend email id is logged on success, never the code.
+
+When email sending is not available (no `RESEND_API_KEY` set, or Resend refuses the send, for example the domain is not verified, 403, or the quota is used up, 429), the endpoint still answers 200 with `channel: "email"` and the message "Email sending is not set up right now. Please ask the school office (admin) to reset your password." No code is created in that case, so the message never claims a code was sent when it was not. The admin can then reset the password directly with `POST /api/admin/users/:id/reset-password`.
+
+#### POST /api/forgot-password
+Auth: none. `loginId` is an admin email or a teacher/parent phone number. At most 1 new code per minute per account; a too-soon repeat still answers 200 with "Please wait a minute before requesting a new code." An unknown login ID still answers 200 with a generic message, so nobody can probe which accounts exist. An account with no email saved answers 200 with `channel: "none"` and "No email is saved for this account. Please ask the school office (admin) to reset your password, or add an email to your profile after logging in."
+Request:
+```json
+{ "loginId": "03001234567" }
+```
+Response 200, code emailed:
+```json
+{ "message": "We sent a 6-digit reset code to your email. It expires in 15 minutes.", "channel": "email" }
+```
+Response 200, email sending unavailable:
+```json
+{ "message": "Email sending is not set up right now. Please ask the school office (admin) to reset your password.", "channel": "email" }
+```
+
+#### POST /api/reset-password
+Auth: none. Sets a new password with the emailed code. The code must be the latest unused code for the account and unexpired. A wrong code adds one attempt; at 5 wrong attempts the code is invalidated. On success the password is changed, the code is marked used, and ALL sessions for the user are deleted, so the person logs in fresh everywhere.
+Request:
+```json
+{ "loginId": "03001234567", "code": "123456", "newPassword": "new-password" }
+```
+Response 200: `{ "ok": true }`. Errors: 400 "Incorrect code."; 400 "Too many wrong attempts. Please request a new code."; 400 "This code has expired. Please request a new one."; 400 if a field is missing or the new password is under 6 characters.
+
 ### Admin: access requests
 
 #### GET /api/admin/requests
 Auth: admin only. Optional query `?status=pending`, `approved` or `rejected`; any other value returns 400. Without it, all requests are listed, newest first.
 Response 200:
 ```json
-{ "requests": [ { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00", "decided_at": null, "decided_by": null } ] }
+{ "requests": [ { "id": 1, "name": "Fatima Ali", "phone": "03001234567", "email": "fatima@example.com", "role": "teacher", "className": "Class 3", "subject": "English", "childName": null, "childClass": null, "status": "pending", "created_at": "2026-11-26 00:00:00", "decided_at": null, "decided_by": null } ] }
 ```
 
 #### POST /api/admin/requests/:id/approve
-Auth: admin only. Only a pending request can be approved, otherwise 409 "This request is already decided." Creates the active user from the request stored phone and password hash, so the person logs in with the password they chose at signup.
+Auth: admin only. Only a pending request can be approved, otherwise 409 "This request is already decided." Creates the active user from the request stored phone and password hash, so the person logs in with the password they chose at signup. The email saved on the request, if any, is copied onto the new user.
 Request, teacher (classId is required, must be an existing class):
 ```json
 { "classId": 4 }
@@ -154,6 +195,22 @@ Request: no body. Response 200: `{ "user": { "id": 2, "name": "Fatima Ali", "pho
 #### POST /api/admin/users/:id/reactivate
 Auth: admin only. Sets status back to `active`.
 Request: no body. Response 200: same shape as deactivate, with `"status": "active"`.
+
+#### PUT /api/admin/users/:id
+Auth: admin only. Edits a user. Only the fields sent are changed. An empty email string clears the saved email. Phone is normalized before saving. Phone and email must stay unique across accounts (409 if taken).
+Request:
+```json
+{ "name": "Fatima Ali", "phone": "03001234567", "email": "fatima@example.com" }
+```
+Response 200: `{ "user": { "id": 2, "name": "Fatima Ali", "phone": "03001234567", "email": "fatima@example.com", "role": "teacher", "status": "active", "created_at": "2026-11-26 00:00:00" } }`. Errors: 404 if the user is not found; 400 if a sent name or phone is empty, the email is invalid, or nothing is sent.
+
+#### POST /api/admin/users/:id/reset-password
+Auth: admin only. Sets a teacher or parent password directly, no email needed. No email is sent. On success ALL sessions for that user are deleted, so they log in fresh with the new password. Admins cannot be reset this way (403); an admin who forgot their password uses the email code flow (`POST /api/forgot-password`).
+Request:
+```json
+{ "newPassword": "new-password" }
+```
+Response 200: `{ "ok": true }`. Errors: 404 if the user is not found; 400 if the new password is missing or under 6 characters.
 
 ### Admin: overview and staff report
 
@@ -667,6 +724,10 @@ Tables in `migrations/0004_fees.sql`: fee_settings (id, class_id UNIQUE, amount 
 
 Tables in `migrations/0005_admissions.sql`: admissions (id, student_name, father_name, dob, contact, class_name, previous_school, source sheet/csv/manual, row_key UNIQUE, status pending/added/dismissed, received_at, decided_by, decided_at).
 
+Tables in `migrations/0006_backups.sql`: backups (id, created_at, tables_json).
+
+Tables in `migrations/0007_password_resets.sql`: password_resets (id, user_id, code_hash, salt, expires_at, attempts default 0, used default 0, created_at). Only the PBKDF2 hash of the 6-digit code is stored, never the code. access_requests gains `email` (saved at signup, copied onto the user at approval).
+
 ## Deploy notes
 
 v4 deployed 2026-11-26. To deploy again, create the R2 bucket once if it does not exist, then run the D1 migration and deploy the Worker:
@@ -678,3 +739,10 @@ npx wrangler deploy
 The frontend must call the Worker URL above and send the Bearer token from login on every authenticated request.
 
 v5 (fees and admissions) deployed 2026-11-29, Worker version `3e5986c2-ff3a-4f2e-b807-7441e3dc9616`. R2 is still NOT enabled on the Cloudflare account (bucket create fails 403 code 10042, dashboard-only), so deploys still use the strip-and-restore workaround: temporarily remove the `[[r2_buckets]]` block from `wrangler.toml`, deploy, then restore the file byte-identical (md5 `dc6cbec796f07bef6fd572f0467bb936`). Never enable or create R2 from here. The admissions sync secret is set with `wrangler secret put ADMISSIONS_SYNC_SECRET` and must match the `SYNC_SECRET` Script Property in the Apps Script; see `INSTALL.md` for the install and rotation steps. No secret value is stored in any file.
+
+Forgot password (migration `0007_password_resets.sql`) deploys with the same command, run from this directory:
+```
+npx wrangler d1 migrations apply dar-e-ilm-portal-db --remote
+npx wrangler deploy
+```
+Email sending needs a Resend account first (manual setup, not done yet): create a free Resend account, verify the domain `dareilmcrediteducationsystem.com` in Resend, create an API key, then store it with `wrangler secret put RESEND_API_KEY`. Until the key is set, forgot-password answers 200 with a friendly "email sending is not set up" message and no code is created; the admin resets passwords directly from the Users tab instead. Cloudflare Email Sending is NOT used: its free plan only sends to verified destination addresses, so arbitrary teacher and parent emails are refused.

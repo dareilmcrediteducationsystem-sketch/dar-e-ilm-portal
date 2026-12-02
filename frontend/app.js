@@ -1,6 +1,6 @@
 /* Dar-e-Ilm Credit Education System Portal, public frontend.
    Plain JavaScript, no frameworks, no build step.
-   Hash based views: #/login, #/signup, #/setup, #/admin, #/teacher, #/parent.
+   Hash based views: #/login, #/signup, #/setup, #/forgot-password, #/admin, #/teacher, #/parent.
    Every fetch reads window.API_BASE from config.js.
    Dates are YYYY-MM-DD, months are YYYY-MM, times are HH:MM.
    The server enforces all permissions. UI hiding is only for clarity. */
@@ -23,6 +23,7 @@
   var bannerEl = document.getElementById("setupBanner");
   var toastEl = document.getElementById("toast");
   var logoutBtn = document.getElementById("logoutBtn");
+  var headerLoginBtn = document.getElementById("headerLoginBtn");
   var langBtn = document.getElementById("langToggle");
 
   /* Language: English and Urdu toggle for the main labels. */
@@ -125,7 +126,7 @@
       par_view: "View",
       par_attendance: "Attendance",
       par_today: "Today",
-      par_notMarked: "Not marked yet.",
+      par_notMarkedYet: "Not marked yet.",
       par_monthly: "Monthly",
       par_totalWord: "total",
       par_noAttRows: "No attendance rows for this month yet.",
@@ -664,7 +665,44 @@
       srvStorageNotConfigured: "File storage is not configured.",
       srvNotLoggedIn: "Not logged in. Please log in first.",
       srvSessionEnded: "Your session ended. Please log in again.",
-      srvSyncNotConfigured: "Admissions sync is not configured yet."
+      srvSyncNotConfigured: "Admissions sync is not configured yet.",
+      /* Forgot password, profile email, admin password reset, polish. */
+      fpTitle: "Forgot password?",
+      fpIntro: "Enter your email (admin) or phone number (teacher or parent). If an email is saved for your account, a 6-digit code will be sent to it.",
+      fpSendCode: "Send code",
+      fpSending: "Sending, please wait.",
+      fpStep2Hint: "Enter the 6-digit code from your email, then choose a new password.",
+      fpCode: "6-digit code",
+      fpReset: "Reset password",
+      fpResetting: "Resetting, please wait.",
+      fpResetDone: "Your password has been reset. Please log in with your new password.",
+      fpResend: "Resend code",
+      fpCodeInvalid: "Enter the 6-digit code from your email.",
+      fpNoEmail: "No email is saved for this account. Please ask the school office (admin) to reset your password, or add an email to your profile after logging in.",
+      fpBackToLogin: "Back to login",
+      fpLoginIdRequired: "Enter your email or phone number.",
+      fpPwTooShort: "Password must be at least 6 characters.",
+      emailLabel: "Email",
+      signupEmail: "Email (optional, for password reset)",
+      signupEmailHint: "If you add an email, you can reset your password by email if you forget it.",
+      invalidEmail: "Enter a valid email address.",
+      myEmailTitle: "My email",
+      myEmailHint: "Your email is used only to reset your password if you forget it.",
+      myEmailSaved: "Your email has been saved.",
+      myEmailSave: "Save email",
+      admResetPw: "Reset password",
+      admResetPwTitle: "Reset password for {name}",
+      admResetPwConfirm: "This sets a new password for {name} immediately. Tell them the new password.",
+      admResetPwDone: "Password reset for {name}.",
+      admEditEmail: "Edit email",
+      admEditEmailTitle: "Edit email for {name}",
+      admEditEmailHint: "Leave it empty to remove the saved email. The email is only used to reset the password.",
+      admEditEmailSaved: "Email updated for {name}.",
+      adm_dashTitle: "Admin dashboard",
+      timeTo: "to",
+      teacherFallback: "Teacher {id}",
+      andWord: "and",
+      withWord: "with"
     },
     ur: {
       schoolName: "دارالعلم کریڈٹ ایجوکیشن سسٹم",
@@ -764,7 +802,7 @@
       par_view: "دیکھیں",
       par_attendance: "حاضری",
       par_today: "آج",
-      par_notMarked: "ابھی نشان نہیں لگایا گیا۔",
+      par_notMarkedYet: "ابھی نشان نہیں لگایا گیا۔",
       par_monthly: "ماہانہ",
       par_totalWord: "کل",
       par_noAttRows: "اس مہینے کی ابھی کوئی حاضری نہیں ہے۔",
@@ -1303,7 +1341,44 @@
       srvStorageNotConfigured: "فائل اسٹوریج ترتیب نہیں دی گئی۔",
       srvNotLoggedIn: "آپ لاگ ان نہیں ہیں۔ براہ کرم پہلے لاگ ان کریں۔",
       srvSessionEnded: "آپ کا سیشن ختم ہو گیا۔ براہ کرم دوبارہ لاگ ان کریں۔",
-      srvSyncNotConfigured: "داخلہ ہم آہنگی ابھی ترتیب نہیں دی گئی۔"
+      srvSyncNotConfigured: "داخلہ ہم آہنگی ابھی ترتیب نہیں دی گئی۔",
+      /* Forgot password, profile email, admin password reset, polish. */
+      fpTitle: "پاس ورڈ بھول گئے؟",
+      fpIntro: "اپنا ای میل (ایڈمن) یا فون نمبر (استاد یا والدین) درج کریں۔ اگر آپ کے اکاؤنٹ کے لیے ای میل محفوظ ہے تو اس پر 6 ہندسوں کا کوڈ بھیجا جائے گا۔",
+      fpSendCode: "کوڈ بھیجیں",
+      fpSending: "بھیجا جا رہا ہے، براہ کرم انتظار کریں۔",
+      fpStep2Hint: "اپنے ای میل سے 6 ہندسوں کا کوڈ درج کریں، پھر نیا پاس ورڈ منتخب کریں۔",
+      fpCode: "6 ہندسوں کا کوڈ",
+      fpReset: "پاس ورڈ دوبارہ ترتیب دیں",
+      fpResetting: "دوبارہ ترتیب دیا جا رہا ہے، براہ کرم انتظار کریں۔",
+      fpResetDone: "آپ کا پاس ورڈ دوبارہ ترتیب دے دیا گیا ہے۔ براہ کرم اپنے نئے پاس ورڈ سے لاگ ان کریں۔",
+      fpResend: "کوڈ دوبارہ بھیجیں",
+      fpCodeInvalid: "اپنے ای میل سے 6 ہندسوں کا کوڈ درج کریں۔",
+      fpNoEmail: "اس اکاؤنٹ کے لیے کوئی ای میل محفوظ نہیں ہے۔ براہ کرم اسکول دفتر (ایڈمن) سے پاس ورڈ دوبارہ ترتیب دینے کو کہیں، یا لاگ ان کے بعد اپنی پروفائل میں ای میل شامل کریں۔",
+      fpBackToLogin: "لاگ ان پر واپس جائیں",
+      fpLoginIdRequired: "اپنا ای میل یا فون نمبر درج کریں۔",
+      fpPwTooShort: "پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔",
+      emailLabel: "ای میل",
+      signupEmail: "ای میل (اختیاری، پاس ورڈ دوبارہ ترتیب دینے کے لیے)",
+      signupEmailHint: "اگر آپ ای میل شامل کریں تو پاس ورڈ بھولنے پر اس سے دوبارہ ترتیب دے سکیں گے۔",
+      invalidEmail: "صحیح ای میل درج کریں۔",
+      myEmailTitle: "میری ای میل",
+      myEmailHint: "آپ کا ای میل صرف اس وقت استعمال ہوتا ہے جب آپ پاس ورڈ بھول جائیں اور اسے دوبارہ ترتیب دینا چاہیں۔",
+      myEmailSaved: "آپ کا ای میل محفوظ کر دیا گیا ہے۔",
+      myEmailSave: "ای میل محفوظ کریں",
+      admResetPw: "پاس ورڈ دوبارہ ترتیب دیں",
+      admResetPwTitle: "پاس ورڈ دوبارہ ترتیب دیں، {name}",
+      admResetPwConfirm: "اس سے {name} کا نیا پاس ورڈ فوراً مقرر ہو جائے گا۔ نیا پاس ورڈ انہیں بتا دیں۔",
+      admResetPwDone: "{name} کا پاس ورڈ دوبارہ ترتیب دے دیا گیا۔",
+      admEditEmail: "ای میل میں ترمیم کریں",
+      admEditEmailTitle: "{name} کی ای میل میں ترمیم کریں",
+      admEditEmailHint: "محفوظ شدہ ای میل ہٹانے کے لیے اسے خالی چھوڑ دیں۔ ای میل صرف پاس ورڈ دوبارہ ترتیب دینے کے لیے استعمال ہوتی ہے۔",
+      admEditEmailSaved: "{name} کی ای میل اپ ڈیٹ کر دی گئی۔",
+      adm_dashTitle: "ایڈمن ڈیش بورڈ",
+      timeTo: "تا",
+      teacherFallback: "استاد {id}",
+      andWord: "اور",
+      withWord: "کے ساتھ"
     }
   };
   var lang = localStorage.getItem(LANG_KEY) || "en";
@@ -1469,12 +1544,12 @@
       var errData = null;
       try { errData = await res.json(); } catch (e) { errData = null; }
       if (token && isSessionExpired(errData)) throw sessionExpiredError();
-      throw new Error((errData && errData.error) || t("downloadFailed"));
+      throw new Error(humanError((errData && errData.error) || t("downloadFailed")));
     }
     if (!res.ok) {
       var data = null;
       try { data = await res.json(); } catch (e) { data = null; }
-      throw new Error((data && data.error) || t("downloadFailed"));
+      throw new Error(humanError((data && data.error) || t("downloadFailed")));
     }
     var text = await res.text();
     var blob = new Blob([text], { type: "text/csv" });
@@ -1612,7 +1687,7 @@
     var data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
     if (res.status === 401 && token && isSessionExpired(data)) throw sessionExpiredError();
-    if (!res.ok) throw new Error((data && data.error) || t("uploadFailed"));
+    if (!res.ok) throw new Error(humanError((data && data.error) || t("uploadFailed")));
     return data;
   }
   /* Download a file that needs the login token, using a blob, so the token never appears in a link. */
@@ -1632,12 +1707,12 @@
       var errData = null;
       try { errData = await res.json(); } catch (e) { errData = null; }
       if (token && isSessionExpired(errData)) throw sessionExpiredError();
-      throw new Error((errData && errData.error) || t("downloadFailed"));
+      throw new Error(humanError((errData && errData.error) || t("downloadFailed")));
     }
     if (!res.ok) {
       var data = null;
       try { data = await res.json(); } catch (e) { data = null; }
-      throw new Error((data && data.error) || t("downloadFailed"));
+      throw new Error(humanError((data && data.error) || t("downloadFailed")));
     }
     var blob = await res.blob();
     downloadBlob(blob, filename);
@@ -1749,28 +1824,42 @@
   function go(hash) { location.hash = hash; }
   function dashboardHash(role) { return role === "admin" ? "#/admin" : role === "teacher" ? "#/teacher" : "#/parent"; }
   window.addEventListener("hashchange", route);
+  /* Route guard: only the newest route() run may render. An older run that
+     is still awaiting /api/status or /api/me (for example a language toggle
+     tapped while the first load was still checking) aborts instead of
+     overwriting the newer view with a stale one. Once setup is confirmed
+     done it is cached, so later routes, including language toggles, render
+     synchronously in the same tick as the header and footer switch. */
+  var routeSeq = 0;
+  var setupKnownDone = false;
 
   async function route() {
+    var mySeq = ++routeSeq;
     var r = parseHash();
     var user = getUser();
     var token = getToken();
     logoutBtn.classList.toggle("hidden", !token);
+    if (headerLoginBtn) headerLoginBtn.classList.toggle("hidden", !!token);
     hideSetupBanner();
 
     if (!API_CONFIGURED) {
       showSetupBanner(t("setupNotReady"));
     }
 
-    /* First run setup check, only on the public pages and only when configured. */
-    if (API_CONFIGURED && (r.path === "/login" || r.path === "/signup" || r.path === "/setup" || r.path === "/")) {
+    /* First run setup check, only on the public pages and only when configured.
+       Skipped once setup is confirmed done, so toggles render at once. */
+    if (API_CONFIGURED && !setupKnownDone && (r.path === "/login" || r.path === "/signup" || r.path === "/setup" || r.path === "/forgot-password" || r.path === "/")) {
       try {
         var st = await api("/api/status");
+        if (mySeq !== routeSeq) return;
         if (st && (st.setup_done === false || st.setupDone === false)) {
           if (r.path !== "/setup") { go("#/setup"); return; }
-        } else if (r.path === "/setup") {
-          go("#/login"); return;
+        } else {
+          setupKnownDone = true;
+          if (r.path === "/setup") { go("#/login"); return; }
         }
       } catch (e) {
+        if (mySeq !== routeSeq) return;
         /* If status cannot be reached, show the public page with the error, not a blank screen. */
         if (r.path === "/setup") { viewEl.innerHTML = '<div class="card"><h2>' + esc(t("setupTitle")) + '</h2><div class="error">' + esc(e.message) + "</div></div>"; return; }
       }
@@ -1781,8 +1870,10 @@
     if (API_CONFIGURED && token && (r.path === "/admin" || r.path === "/teacher" || r.path === "/parent")) {
       try {
         var meData = await api("/api/me");
+        if (mySeq !== routeSeq) return;
         if (meData && meData.user) { user = meData.user; localStorage.setItem(USER_KEY, JSON.stringify(user)); }
       } catch (e) {
+        if (mySeq !== routeSeq) return;
         /* A dead session already cleared itself and went to login inside
            api(). Any other failure, such as a network error or a server
            error, is shown as an error card with a retry button instead of
@@ -1796,12 +1887,13 @@
     }
 
     /* Signed in users never see a blank public page: send them to their dashboard. */
-    if (user && token && (r.path === "/signup" || r.path === "/login" || r.path === "/")) {
+    if (user && token && (r.path === "/signup" || r.path === "/login" || r.path === "/forgot-password" || r.path === "/")) {
       go(user.role === "admin" ? "#/admin" : user.role === "teacher" ? "#/teacher" : "#/parent");
       return;
     }
     if (r.path === "/setup") return renderSetup();
     if (r.path === "/signup") return renderSignup();
+    if (r.path === "/forgot-password") return renderForgotPassword();
     if (r.path === "/admin") {
       if (!user) { go("#/login"); return; }
       if (user.role !== "admin") { go(dashboardHash(user.role)); return; }
@@ -1851,9 +1943,9 @@
   /* Shared page head for dashboards */
   function dashHead(title, sub) {
     var user = getUser() || {};
-    var roleLabel = user.role === "admin" ? t("roleAdmin") : user.role === "teacher" ? t("roleTeacher") : user.role === "parent" ? t("roleParent") : (user.role || "");
+    var roleText = roleLabel(user.role);
     return '<div class="card"><h2>' + esc(title) + '</h2>' +
-      '<p class="muted">' + esc(t("loggedInAs")) + ' <strong>' + esc(user.name || "") + '</strong> (' + esc(roleLabel) + ", " + esc(user.email || user.phone || "") + "). " + esc(sub || "") + '</p>' +
+      '<p class="muted">' + esc(t("loggedInAs")) + ' <strong>' + esc(user.name || "") + '</strong> (' + esc(roleText) + ", " + esc(user.email || user.phone || "") + "). " + esc(sub || "") + '</p>' +
       '<p><button type="button" class="btn btn-outline btn-small" id="changePwLink">' + esc(t("changePwTitle")) + '</button></p></div>';
   }
   function tabsHtml(base, tabs, active) {
@@ -1892,6 +1984,34 @@
       } catch (err) { fieldError(msg, err); }
     });
   }
+  /* Own email card for teachers and parents. The saved email is only used
+     to send a password reset code. Prefilled from the stored session user,
+     which route() refreshes from GET /api/me on every protected page. */
+  function myEmailCardHtml() {
+    var me = getUser() || {};
+    return '<div class="card" id="myEmail"><h3>' + esc(t("myEmailTitle")) + '</h3>' +
+      '<p class="hint">' + esc(t("myEmailHint")) + '</p>' +
+      '<div id="myEmailMsg"></div>' +
+      '<form id="myEmailForm"><label for="myEmailInput">' + esc(t("emailLabel")) + '</label><input id="myEmailInput" type="email" autocomplete="email" value="' + esc(me.email || "") + '">' +
+      '<p><button class="btn" type="submit">' + esc(t("myEmailSave")) + '</button></p></form></div>';
+  }
+  function bindMyEmailCard() {
+    var form = $("#myEmailForm");
+    if (!form) return;
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var msg = $("#myEmailMsg");
+      var email = $("#myEmailInput").value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldError(msg, new Error(t("invalidEmail"))); return; }
+      try {
+        await api("/api/me/email", { method: "PUT", body: { email: email } });
+        var u = getUser() || {};
+        u.email = email;
+        localStorage.setItem(USER_KEY, JSON.stringify(u));
+        fieldSuccess(msg, t("myEmailSaved"));
+      } catch (err) { fieldError(msg, err); }
+    });
+  }
   function togglePassword(btn, input) {
     btn.addEventListener("click", function () {
       var show = input.type === "password";
@@ -1912,7 +2032,8 @@
       '<div class="field-row"><input id="loginPassword" type="password" required autocomplete="current-password" minlength="6">' +
       '<button type="button" class="btn btn-outline" id="loginPwToggle">' + esc(t("show")) + '</button></div>' +
       '<p><button class="btn btn-gold" type="submit" id="loginBtn">' + esc(t("login")) + '</button></p>' +
-      '</form>';
+      '</form>' +
+      '<p><a href="#/forgot-password">' + esc(t("fpTitle")) + '</a></p>';
   }
   function bindLoginForm() {
     togglePassword($("#loginPwToggle"), $("#loginPassword"));
@@ -1933,6 +2054,81 @@
       } finally {
         btn.disabled = false; btn.textContent = t("login");
       }
+    });
+  }
+
+  /* Forgot password: step 1 asks for the login id (email for admins, phone
+     for teachers and parents) and the server emails a 6-digit code. Step 2
+     takes the code plus the new password. The server always answers 200
+     and never reveals whether the account exists; a channel of "none"
+     means no email is saved, so the office message is shown instead.
+     Every server message is shown word for word (translated where known). */
+  function renderForgotPassword() {
+    viewEl.innerHTML =
+      '<div class="card"><div class="card-head"><h2 class="card-title">' + esc(t("fpTitle")) + '</h2></div>' +
+      '<p>' + esc(t("fpIntro")) + '</p>' +
+      '<div id="fpMsg"></div>' +
+      '<div id="fpStep1">' +
+      '<form id="fpForm1"><label for="fpLoginId">' + esc(t("loginId")) + '</label><input id="fpLoginId" type="text" required autocomplete="username" placeholder="' + esc(t("loginId")) + '">' +
+      '<p><button class="btn btn-gold" type="submit" id="fpSendBtn">' + esc(t("fpSendCode")) + '</button></p></form></div>' +
+      '<div id="fpStep2" class="hidden">' +
+      '<p class="hint">' + esc(t("fpStep2Hint")) + '</p>' +
+      '<form id="fpForm2"><label for="fpCode">' + esc(t("fpCode")) + '</label><input id="fpCode" type="text" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" placeholder="123456">' +
+      '<label for="fpNew">' + esc(t("changePwNew")) + '</label><input id="fpNew" type="password" required minlength="6" autocomplete="new-password">' +
+      '<label for="fpConfirm">' + esc(t("changePwConfirm")) + '</label><input id="fpConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+      '<p><button class="btn btn-gold" type="submit" id="fpResetBtn">' + esc(t("fpReset")) + '</button></p></form>' +
+      '<p><button type="button" class="btn btn-outline btn-small" id="fpResendBtn">' + esc(t("fpResend")) + '</button></p></div>' +
+      '<p><a href="#/login">' + esc(t("fpBackToLogin")) + '</a></p></div>';
+    var loginId = "";
+    async function requestCode(btn, idleLabel) {
+      var msg = $("#fpMsg");
+      btn.disabled = true; btn.textContent = t("fpSending");
+      try {
+        var data = await api("/api/forgot-password", { method: "POST", body: { loginId: loginId } });
+        if (data && data.channel === "none") {
+          var note = (data.message ? humanError(data.message) + " " : "") + t("fpNoEmail");
+          msg.innerHTML = '<div class="info">' + esc(note) + "</div>";
+          return "none";
+        }
+        if (data && data.message) fieldSuccess(msg, humanError(data.message));
+        else msg.innerHTML = "";
+        return "email";
+      } catch (err) {
+        fieldError(msg, err);
+        return "error";
+      } finally {
+        btn.disabled = false; btn.textContent = idleLabel;
+      }
+    }
+    $("#fpForm1").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      loginId = $("#fpLoginId").value.trim();
+      if (!loginId) { fieldError($("#fpMsg"), new Error(t("fpLoginIdRequired"))); return; }
+      var channel = await requestCode($("#fpSendBtn"), t("fpSendCode"));
+      if (channel === "email") {
+        $("#fpStep1").classList.add("hidden");
+        $("#fpStep2").classList.remove("hidden");
+      }
+    });
+    $("#fpResendBtn").addEventListener("click", async function () {
+      await requestCode($("#fpResendBtn"), t("fpResend"));
+    });
+    $("#fpForm2").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var msg = $("#fpMsg");
+      var code = $("#fpCode").value.trim();
+      if (!/^\d{6}$/.test(code)) { fieldError(msg, new Error(t("fpCodeInvalid"))); return; }
+      var npw = $("#fpNew").value;
+      if (npw.length < 6) { fieldError(msg, new Error(t("fpPwTooShort"))); return; }
+      if (npw !== $("#fpConfirm").value) { fieldError(msg, new Error(t("pwMismatch"))); return; }
+      var btn = $("#fpResetBtn");
+      btn.disabled = true; btn.textContent = t("fpResetting");
+      try {
+        await api("/api/reset-password", { method: "POST", body: { loginId: loginId, code: code, newPassword: npw } });
+        $("#fpStep2").classList.add("hidden");
+        fieldSuccess(msg, t("fpResetDone"));
+      } catch (err) { fieldError(msg, err); }
+      finally { btn.disabled = false; btn.textContent = t("fpReset"); }
     });
   }
 
@@ -2024,6 +2220,8 @@
       '<form id="signupForm">' +
       '<label for="suName">' + esc(t("signupFullName")) + '</label><input id="suName" required>' +
       '<label for="suPhone">' + esc(t("phone")) + '</label><input id="suPhone" type="tel" required placeholder="03xx-xxxxxxx">' +
+      '<label for="suEmail">' + esc(t("signupEmail")) + '</label><input id="suEmail" type="email" autocomplete="email">' +
+      '<p class="hint">' + esc(t("signupEmailHint")) + '</p>' +
       '<label for="suRole">' + esc(t("signupRole")) + '</label><select id="suRole"><option value="teacher">' + esc(t("signupTeacher")) + '</option><option value="parent">' + esc(t("signupParent")) + '</option></select>' +
       '<div id="teacherFields">' +
       '<label for="suClass">' + esc(t("classLabel")) + '</label><select id="suClass">' + CLASSES.map(function (c) { return "<option>" + c + "</option>"; }).join("") + "</select>" +
@@ -2053,9 +2251,12 @@
       if ($("#suPassword").value !== $("#suConfirm").value) { fieldError(msg, new Error(t("signupPasswordsMismatch"))); return; }
       var suPhone = $("#suPhone").value.trim();
       if (!/^03\d{2}[- ]?\d{7}$/.test(suPhone)) { fieldError(msg, new Error(t("invalidPhone"))); return; }
+      var suEmail = $("#suEmail").value.trim();
+      if (suEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)) { fieldError(msg, new Error(t("invalidEmail"))); return; }
       var role = $("#suRole").value;
       if (role === "parent" && !$("#suChild").value.trim()) { fieldError(msg, new Error(t("childNameRequired"))); return; }
       var body = { name: $("#suName").value.trim(), phone: suPhone, password: $("#suPassword").value, role: role };
+      if (suEmail) body.email = suEmail;
       if (role === "teacher") { body.className = $("#suClass").value; body.subject = $("#suSubject").value.trim(); }
       else { body.childName = $("#suChild").value.trim(); body.childClass = $("#suChildClass").value; }
       var btn = $("#suBtn");
@@ -2135,7 +2336,7 @@
     }
     /* The tab bar renders at once and stays visible; only the tab body shows
        loading while its data loads. The change password card is only on Overview. */
-    viewEl.innerHTML = dashHead("Admin dashboard", t("adm_overviewSub")) +
+    viewEl.innerHTML = dashHead(t("adm_dashTitle"), t("adm_overviewSub")) +
       '<div id="adminTabs" class="tabbar"></div><div id="adminBody">' + loadingHtml() + "</div>" + (tab === "overview" ? changePasswordCard() : "");
     if (tab === "overview") bindChangePassword();
     renderAdminTabs(null, null);
@@ -2285,10 +2486,10 @@
     var list = data.users || [];
     var teachers = list.filter(function (u) { return u.role === "teacher"; });
     var parents = list.filter(function (u) { return u.role === "parent"; });
-    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_usersTitle")) + '</h3><p class="card-sub">' + esc(t("adm_usersSub")) + '</p></div><div class="card-body"><p class="hint">' + esc(t("adm_deactivateHint")) + '</p><div id="userMsg"></div>' +
+    body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_usersTitle")) + '</h3><p class="card-sub">' + esc(t("adm_usersSub")) + '</p></div><div class="card-body"><p class="hint">' + esc(t("adm_deactivateHint")) + '</p><div id="userMsg"></div><div id="resetPwBox"></div><div id="editEmailBox"></div>' +
       '<div class="grid-2"><div><h3 class="card-title">' + esc(t("adm_assignTitle")) + '</h3><form id="assignForm"><div class="form-grid"><label for="assignTeacher">' + esc(t("teacherLabel")) + '</label><select id="assignTeacher">' + teachers.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="assignClass">' + esc(t("classLabel")) + '</label><select id="assignClass">' + classOptions(null, classes.classes) + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_assignTeacher")) + '</button></p></form></div>' +
       '<div><h3 class="card-title">' + esc(t("adm_linkTitle")) + '</h3><form id="linkForm"><div class="form-grid"><label for="linkParent">' + esc(t("roleParent")) + '</label><select id="linkParent">' + parents.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + "</option>"; }).join("") + '</select><label for="linkStudent">' + esc(t("thStudent")) + '</label><select id="linkStudent">' + (students.students || []).map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + " (" + esc(s.class_name || "") + ")</option>"; }).join("") + '</select></div><p><button class="btn btn-gold" type="submit">' + esc(t("adm_linkParent")) + '</button></p></form></div></div>' +
-      '<label for="userRoleFilter">' + esc(t("filterRole")) + '</label><select id="userRoleFilter"><option value="">' + esc(t("allRoles")) + '</option><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="parent">Parent</option></select>' +
+      '<label for="userRoleFilter">' + esc(t("filterRole")) + '</label><select id="userRoleFilter"><option value="">' + esc(t("allRoles")) + '</option><option value="admin">' + esc(t("roleAdmin")) + '</option><option value="teacher">' + esc(t("roleTeacher")) + '</option><option value="parent">' + esc(t("roleParent")) + '</option></select>' +
       searchBoxHtml("userSearch", "searchUsers") +
       '<div id="userList">' + userRows(list, me) + "</div></div></div>";
     $("#assignForm").addEventListener("submit", async function (e) {
@@ -2326,6 +2527,67 @@
           catch (e) { fieldError($("#userMsg"), e); }
         });
       });
+      /* Admin reset password: opens a small form above the user list. The
+         confirm dialog states the new password takes effect at once, so
+         the admin can tell the person right away. Admin only, enforced
+         by the server. */
+      body.querySelectorAll("[data-reset-pw]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-reset-pw");
+          var name = btn.getAttribute("data-reset-name") || "";
+          var box = $("#resetPwBox");
+          if (!box) return;
+          box.innerHTML = '<div class="card"><h3>' + esc(t("admResetPwTitle", { name: name })) + '</h3><div id="resetPwMsg"></div>' +
+            '<form id="resetPwForm"><label for="resetPwNew">' + esc(t("changePwNew")) + '</label><input id="resetPwNew" type="password" required minlength="6" autocomplete="new-password">' +
+            '<label for="resetPwConfirm">' + esc(t("changePwConfirm")) + '</label><input id="resetPwConfirm" type="password" required minlength="6" autocomplete="new-password">' +
+            '<p><button class="btn btn-gold" type="submit">' + esc(t("admResetPw")) + '</button> <button class="btn btn-outline" type="button" id="resetPwCancel">' + esc(t("feeCancel")) + '</button></p></form></div>';
+          box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          $("#resetPwCancel").addEventListener("click", function () { box.innerHTML = ""; });
+          $("#resetPwForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            var msg = $("#resetPwMsg");
+            var npw = $("#resetPwNew").value;
+            if (npw.length < 6) { fieldError(msg, new Error(t("fpPwTooShort"))); return; }
+            if (npw !== $("#resetPwConfirm").value) { fieldError(msg, new Error(t("pwMismatch"))); return; }
+            if (!confirmAction(t("admResetPwConfirm", { name: name }))) return;
+            try {
+              await api("/api/admin/users/" + id + "/reset-password", { method: "POST", body: { newPassword: npw } });
+              fieldSuccess(msg, t("admResetPwDone", { name: name }));
+              $("#resetPwForm").reset();
+            } catch (err) { fieldError(msg, err); }
+          });
+        });
+      });
+      /* Admin edit email: opens a small form above the user list, reusing
+         the reset password form pattern. The email input is prefilled
+         with the saved email; saving it empty clears the email. The
+         server validates the format and checks conflicts, and its real
+         message is shown on error. Admin only, enforced by the server. */
+      body.querySelectorAll("[data-edit-email]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-edit-email");
+          var name = btn.getAttribute("data-edit-name") || "";
+          var currentEmail = btn.getAttribute("data-edit-email-val") || "";
+          var box = $("#editEmailBox");
+          if (!box) return;
+          box.innerHTML = '<div class="card"><h3>' + esc(t("admEditEmailTitle", { name: name })) + '</h3><p class="hint">' + esc(t("admEditEmailHint")) + '</p><div id="editEmailMsg"></div>' +
+            '<form id="editEmailForm"><label for="editEmailInput">' + esc(t("emailLabel")) + '</label><input id="editEmailInput" type="email" autocomplete="email" value="' + esc(currentEmail) + '">' +
+            '<p><button class="btn btn-gold" type="submit">' + esc(t("adm_save")) + '</button> <button class="btn btn-outline" type="button" id="editEmailCancel">' + esc(t("feeCancel")) + '</button></p></form></div>';
+          box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          $("#editEmailCancel").addEventListener("click", function () { box.innerHTML = ""; });
+          $("#editEmailForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            var msg = $("#editEmailMsg");
+            var email = $("#editEmailInput").value.trim();
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldError(msg, new Error(t("invalidEmail"))); return; }
+            try {
+              await api("/api/admin/users/" + id, { method: "PUT", body: { email: email } });
+              toast(t("admEditEmailSaved", { name: name }));
+              renderAdmin("users");
+            } catch (err) { fieldError(msg, err); }
+          });
+        });
+      });
     }
   }
   function userRows(list, me) {
@@ -2340,9 +2602,11 @@
       var btn = u.status === "active"
         ? '<button class="btn btn-danger btn-small" data-deactivate="' + u.id + '"' + (canToggle ? "" : " disabled") + '>' + esc(t("adm_deactivate")) + "</button>"
         : '<button class="btn btn-small" data-reactivate="' + u.id + '">' + esc(t("adm_reactivate")) + "</button>";
+      var resetBtn = '<button class="btn btn-outline btn-small" data-reset-pw="' + u.id + '" data-reset-name="' + esc(u.name) + '">' + esc(t("admResetPw")) + "</button>";
+      var editEmailBtn = '<button class="btn btn-outline btn-small" data-edit-email="' + u.id + '" data-edit-name="' + esc(u.name) + '" data-edit-email-val="' + esc(u.email || "") + '">' + esc(t("admEditEmail")) + "</button>";
       return '<div class="list-row"><div><strong>' + esc(u.name) + '</strong> <span class="pill ' + (u.status === "active" ? "pill-green" : "pill-grey") + '">' + esc(u.status === "active" ? t("adm_active") : t("adm_inactive")) + "</span><br>" +
-        '<span class="muted">' + esc(u.role === "admin" ? t("roleAdmin") : u.role === "teacher" ? t("roleTeacher") : u.role === "parent" ? t("roleParent") : u.role) + " | " + '<span class="nowrap">' + esc(u.phone) + '</span>' + " | " + esc(t("sinceWord")) + " " + fmtDateTime(u.created_at) + (canToggle ? "" : " | " + esc(t("thisIsYou"))) + "</span>" + links + "</div>" +
-        '<div class="actions">' + btn + "</div></div>";
+        '<span class="muted">' + esc(roleLabel(u.role)) + " | " + '<span class="nowrap">' + esc(u.phone) + '</span>' + (u.email ? " | " + esc(u.email) : "") + " | " + esc(t("sinceWord")) + " " + fmtDateTime(u.created_at) + (canToggle ? "" : " | " + esc(t("thisIsYou"))) + "</span>" + links + "</div>" +
+        '<div class="actions">' + editEmailBtn + " " + resetBtn + " " + btn + "</div></div>";
     }).join("");
   }
 
@@ -2505,14 +2769,14 @@
   function staffRows(rows, canDelete) {
     if (!rows.length) return '<div class="empty-state"><strong>' + esc(t("adm_staffEmpty")) + '</strong><p>' + esc(t("adm_staffEmptySub")) + "</p></div>";
     return '<div class="table-wrap"><table><thead><tr><th>' + esc(t("teacherLabel")) + '</th><th>' + esc(t("dateLabel")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th>' + (canDelete ? "<th></th>" : "") + '</tr></thead><tbody>' +
-      rows.map(function (r) { return "<tr><td>" + esc(r.teacher_name) + "</td><td>" + fmtDate(r.date) + '</td><td><span class="status-' + esc(r.status) + '">' + esc(r.status) + "</span></td><td>" + markedLineHtml(r) + "</td>" + (canDelete ? '<td><button class="btn btn-danger btn-small" data-del-staff-att="' + r.id + '">' + esc(t("deleteLabel")) + "</button></td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+      rows.map(function (r) { return "<tr><td>" + esc(r.teacher_name) + "</td><td>" + fmtDate(r.date) + '</td><td><span class="status-' + esc(r.status) + '">' + esc(attLabel(r.status)) + "</span></td><td>" + markedLineHtml(r) + "</td>" + (canDelete ? '<td><button class="btn btn-danger btn-small" data-del-staff-att="' + r.id + '">' + esc(t("deleteLabel")) + "</button></td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
   }
   /* Monthly staff report table, from GET /api/admin/staff-report. */
   function staffReportHtml(report) {
     if (!report) return '<div class="empty-state"><strong>' + esc(t("reportNotAvailable")) + "</strong></div>";
     var list = report.teachers || [];
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("noTeachersYet")) + "</strong></div>";
-    return '<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>' + esc(t("attPresent")) + '</th><th>' + esc(t("attAbsent")) + '</th><th>' + esc(t("attLate")) + '</th><th>' + esc(t("attLeave")) + '</th><th>' + esc(t("daysMarked")) + '</th><th>' + esc(t("attendanceThisMonth")) + '</th></tr></thead><tbody>' +
+    return '<div class="table-wrap"><table><thead><tr><th>' + esc(t("teacherLabel")) + '</th><th>' + esc(t("attPresent")) + '</th><th>' + esc(t("attAbsent")) + '</th><th>' + esc(t("attLate")) + '</th><th>' + esc(t("attLeave")) + '</th><th>' + esc(t("daysMarked")) + '</th><th>' + esc(t("attendanceThisMonth")) + '</th></tr></thead><tbody>' +
       list.map(function (r) {
         var pct = (r.percent === null || r.percent === undefined) ? esc(t("noAttendanceYet")) : esc(r.percent) + "%";
         return "<tr><td>" + esc(r.name || "") + "<br><span class='muted'>" + '<span class="nowrap">' + esc(r.phone || "") + '</span>' + "</span></td><td>" + (r.present || 0) + "</td><td>" + (r.absent || 0) + "</td><td>" + (r.late || 0) + "</td><td>" + (r.leave || 0) + "</td><td>" + (r.daysMarked || r.days_marked || r.total || 0) + "</td><td><strong>" + pct + "</strong></td></tr>";
@@ -2559,9 +2823,9 @@
   function instructionRows(list, teachers, isAdmin) {
     if (!list.length) return '<div class="empty-state"><strong>' + esc(t("adm_insEmpty")) + '</strong><p>' + esc(t("adm_insEmptySub")) + "</p></div>";
     function teacherName(id) {
-      if (!id) return "All teachers";
+      if (!id) return t("instAllTeachers");
       var found = (teachers || []).find(function (u) { return String(u.id) === String(id); });
-      return found ? found.name : "Teacher " + id;
+      return found ? found.name : t("teacherFallback", { id: id });
     }
     return list.map(function (x) {
       return '<div class="list-row"><div><strong>' + esc(x.title) + '</strong><br>' + esc(x.body) + '<br><span class="muted">' + esc(t("instTo")) + " " + esc(teacherName(x.target_teacher_id)) + " | " + esc(t("tch_due")) + " " + (x.due_date ? fmtDate(x.due_date) : esc(t("tch_noDueDate"))) + " | " + fmtDateTime(x.created_at) + "</span>" +
@@ -2617,7 +2881,7 @@
     if (!days.length) days = DAYS;
     return '<div class="grid grid-2">' + days.map(function (day) {
       var rows = byDay[day] || flat.filter(function (x) { return x.day === day; });
-      return '<div class="day-col"><h3>' + esc(day) + "</h3>" + (rows.length ? rows.map(function (x) { return "<p><strong>" + esc(x.subject) + "</strong> " + esc(x.class_name || "") + "<br><span class='muted'>" + esc(x.start_time) + " to " + esc(x.end_time) + "</span></p>"; }).join("") : '<p class="muted">' + esc(t("adm_noLectures")) + "</p>") + "</div>";
+      return '<div class="day-col"><h3>' + esc(dayLabel(day)) + "</h3>" + (rows.length ? rows.map(function (x) { return "<p><strong>" + esc(x.subject) + "</strong> " + esc(x.class_name || "") + "<br><span class='muted'>" + esc(x.start_time) + " " + esc(t("timeTo")) + " " + esc(x.end_time) + "</span></p>"; }).join("") : '<p class="muted">' + esc(t("adm_noLectures")) + "</p>") + "</div>";
     }).join("") + "</div>";
   }
   function bindTimetableButtons(root, role) {
@@ -2661,7 +2925,7 @@
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("allThreads")) + '</h3><p class="card-sub">' + esc(t("adm_msgsSub")) + '</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="adminThreadList">' +
       (list.length ? list.map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.teacherName || "") + '</strong> with <strong>' + esc(th.parentName || "") + '</strong><br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-admin-thread="' + th.teacherId + ":" + th.parentId + '" data-thread-label="' + esc((th.teacherName || "") + " and " + (th.parentName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
+        return '<div class="list-row"><div><strong>' + esc(th.teacherName || "") + '</strong> ' + esc(t("withWord")) + ' <strong>' + esc(th.parentName || "") + '</strong><br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-admin-thread="' + th.teacherId + ":" + th.parentId + '" data-thread-label="' + esc((th.teacherName || "") + " " + t("andWord") + " " + (th.parentName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
       }).join("") : '<div class="empty-state"><strong>' + esc(t("noThreadsYet")) + '</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + '</div><div id="adminThreadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#adminThreadList"));
     body.querySelectorAll("[data-open-admin-thread]").forEach(function (btn) {
@@ -2690,7 +2954,7 @@
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("msgTitle")) + '</h3><p class="card-sub">' + esc(t("msgAdminHint")) + '</p></div><div class="card-body">' +
       searchBoxHtml("adminThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role === "admin" ? t("roleAdmin") : th.role === "teacher" ? t("roleTeacher") : th.role === "parent" ? t("roleParent") : th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("adm_open")) + "</button></div></div>";
       }).join("") : '<div class="empty-state"><strong>' + esc(t("msgNoConv")) + '</strong><p>' + esc(t("adm_msgsEmptySub")) + "</p></div>") + "</div>" +
       '<div id="threadBox"></div></div></div>';
     attachListSearch($("#adminThreadSearch"), $("#threadList"));
@@ -3104,7 +3368,7 @@
     var teachers = await api("/api/admin/users?role=teacher");
     var list = teachers.users || [];
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("teacherPreview")) + '</h3><p class="card-sub">' + esc(t("adm_previewSub")) + '</p></div><div class="card-body">' +
-      '<label for="previewTeacher">Teacher</label><select id="previewTeacher"><option value="">' + esc(t("adm_selectTeacher")) + "</option>" + list.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + " (" + esc(u.phone || "") + ")</option>"; }).join("") + "</select>" +
+      '<label for="previewTeacher">' + esc(t("teacherLabel")) + '</label><select id="previewTeacher"><option value="">' + esc(t("adm_selectTeacher")) + "</option>" + list.map(function (u) { return '<option value="' + u.id + '">' + esc(u.name) + " (" + esc(u.phone || "") + ")</option>"; }).join("") + "</select>" +
       '<div id="previewBox"><div class="empty-state"><strong>' + esc(t("adm_previewEmpty")) + "</strong></div></div></div></div>";
     $("#previewTeacher").addEventListener("change", async function (e) {
       var id = e.target.value;
@@ -3144,12 +3408,12 @@
     }).join("") : '<div class="empty-state"><strong>' + esc(t("noStudentsYet")) + '</strong><p>' + esc(t("adm_studentsEmptySub")) + "</p></div>";
     var attHtml = attendance.length ? '<div class="table-wrap"><table><thead><tr><th>' + esc(t("dateLabel")) + '</th><th>' + esc(t("thStudent")) + '</th><th>' + esc(t("statusLabel")) + '</th><th>' + esc(t("thMarked")) + '</th><th></th></tr></thead><tbody>' +
       attendance.map(function (a) {
-        return "<tr><td>" + fmtDate(a.date) + "</td><td>" + esc(a.studentName || a.student_name || "") + '</td><td><span class="status-' + esc(a.status) + '">' + esc(a.status) + "</span></td><td>" + markedLineHtml(a) + "</td>" +
+        return "<tr><td>" + fmtDate(a.date) + "</td><td>" + esc(a.studentName || a.student_name || "") + '</td><td><span class="status-' + esc(a.status) + '">' + esc(attLabel(a.status)) + "</span></td><td>" + markedLineHtml(a) + "</td>" +
           '<td><button class="btn btn-danger btn-small" data-del-att="' + a.id + '">' + esc(t("deleteLabel")) + "</button></td></tr>";
       }).join("") + "</tbody></table></div>" : '<div class="empty-state"><strong>' + esc(t("noAttendanceRows")) + "</strong></div>";
     var filesHtml = notesFileRows(files, true);
     var threadsHtml = threads.length ? threads.map(function (th) {
-      return '<div class="list-row"><div><strong>' + esc(th.otherName || "") + '</strong> (' + esc(th.otherRole || "") + ')<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-preview-thread="' + teacherId + ":" + th.otherUserId + '" data-thread-label="' + esc((teacher.name || "") + " and " + (th.otherName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
+      return '<div class="list-row"><div><strong>' + esc(th.otherName || "") + '</strong> (' + esc(roleLabel(th.otherRole)) + ')<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-preview-thread="' + teacherId + ":" + th.otherUserId + '" data-thread-label="' + esc((teacher.name || "") + " " + t("andWord") + " " + (th.otherName || "")) + '">' + esc(t("adm_open")) + "</button></div></div>";
     }).join("") : '<div class="empty-state"><strong>' + esc(t("noThreadsYet")) + "</strong></div>";
     box.innerHTML =
       '<div class="preview-banner banner" role="status">' + esc(t("previewBanner")) + "</div>" +
@@ -3303,11 +3567,26 @@
   function sectionHeadHtml(title, sub) {
     return '<div class="section-head"><h3 class="card-title">' + esc(title) + "</h3>" + (sub ? '<p class="card-sub">' + esc(sub) + "</p>" : "") + "</div>";
   }
+  /* Translated attendance status and role labels. Use these everywhere a
+     status or role is rendered, never the raw English word. */
+  function attLabel(status) {
+    var s = String(status || "");
+    if (s === "Present") return t("attPresent");
+    if (s === "Absent") return t("attAbsent");
+    if (s === "Late") return t("attLate");
+    if (s === "Leave") return t("attLeave");
+    return s;
+  }
+  function roleLabel(role) {
+    if (role === "admin") return t("roleAdmin");
+    if (role === "teacher") return t("roleTeacher");
+    if (role === "parent") return t("roleParent");
+    return role || "";
+  }
   function attPill(status) {
     var s = String(status || "");
     var cls = s === "Present" ? "pill-green" : s === "Absent" ? "pill-red" : s === "Late" ? "pill-amber" : "pill-grey";
-    var label = s === "Present" ? t("attPresent") : s === "Absent" ? t("attAbsent") : s === "Late" ? t("attLate") : s === "Leave" ? t("attLeave") : s;
-    return '<span class="pill ' + cls + '">' + esc(label) + "</span>";
+    return '<span class="pill ' + cls + '">' + esc(attLabel(s)) + "</span>";
   }
   function emptyStateHtml(title, next) {
     return '<div class="empty-state"><strong>' + esc(title) + "</strong>" + (next ? "<span>" + esc(next) + "</span>" : "") + "</div>";
@@ -3338,8 +3617,9 @@
     }
     /* The tab bar renders at once and stays visible; only the tab body shows loading. */
     viewEl.innerHTML = dashHead(t("tch_dashTitle"), t("tch_dashSub")) +
-      '<div class="tabbar" id="teacherTabs"></div><div id="teacherBody">' + loadingHtml() + "</div>" + changePasswordCard();
+      '<div class="tabbar" id="teacherTabs"></div><div id="teacherBody">' + loadingHtml() + "</div>" + (tab === "myday" ? myEmailCardHtml() : "") + changePasswordCard();
     bindChangePassword();
+    if (tab === "myday") bindMyEmailCard();
     renderTeacherTabs(null);
     var body = $("#teacherBody");
     /* Unread count loads in the background and only refreshes the tab bar. */
@@ -3380,7 +3660,7 @@
       : myStudentsHtml(myStudents)) +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("tch_myDay")) + ", " + esc(data.day || weekdayName(todayStr())) + ", " + fmtDate(data.date || todayStr()) + '</h3></div><div class="card-body">' +
       '<div id="checkinMsg"></div><p><button class="btn btn-gold" type="button" id="checkinBtn">' + esc(t("tch_checkIn")) + '</button> <span class="muted">' + esc(t("tch_checkInHint")) + "</span></p>" +
-      (lectures.length ? lectures.map(function (l) { return '<div class="list-row"><div><strong>' + esc(l.subject) + '</strong> ' + esc(l.class_name || "") + '<br><span class="muted">' + esc(l.start_time) + " to " + esc(l.end_time) + "</span></div></div>"; }).join("") : emptyStateHtml(t("tch_noLectures"), t("tch_noLecturesNext"))) +
+      (lectures.length ? lectures.map(function (l) { return '<div class="list-row"><div><strong>' + esc(l.subject) + '</strong> ' + esc(l.class_name || "") + '<br><span class="muted">' + esc(l.start_time) + " " + esc(t("timeTo")) + " " + esc(l.end_time) + "</span></div></div>"; }).join("") : emptyStateHtml(t("tch_noLectures"), t("tch_noLecturesNext"))) +
       (staff && staff.counts ? '<div class="section-head"><h3 class="card-title">' + esc(t("tch_staffMonth")) + '</h3></div><div class="stat-grid">' +
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Present || 0) + '</span><span class="stat-label">' + esc(t("attPresent")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (staff.counts.Absent || 0) + '</span><span class="stat-label">' + esc(t("attAbsent")) + "</span></div>" +
@@ -3899,7 +4179,7 @@
     body.innerHTML = '<div class="card">' + sectionHeadHtml(t("tch_messages"), t("tch_msgHint")) +
       searchBoxHtml("teacherThreadSearch", "searchThreads") + '<div id="threadList">' +
       ((threads.threads || []).length ? (threads.threads || []).map(function (th) {
-        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("tch_open")) + "</button></div></div>";
+        return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + " | " + fmtDateTime(th.lastAt) + '</span></div><div class="actions"><button class="btn btn-small" data-open-thread="' + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("tch_open")) + "</button></div></div>";
       }).join("") : emptyStateHtml(t("tch_noThreads"))) +
       '</div><div id="threadBox"></div></div>';
     attachListSearch($("#teacherThreadSearch"), $("#threadList"));
@@ -3929,8 +4209,9 @@
   /* PARENT DASHBOARD, one screen, sticky quick jump chips. This is the child portal. */
   async function renderParent(month) {
     viewEl.innerHTML = dashHead(t("par_dashTitle"), t("par_dashSub")) +
-      '<div id="parentBody">' + loadingHtml() + "</div>" + changePasswordCard();
+      '<div id="parentBody">' + loadingHtml() + "</div>" + myEmailCardHtml() + changePasswordCard();
     bindChangePassword();
+    bindMyEmailCard();
     var body = $("#parentBody");
     try {
       var data = await api("/api/parent/overview?month=" + month);
@@ -3968,7 +4249,7 @@
         '<div class="card"><div class="field-row"><label for="parentMonth">' + esc(t("par_changeMonth")) + '</label> <input id="parentMonth" type="month" value="' + esc(child.month || month) + '"> <button class="btn btn-small" type="button" id="parentMonthBtn">' + esc(t("par_view")) + "</button></div></div>" +
         feeCard +
         '<div class="card" id="attendance">' + sectionHeadHtml(t("par_attendance")) +
-        '<p>' + esc(t("par_today")) + ", " + esc(child.todayDate || todayStr()) + ": " + (child.todayAttendance ? attPill(child.todayAttendance.status) + " " + markedLineHtml(child.todayAttendance) : esc(t("par_notMarked"))) + '</p>' +
+        '<p>' + esc(t("par_today")) + ", " + esc(child.todayDate || todayStr()) + ": " + (child.todayAttendance ? attPill(child.todayAttendance.status) + " " + markedLineHtml(child.todayAttendance) : esc(t("par_notMarkedYet"))) + '</p>' +
         '<div class="section-head"><h3 class="card-title">' + esc(t("par_monthly")) + '</h3></div><div class="stat-grid">' +
         '<div class="stat-card"><span class="stat-num">' + (counts.Present || 0) + '</span><span class="stat-label">' + esc(t("attPresent")) + "</span></div>" +
         '<div class="stat-card"><span class="stat-num">' + (counts.Absent || 0) + '</span><span class="stat-label">' + esc(t("attAbsent")) + "</span></div>" +
@@ -4001,7 +4282,7 @@
       }
       if ((threads.threads || []).length) {
         threadBox.innerHTML = searchBoxHtml("parentThreadSearch", "searchThreads") + '<div id="parentThreadList">' + (threads.threads || []).map(function (th) {
-          return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(th.role) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + "</span></div><div class=\"actions\"><button class=\"btn btn-small\" data-open-thread=\"" + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("par_open")) + "</button></div></div>";
+          return '<div class="list-row"><div><strong>' + esc(th.name) + '</strong> (' + esc(roleLabel(th.role)) + ')' + unreadBadgeHtml(th.unreadCount) + '<br><span class="muted">' + esc(th.lastMessage || "") + "</span></div><div class=\"actions\"><button class=\"btn btn-small\" data-open-thread=\"" + th.userId + '" data-thread-name="' + esc(th.name) + '">' + esc(t("par_open")) + "</button></div></div>";
         }).join("") + "</div>";
         attachListSearch($("#parentThreadSearch"), $("#parentThreadList"));
         threadBox.querySelectorAll("[data-open-thread]").forEach(function (btn) {

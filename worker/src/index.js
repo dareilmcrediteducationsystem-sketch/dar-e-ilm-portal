@@ -145,6 +145,70 @@ function publicUser(u) {
   return { id: u.id, name: u.name, phone: u.phone, email: u.email || null, role: u.role, status: u.status, created_at: u.created_at };
 }
 
+function isValidEmail(v) {
+  return typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+}
+
+// Password reset codes: 6 digits, 15 minute expiry, 5 wrong attempts,
+// at most 1 new code per minute per account.
+const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+const RESET_CODE_MAX_ATTEMPTS = 5;
+const RESET_CODE_RESEND_SECONDS = 60;
+const RESET_EMAIL_FROM = "Dar-e-Ilm <noreply@dareilmcrediteducationsystem.com>";
+const RESET_EMAIL_SUBJECT = "Your Dar-e-Ilm password reset code";
+
+// Same login-ID rule as POST /api/login: an email finds the admin,
+// a phone number finds a teacher or parent.
+async function findUserByLoginId(env, loginId) {
+  const id = String(loginId || "").trim();
+  if (!id) return null;
+  if (id.indexOf("@") !== -1) {
+    return env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(id.toLowerCase()).first();
+  }
+  return env.DB.prepare("SELECT * FROM users WHERE phone = ?").bind(normalizePhone(id)).first();
+}
+
+function generateResetCode() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 900000;
+  return String(100000 + n);
+}
+
+// Sends a reset code through Resend (plain fetch, no binding, no npm
+// dependency). The API key is the Worker secret RESEND_API_KEY. The
+// code is never logged. Returns { ok: true } on success, otherwise
+// { ok: false, reason } where reason is "not-configured" (no key),
+// "resend-error" (Resend refused, e.g. domain not verified or quota),
+// or "network-error".
+async function sendResetCodeEmail(env, toEmail, code) {
+  const apiKey = env.RESEND_API_KEY;
+  if (!apiKey) return { ok: false, reason: "not-configured" };
+  const text =
+    "Your Dar-e-Ilm password reset code is " + code + ". " +
+    "It expires in 15 minutes. If you did not ask for this, please ignore this email.";
+  const html =
+    "<p>Your Dar-e-Ilm password reset code is:</p>" +
+    "<p style=\"font-size:28px;font-weight:bold;letter-spacing:4px;\">" + code + "</p>" +
+    "<p>It expires in 15 minutes. If you did not ask for this, please ignore this email.</p>";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: RESET_EMAIL_FROM, to: [toEmail], subject: RESET_EMAIL_SUBJECT, text, html }),
+    });
+    if (!res.ok) return { ok: false, reason: "resend-error", status: res.status };
+    const data = await res.json().catch(() => ({}));
+    if (data && data.id) console.log("Resend password reset email sent, id: " + data.id);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: "network-error" };
+  }
+}
+
+// Message used whenever a reset code cannot be emailed, whatever the
+// cause (no key, Resend refused, network failure). It never claims a
+// code was sent, and it points the person at the school office.
+const EMAIL_UNAVAILABLE_MESSAGE = "Email sending is not set up right now. Please ask the school office (admin) to reset your password.";
+
 async function getAuthUser(request, env) {
   const header = request.headers.get("Authorization") || "";
   if (!header.startsWith("Bearer ")) return null;
@@ -682,11 +746,16 @@ async function handleFetch(request, env, ctx) {
   if (method === "POST" && path === "/api/request-access") {
     const body = await readBody(request);
     if (body === null) return err("Invalid JSON.", 400);
-    const { name, phone, password, role, className, subject, childName, childClass } = body;
+    const { name, phone, password, role, className, subject, childName, childClass, email } = body;
     if (!isNonEmptyString(name) || !isNonEmptyString(phone) || !isNonEmptyString(password)) {
       return err("Name, phone and password are required.", 400);
     }
     if (password.length < 6) return err("Password must be at least 6 characters.", 400);
+    let normEmail = null;
+    if (email !== undefined && email !== null && String(email).trim() !== "") {
+      if (!isValidEmail(email)) return err("Enter a valid email address.", 400);
+      normEmail = String(email).trim().toLowerCase();
+    }
     if (role !== "teacher" && role !== "parent") return err("Role must be teacher or parent.", 400);
     if (role === "teacher" && !isNonEmptyString(className)) return err("Class is required for a teacher.", 400);
     if (role === "parent" && (!isNonEmptyString(childName) || !isNonEmptyString(childClass))) {
@@ -701,9 +770,9 @@ async function handleFetch(request, env, ctx) {
     if (pending) return err("A request for this phone number is already waiting for approval.", 409);
     const { salt, hash } = await hashPassword(password);
     const res = await env.DB.prepare(
-      "INSERT INTO access_requests (name, phone, password_hash, salt, role, class_name, subject, child_name, child_class, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+      "INSERT INTO access_requests (name, phone, email, password_hash, salt, role, class_name, subject, child_name, child_class, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
     ).bind(
-      name.trim(), normPhone, hash, salt, role,
+      name.trim(), normPhone, normEmail, hash, salt, role,
       className ? String(className).trim() : null,
       subject ? String(subject).trim() : null,
       childName ? String(childName).trim() : null,
@@ -713,7 +782,7 @@ async function handleFetch(request, env, ctx) {
     return json({
       message: "Your request is waiting for admin approval. You can log in after the admin approves it.",
       request: {
-        id: reqRow.id, name: reqRow.name, phone: reqRow.phone, role: reqRow.role,
+        id: reqRow.id, name: reqRow.name, phone: reqRow.phone, email: reqRow.email || null, role: reqRow.role,
         className: reqRow.class_name, subject: reqRow.subject,
         childName: reqRow.child_name, childClass: reqRow.child_class,
         status: reqRow.status, created_at: reqRow.created_at,
@@ -759,6 +828,88 @@ async function handleFetch(request, env, ctx) {
     const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     await env.DB.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").bind(token, user.id, expires).run();
     return json({ token, user: publicUser(user), expires_at: expires });
+  }
+
+  // Forgot password: email a 6-digit reset code. The login ID is an
+  // email for the admin and a phone number for teachers and parents.
+  // Always 200: an unknown login ID gets the same generic message, so
+  // nobody can probe which accounts exist. A code is only stored after
+  // the email is actually sent, so a failed send never leaves behind
+  // a code the person can never receive.
+  if (method === "POST" && path === "/api/forgot-password") {
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const loginId = String(body.loginId || body.login || body.phone || body.email || "").trim();
+    if (!loginId) return err("Email or phone number is required.", 400);
+    const genericMessage = "If an account exists for this email or phone number, a reset code was sent to the email saved on the account.";
+    const foundUser = await findUserByLoginId(env, loginId);
+    if (!foundUser) return json({ message: genericMessage, channel: "email" });
+    const recent = await env.DB.prepare(
+      "SELECT * FROM password_resets WHERE user_id = ? AND used = 0 AND datetime(expires_at) > datetime('now') AND datetime(created_at) > datetime('now', '-" + RESET_CODE_RESEND_SECONDS + " seconds') ORDER BY id DESC LIMIT 1"
+    ).bind(foundUser.id).first();
+    if (recent) {
+      return json({ message: "Please wait a minute before requesting a new code.", channel: "email" });
+    }
+    if (!foundUser.email) {
+      return json({
+        message: "No email is saved for this account. Please ask the school office (admin) to reset your password, or add an email to your profile after logging in.",
+        channel: "none",
+      });
+    }
+    const code = generateResetCode();
+    const sent = await sendResetCodeEmail(env, foundUser.email, code);
+    if (!sent.ok) {
+      return json({ message: EMAIL_UNAVAILABLE_MESSAGE, channel: "email" });
+    }
+    await env.DB.prepare(
+      "UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0"
+    ).bind(foundUser.id).run();
+    const { salt, hash } = await hashPassword(code);
+    const expiresAt = new Date(Date.now() + RESET_CODE_TTL_MS).toISOString();
+    await env.DB.prepare(
+      "INSERT INTO password_resets (user_id, code_hash, salt, expires_at) VALUES (?, ?, ?, ?)"
+    ).bind(foundUser.id, hash, salt, expiresAt).run();
+    return json({ message: "We sent a 6-digit reset code to your email. It expires in 15 minutes.", channel: "email" });
+  }
+
+  // Reset password with the emailed code. On success the password is
+  // changed and every session for the user is deleted, so the person
+  // logs in fresh everywhere.
+  if (method === "POST" && path === "/api/reset-password") {
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const loginId = String(body.loginId || body.login || body.phone || body.email || "").trim();
+    const code = String(body.code || "").trim();
+    const { newPassword } = body;
+    if (!loginId || !code || !isNonEmptyString(newPassword)) {
+      return err("Email or phone number, code and new password are required.", 400);
+    }
+    if (newPassword.length < 6) return err("New password must be at least 6 characters.", 400);
+    const foundUser = await findUserByLoginId(env, loginId);
+    if (!foundUser) return err("Incorrect code.", 400);
+    const resetRow = await env.DB.prepare(
+      "SELECT * FROM password_resets WHERE user_id = ? AND used = 0 ORDER BY id DESC LIMIT 1"
+    ).bind(foundUser.id).first();
+    if (!resetRow) return err("This code has expired. Please request a new one.", 400);
+    if (new Date(resetRow.expires_at).getTime() <= Date.now()) {
+      await env.DB.prepare("UPDATE password_resets SET used = 1 WHERE id = ?").bind(resetRow.id).run();
+      return err("This code has expired. Please request a new one.", 400);
+    }
+    const codeOk = await verifyPassword(code, resetRow.salt, resetRow.code_hash);
+    if (!codeOk) {
+      const attempts = Number(resetRow.attempts || 0) + 1;
+      if (attempts >= RESET_CODE_MAX_ATTEMPTS) {
+        await env.DB.prepare("UPDATE password_resets SET attempts = ?, used = 1 WHERE id = ?").bind(attempts, resetRow.id).run();
+        return err("Too many wrong attempts. Please request a new code.", 400);
+      }
+      await env.DB.prepare("UPDATE password_resets SET attempts = ? WHERE id = ?").bind(attempts, resetRow.id).run();
+      return err("Incorrect code.", 400);
+    }
+    const { salt, hash } = await hashPassword(newPassword);
+    await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?").bind(hash, salt, foundUser.id).run();
+    await env.DB.prepare("UPDATE password_resets SET used = 1 WHERE id = ?").bind(resetRow.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(foundUser.id).run();
+    return json({ ok: true });
   }
 
   // Admissions sync from the Google Admission Form sheet.
@@ -814,6 +965,14 @@ async function handleFetch(request, env, ctx) {
     if (!ok) return err("Current password is wrong.", 400);
     const { salt, hash } = await hashPassword(newPassword);
     await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?").bind(hash, salt, user.id).run();
+    // Log the user out everywhere else, but keep this device logged in.
+    const currentHeader = request.headers.get("Authorization") || "";
+    const currentToken = currentHeader.slice(7).trim();
+    if (currentToken) {
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").bind(user.id, currentToken).run();
+    } else {
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run();
+    }
     return json({ ok: true });
   }
 
@@ -821,6 +980,29 @@ async function handleFetch(request, env, ctx) {
     const authErr = requireAuth(user);
     if (authErr) return authErr;
     return json({ user: publicUser(user) });
+  }
+
+  // Change or clear the signed-in user's own email. An empty string
+  // clears it. The email is what password reset codes are sent to.
+  if (method === "PUT" && path === "/api/me/email") {
+    const authErr = requireAuth(user);
+    if (authErr) return authErr;
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { email } = body;
+    if (email === undefined || email === null) return err("Email is required.", 400);
+    let normEmail = null;
+    if (String(email).trim() !== "") {
+      if (!isValidEmail(email)) return err("Enter a valid email address.", 400);
+      normEmail = String(email).trim().toLowerCase();
+      const taken = await env.DB.prepare(
+        "SELECT id FROM users WHERE LOWER(email) = ? AND id != ?"
+      ).bind(normEmail, user.id).first();
+      if (taken) return err("This email address is already used by another account.", 409);
+    }
+    await env.DB.prepare("UPDATE users SET email = ? WHERE id = ?").bind(normEmail, user.id).run();
+    const updated = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first();
+    return json({ user: publicUser(updated) });
   }
 
   // ---- Admin: access requests ----
@@ -838,7 +1020,7 @@ async function handleFetch(request, env, ctx) {
       rows = await env.DB.prepare("SELECT * FROM access_requests ORDER BY created_at DESC, id DESC").all();
     }
     const list = (rows.results || []).map((r) => ({
-      id: r.id, name: r.name, phone: r.phone, role: r.role,
+      id: r.id, name: r.name, phone: r.phone, email: r.email || null, role: r.role,
       className: r.class_name, subject: r.subject, childName: r.child_name, childClass: r.child_class,
       status: r.status, created_at: r.created_at, decided_at: r.decided_at, decided_by: r.decided_by,
     }));
@@ -879,8 +1061,8 @@ async function handleFetch(request, env, ctx) {
       }
     }
     const createdUser = await env.DB.prepare(
-      "INSERT INTO users (name, phone, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, 'active')"
-    ).bind(reqRow.name, reqRow.phone, reqRow.password_hash, reqRow.salt, reqRow.role).run();
+      "INSERT INTO users (name, phone, email, password_hash, salt, role, status) VALUES (?, ?, ?, ?, ?, ?, 'active')"
+    ).bind(reqRow.name, reqRow.phone, reqRow.email || null, reqRow.password_hash, reqRow.salt, reqRow.role).run();
     const newUserId = createdUser.meta.last_row_id;
     if (reqRow.role === "teacher") {
       await env.DB.prepare("INSERT OR IGNORE INTO teacher_classes (teacher_id, class_id) VALUES (?, ?)")
@@ -955,6 +1137,76 @@ async function handleFetch(request, env, ctx) {
     }
     const updated = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
     return json({ user: publicUser(updated) });
+  }
+
+  // Admin: edit a user (name, phone, email). Only the fields sent are
+  // changed. An empty email string clears the saved email. Phone and
+  // email must stay unique across accounts.
+  if (method === "PUT" && seg.length === 4 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "users") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const targetId = Number(seg[3]);
+    if (!Number.isInteger(targetId)) return err("User not found.", 404);
+    const target = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
+    if (!target) return err("User not found.", 404);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { name, phone, email } = body;
+    const sets = [];
+    const values = [];
+    if (name !== undefined) {
+      if (!isNonEmptyString(name)) return err("Name must not be empty.", 400);
+      sets.push("name = ?");
+      values.push(name.trim());
+    }
+    if (phone !== undefined) {
+      if (!isNonEmptyString(phone)) return err("Phone must not be empty.", 400);
+      const normPhone = normalizePhone(phone);
+      const taken = await env.DB.prepare("SELECT id FROM users WHERE phone = ? AND id != ?").bind(normPhone, targetId).first();
+      if (taken) return err("This phone number is already used by another account.", 409);
+      sets.push("phone = ?");
+      values.push(normPhone);
+    }
+    if (email !== undefined) {
+      if (email === null || String(email).trim() === "") {
+        sets.push("email = ?");
+        values.push(null);
+      } else {
+        if (!isValidEmail(email)) return err("Enter a valid email address.", 400);
+        const normEmail = String(email).trim().toLowerCase();
+        const taken = await env.DB.prepare("SELECT id FROM users WHERE LOWER(email) = ? AND id != ?").bind(normEmail, targetId).first();
+        if (taken) return err("This email address is already used by another account.", 409);
+        sets.push("email = ?");
+        values.push(normEmail);
+      }
+    }
+    if (!sets.length) return err("Nothing to update.", 400);
+    await env.DB.prepare("UPDATE users SET " + sets.join(", ") + " WHERE id = ?").bind(...values, targetId).run();
+    const updated = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
+    return json({ user: publicUser(updated) });
+  }
+
+  // Admin: set a teacher or parent password directly, no email needed.
+  // The person is logged out everywhere and logs in fresh with the new
+  // password. Admins cannot be reset this way; they use the email code
+  // flow (POST /api/forgot-password).
+  if (method === "POST" && seg.length === 5 && seg[0] === "api" && seg[1] === "admin" && seg[2] === "users" && seg[4] === "reset-password") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    const targetId = Number(seg[3]);
+    if (!Number.isInteger(targetId)) return err("User not found.", 404);
+    const target = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(targetId).first();
+    if (!target) return err("User not found.", 404);
+    if (target.role === "admin") return err("Admin passwords are reset with the email code flow, not from here.", 403);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const { newPassword } = body;
+    if (!isNonEmptyString(newPassword)) return err("New password is required.", 400);
+    if (newPassword.length < 6) return err("New password must be at least 6 characters.", 400);
+    const { salt, hash } = await hashPassword(newPassword);
+    await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?").bind(hash, salt, targetId).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(targetId).run();
+    return json({ ok: true });
   }
 
   // ---- Admin: overview stats (v5) ----

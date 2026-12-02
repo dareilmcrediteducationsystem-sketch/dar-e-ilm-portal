@@ -66,6 +66,19 @@ body {
 }
 @supports not (overflow: clip) { body { overflow-x: hidden; } }
 [dir="rtl"] body { font-family: "Noto Nastaliq Urdu", system-ui, sans-serif; }
+/* Nastaliq glyphs are far taller than Latin ones: at the Latin line-heights
+   the header lines, the footer lines, the hero heading and the login card
+   note run into each other. Urdu mode therefore gets roomier lines wherever
+   text flows, so no two lines can collide. */
+[dir="rtl"] body { line-height: 2; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4 { line-height: 2; }
+[dir="rtl"] .brand h1 { line-height: 2; }
+[dir="rtl"] .brand .campus { line-height: 2; }
+[dir="rtl"] .site-footer { line-height: 2; }
+[dir="rtl"] .hero-title { line-height: 1.9; }
+[dir="rtl"] .hero-tagline { line-height: 2; }
+[dir="rtl"] .hero-eyebrow { letter-spacing: 0; }
+[dir="rtl"] .btn, [dir="rtl"] .tab, [dir="rtl"] .chip, [dir="rtl"] .pill { line-height: 1.9; }
 a { color: var(--navy-3); }
 a:hover { color: var(--navy); }
 img, svg { max-width: 100%; height: auto; }
@@ -212,6 +225,7 @@ textarea { min-height: 84px; resize: vertical; }
 /* ---------- Feedback: error, success, banner, toast, empty state ---------- */
 .error { background: #fdecea; border: 1px solid #e0a49e; color: var(--red-deep); padding: 12px 14px; border-radius: 8px; margin: 12px 0; }
 .success { background: #e6f4ea; border: 1px solid #9ecfa8; color: var(--green-deep); padding: 12px 14px; border-radius: 8px; margin: 12px 0; }
+.info { background: #eef2fb; border: 1px solid #b9c6e8; color: var(--navy); padding: 12px 14px; border-radius: 8px; margin: 12px 0; }
 .banner {
   background: linear-gradient(180deg, #fff7d6 0%, #fdf0b8 100%);
   border: 1px solid var(--gold); color: var(--navy);
@@ -459,14 +473,18 @@ td.amount, th.amount, td.num, th.num { text-align: right; white-space: nowrap; f
   box-shadow: var(--shadow-lg); overflow: hidden;
 }
 /* Decorative "DI" watermark filling the hero's empty right side on desktop.
-   Very low opacity gold serif, vertically centred, never interactive, and
-   kept behind the hero text so it can never overlap it. */
+   Gold serif, vertically centred, never interactive, and kept behind the
+   hero text so it can never overlap it. Strong enough to read as gold,
+   not as a grey gradient. */
 .hero-motif {
   position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
   font-family: var(--font-display); font-weight: 700; line-height: 1;
-  font-size: clamp(9rem, 24vw, 15rem); color: var(--gold); opacity: .15;
+  font-size: clamp(9rem, 24vw, 15rem); color: var(--gold-soft); opacity: .3;
   pointer-events: none; user-select: none; z-index: 0; letter-spacing: -0.02em;
 }
+/* In Urdu (RTL) the hero text sits on the right, so the watermark moves to
+   the empty left side instead of sitting behind the heading. */
+[dir="rtl"] .hero-motif { right: auto; left: 24px; }
 .landing-hero-inner { position: relative; z-index: 1; padding: 40px 22px 36px; max-width: 720px; }
 .hero-eyebrow {
   color: var(--gold-soft); font-weight: 700; letter-spacing: .14em;
