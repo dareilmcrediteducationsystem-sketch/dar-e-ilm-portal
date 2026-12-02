@@ -627,9 +627,8 @@ async function createSnapshot(env) {
   return backupSummary(res.meta.last_row_id, createdAt, tables);
 }
 
-async function restoreSnapshot(env, snapshot) {
-  const tables = JSON.parse(snapshot.tables_json);
-  // Users and access_requests snapshots carry no password material,
+async function restoreTables(env, tables) {
+  // Users and access_requests rows carry no password material,
   // so keep the live hash and salt for each row id. A row that no
   // longer exists live gets an unusable placeholder and cannot log
   // in until an admin resets its password.
@@ -677,6 +676,425 @@ async function restoreSnapshot(env, snapshot) {
     ).bind(...cols.map((c) => s[c])).run();
   }
   return restored;
+}
+
+async function restoreSnapshot(env, snapshot) {
+  return restoreTables(env, JSON.parse(snapshot.tables_json));
+}
+
+// ---- Google Drive one-click backup (admin only) ----
+// OAuth 2.0 with a Web application client and the drive.file scope
+// only (https://www.googleapis.com/auth/drive.file). That scope is
+// non-sensitive and lets the app see only files it created itself,
+// which is why the Worker creates the backup folder itself instead
+// of expecting the user to pre-create it. Three Worker secrets hold
+// the credentials and are never stored in code:
+// GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET,
+// GOOGLE_DRIVE_REFRESH_TOKEN. Tokens are never logged.
+// A fresh access token is minted for every Drive operation, so no
+// expiry is ever assumed or hard-coded.
+const DRIVE_FOLDER_NAME = "Dar-e-Ilm Portal Backups";
+const DRIVE_NOT_CONNECTED = "Google Drive is not connected yet. Ask Muse to finish the one-time Drive setup.";
+const DRIVE_RECONNECT = "Google Drive needs reconnecting. Please repeat the one-time Drive setup.";
+const DRIVE_MAX_RESTORE_BYTES = 10 * 1024 * 1024;
+
+// Tables in a Drive backup file: the same set as the daily snapshot,
+// except sessions. Sessions are live login tokens, they are never
+// restored, and they expire on their own, so they do not belong in a
+// portable backup file. password_resets is also left out, same as the
+// snapshots: reset codes are short lived. Cloudflare internal tables
+// (_cf_KV, d1_migrations) are not application data and are left out.
+const DRIVE_DUMP_TABLES = BACKUP_TABLES.filter((t) => t !== "sessions");
+
+function driveConfigured(env) {
+  return Boolean(
+    env.GOOGLE_DRIVE_CLIENT_ID && env.GOOGLE_DRIVE_CLIENT_SECRET && env.GOOGLE_DRIVE_REFRESH_TOKEN
+  );
+}
+
+function driveErrorMessage(data, status) {
+  if (data && typeof data.error === "object" && data.error.message) return String(data.error.message);
+  if (data && typeof data.error === "string") return data.error_description ? String(data.error_description) : String(data.error);
+  if (data && data.error_description) return String(data.error_description);
+  return "Google Drive returned an error (HTTP " + status + "). Please try again.";
+}
+
+async function driveJson(res) {
+  try { return await res.json(); } catch { return {}; }
+}
+
+async function driveAccessToken(env) {
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    client_id: env.GOOGLE_DRIVE_CLIENT_ID,
+    client_secret: env.GOOGLE_DRIVE_CLIENT_SECRET,
+    refresh_token: env.GOOGLE_DRIVE_REFRESH_TOKEN,
+  });
+  let res;
+  try {
+    res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+    });
+  } catch {
+    throw new Error("Could not reach Google Drive. Please try again.");
+  }
+  const data = await driveJson(res);
+  if (!res.ok) {
+    // invalid_grant means the refresh token is revoked or expired.
+    // Never retry or loop: the admin must repeat the one-time setup.
+    if (data && data.error === "invalid_grant") throw new Error(DRIVE_RECONNECT);
+    throw new Error(driveErrorMessage(data, res.status));
+  }
+  if (!data.access_token) throw new Error("Google Drive did not return an access token. Please try again.");
+  return data.access_token;
+}
+
+async function driveFetchWithToken(accessToken, url, init) {
+  const headers = new Headers(init.headers || {});
+  headers.set("Authorization", "Bearer " + accessToken);
+  try {
+    return await fetch(url, { ...init, headers });
+  } catch {
+    throw new Error("Could not reach Google Drive. Please try again.");
+  }
+}
+
+// One Drive call. On a 401 the token is refreshed once and the call
+// is retried once, then the real result is returned to the caller.
+async function driveCall(env, url, init) {
+  let token = await driveAccessToken(env);
+  let res = await driveFetchWithToken(token, url, init);
+  if (res.status === 401) {
+    token = await driveAccessToken(env);
+    res = await driveFetchWithToken(token, url, init);
+  }
+  return res;
+}
+
+async function driveClearFolderId(env) {
+  try {
+    await env.DB.prepare("DELETE FROM drive_settings WHERE key = 'folder_id'").run();
+  } catch { /* the stored id is best effort; a missing table must not block a retry */ }
+}
+
+async function driveStoreFolderId(env, folderId) {
+  await env.DB.prepare(
+    "INSERT OR REPLACE INTO drive_settings (key, value) VALUES ('folder_id', ?)"
+  ).bind(folderId).run();
+}
+
+// Resolve the backup folder id: the stored id first, verified with
+// one cheap lookup so a folder deleted from Drive is noticed and
+// re-created instead of failing every backup. Otherwise find the
+// folder by name, or create it when it does not exist yet.
+async function driveFolderId(env) {
+  const stored = await env.DB.prepare("SELECT value FROM drive_settings WHERE key = 'folder_id'").first();
+  if (stored && stored.value) {
+    const check = await driveCall(env, "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(stored.value) + "?fields=id");
+    if (check.ok) return stored.value;
+    if (check.status === 404) {
+      await driveClearFolderId(env);
+    } else {
+      const data = await driveJson(check);
+      throw new Error(driveErrorMessage(data, check.status));
+    }
+  }
+  const q = "name = '" + DRIVE_FOLDER_NAME + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+  const found = await driveCall(env, "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) + "&fields=files(id,name)&pageSize=10");
+  const foundData = await driveJson(found);
+  if (!found.ok) throw new Error(driveErrorMessage(foundData, found.status));
+  if (foundData.files && foundData.files.length) {
+    await driveStoreFolderId(env, foundData.files[0].id);
+    return foundData.files[0].id;
+  }
+  const created = await driveCall(env, "https://www.googleapis.com/drive/v3/files?fields=id", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+  });
+  const createdData = await driveJson(created);
+  if (!created.ok) throw new Error(driveErrorMessage(createdData, created.status));
+  if (!createdData.id) throw new Error("Google Drive did not return a folder id. Please try again.");
+  await driveStoreFolderId(env, createdData.id);
+  return createdData.id;
+}
+
+// PKT stamp for file names: YYYY-MM-DD-HHmm, e.g. 2026-12-02-2240.
+function driveStampPKT() {
+  const now = new Date();
+  const date = now.toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+  const hm = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", hour12: false }).replace(":", "");
+  return date + "-" + hm;
+}
+
+function sqlLiteral(value) {
+  if (value === null || value === undefined) return "NULL";
+  if (typeof value === "number") return Number.isFinite(value) ? String(value) : "NULL";
+  if (typeof value === "boolean") return value ? "1" : "0";
+  if (value instanceof Uint8Array) return "X'" + bytesToHex(value) + "'";
+  return "'" + String(value).replace(/'/g, "''") + "'";
+}
+
+function sqlIdentifier(name) {
+  return '"' + String(name).replace(/"/g, '""') + '"';
+}
+
+// Build the backup file: a SQLite dump in the same shape as the
+// offsite D1 export, schema plus rows, one INSERT per row. Password
+// hashes and salts are NOT included for users and access_requests,
+// by the same rule as the daily snapshots and the JSON backup: no
+// credential material ever leaves the portal in a backup file. A
+// restore keeps each row's live password, and a user that only exists
+// in the file cannot log in until an admin resets the password.
+// The file is a complete data backup: every application table and
+// every row in it, with its schema, so it can also be applied to an
+// empty database with sqlite3.
+async function buildSqlDump(env) {
+  const lines = [];
+  const stamp = new Date().toLocaleString("en-CA", { timeZone: "Asia/Karachi", hour12: false }).replace(",", "");
+  lines.push("-- Dar-e-Ilm portal backup");
+  lines.push("-- School: Dar-e-Ilm Credit Education System, Depalpur Campus");
+  lines.push("-- Exported: " + stamp + " PKT");
+  lines.push("-- Format: SQLite dump (schema plus rows), one INSERT per row.");
+  lines.push("-- Password hashes and salts are NOT included for users and access_requests,");
+  lines.push("-- by the same rule as the daily snapshots: no credential material ever");
+  lines.push("-- leaves the portal in a backup file. A restore keeps each live password;");
+  lines.push("-- a user that only exists in this file cannot log in until an admin resets");
+  lines.push("-- the password. Sessions are not included: they are live logins and are");
+  lines.push("-- never restored. Cloudflare internal tables (_cf_KV, d1_migrations) and");
+  lines.push("-- short lived password reset codes are not included.");
+  lines.push("-- Restore: apply this file with sqlite3, or restore it from the portal");
+  lines.push("-- Records tab (Google Drive restore) or from a daily snapshot.");
+  lines.push("PRAGMA foreign_keys=OFF;");
+  lines.push("BEGIN TRANSACTION;");
+  const schema = await env.DB.prepare(
+    "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type, name"
+  ).all();
+  for (const row of schema.results || []) {
+    if (row.type === "table" && !DRIVE_DUMP_TABLES.includes(row.name)) continue;
+    if (row.type === "index" && !DRIVE_DUMP_TABLES.includes(row.tbl_name)) continue;
+    if (row.type !== "table" && row.type !== "index") continue;
+    lines.push(row.sql + ";");
+  }
+  const counts = {};
+  for (const t of DRIVE_DUMP_TABLES) {
+    const rows = await env.DB.prepare("SELECT * FROM " + t).all();
+    let list = rows.results || [];
+    if (t === "users" || t === "access_requests") {
+      list = list.map((r) => {
+        const copy = { ...r };
+        delete copy.password_hash;
+        delete copy.salt;
+        return copy;
+      });
+    }
+    counts[t] = list.length;
+    for (const row of list) {
+      const cols = Object.keys(row);
+      lines.push(
+        "INSERT INTO " + sqlIdentifier(t) + " (" + cols.map(sqlIdentifier).join(", ") + ") VALUES (" +
+        cols.map((c) => sqlLiteral(row[c])).join(", ") + ");"
+      );
+    }
+  }
+  lines.push("COMMIT;");
+  return { sql: lines.join("\n") + "\n", counts };
+}
+
+// Parse a backup file produced by buildSqlDump back into
+// {tableName: [rows]}. Only INSERT statements are read; schema lines,
+// comments and transaction lines are ignored. The parser tracks
+// quoted strings, so quotes, newlines and commas inside values are
+// safe. Anything that is not one of our files, or that is missing
+// the users table, is rejected before any row is touched.
+function parseSqlDump(text) {
+  if (typeof text !== "string" || !text.startsWith("-- Dar-e-Ilm portal backup")) {
+    throw new Error("This file is not a Dar-e-Ilm portal backup.");
+  }
+  const tables = {};
+  let i = 0;
+  while (true) {
+    const at = text.indexOf("INSERT INTO ", i);
+    if (at === -1) break;
+    i = at + 12;
+    i = skipSqlSpaces(text, i);
+    if (text[i] !== '"') throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+    const table = readSqlQuotedName(text, i);
+    i = table.next;
+    if (!RESTORE_INSERT_ORDER.includes(table.name)) throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+    i = skipSqlSpaces(text, i);
+    if (text[i] !== "(") throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+    const colsEnd = findSqlClosingParen(text, i);
+    const colsRaw = text.slice(i + 1, colsEnd);
+    const cols = colsRaw.split(",").map((c) => {
+      const name = c.trim();
+      if (!/^"[A-Za-z_][A-Za-z0-9_]*"$/.test(name)) throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+      return name.slice(1, -1);
+    });
+    i = colsEnd + 1;
+    i = skipSqlSpaces(text, i);
+    if (text.slice(i, i + 6).toUpperCase() !== "VALUES") throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+    i += 6;
+    i = skipSqlSpaces(text, i);
+    if (text[i] !== "(") throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+    const valsEnd = findSqlClosingParen(text, i);
+    const valsRaw = text.slice(i + 1, valsEnd);
+    const values = splitSqlValues(valsRaw).map(parseSqlLiteral);
+    i = valsEnd + 1;
+    if (cols.length !== values.length) throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+    const row = {};
+    cols.forEach((c, idx) => { row[c] = values[idx]; });
+    if (!tables[table.name]) tables[table.name] = [];
+    tables[table.name].push(row);
+  }
+  if (!tables.users || !tables.users.length) {
+    throw new Error("This file is not a valid Dar-e-Ilm portal backup: no users found.");
+  }
+  return tables;
+}
+
+function skipSqlSpaces(text, i) {
+  while (i < text.length && /\s/.test(text[i])) i += 1;
+  return i;
+}
+
+function readSqlQuotedName(text, i) {
+  let name = "";
+  i += 1;
+  while (i < text.length) {
+    if (text[i] === '"') {
+      if (text[i + 1] === '"') { name += '"'; i += 2; continue; }
+      return { name, next: i + 1 };
+    }
+    name += text[i];
+    i += 1;
+  }
+  throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+}
+
+// Find the index of the ")" matching the "(" at position open,
+// tracking single-quoted strings ('' is an escaped quote).
+function findSqlClosingParen(text, open) {
+  let depth = 0;
+  let inSingle = false;
+  for (let i = open; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inSingle) {
+      if (ch === "'") {
+        if (text[i + 1] === "'") { i += 1; continue; }
+        inSingle = false;
+      }
+      continue;
+    }
+    if (ch === "'") { inSingle = true; continue; }
+    if (ch === "(") depth += 1;
+    if (ch === ")") {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+}
+
+// Split a VALUES tuple on top-level commas, tracking quoted strings.
+function splitSqlValues(raw) {
+  const parts = [];
+  let inSingle = false;
+  let start = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (inSingle) {
+      if (ch === "'") {
+        if (raw[i + 1] === "'") { i += 1; continue; }
+        inSingle = false;
+      }
+      continue;
+    }
+    if (ch === "'") { inSingle = true; continue; }
+    if (ch === ",") { parts.push(raw.slice(start, i)); start = i + 1; }
+  }
+  parts.push(raw.slice(start));
+  return parts.map((p) => p.trim());
+}
+
+function parseSqlLiteral(token) {
+  if (/^NULL$/i.test(token)) return null;
+  if (/^X'[0-9a-fA-F]*'$/.test(token)) {
+    const hex = token.slice(2, -1);
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let k = 0; k < bytes.length; k += 1) bytes[k] = parseInt(hex.slice(k * 2, k * 2 + 2), 16);
+    return bytes;
+  }
+  if (token.startsWith("'") && token.endsWith("'") && token.length >= 2) {
+    return token.slice(1, -1).replace(/''/g, "'");
+  }
+  if (/^-?\d+(\.\d+)?$/.test(token)) return Number(token);
+  throw new Error("This file is not a valid Dar-e-Ilm portal backup.");
+}
+
+function driveMultipartBody(name, folderId, content, mimeType) {
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify({ name, mimeType, parents: [folderId] })], { type: "application/json" }));
+  form.append("file", new Blob([content], { type: mimeType }));
+  return form;
+}
+
+async function driveUploadFile(env, folderId, name, content, mimeType) {
+  const url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,createdTime,size";
+  let res = await driveCall(env, url, { method: "POST", body: driveMultipartBody(name, folderId, content, mimeType) });
+  let data = await driveJson(res);
+  if (!res.ok && res.status === 400 && mimeType === "application/sql") {
+    // Drive sometimes rejects application/sql. Retry once as text/plain.
+    res = await driveCall(env, url, { method: "POST", body: driveMultipartBody(name, folderId, content, "text/plain") });
+    data = await driveJson(res);
+  }
+  if (!res.ok) throw new Error(driveErrorMessage(data, res.status));
+  if (!data.id) throw new Error("Google Drive did not return a file id. Please try again.");
+  return { id: data.id, name: data.name, size: data.size, createdTime: data.createdTime, webViewLink: data.webViewLink };
+}
+
+async function driveUploadBackup(env) {
+  const { sql } = await buildSqlDump(env);
+  const folderId = await driveFolderId(env);
+  const name = "dar-e-ilm-portal-backup-" + driveStampPKT() + ".sql";
+  return driveUploadFile(env, folderId, name, sql, "application/sql");
+}
+
+async function driveListBackups(env) {
+  const folderId = await driveFolderId(env);
+  const q = "'" + folderId + "' in parents and trashed = false";
+  const url = "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) +
+    "&orderBy=createdTime desc&pageSize=100&fields=nextPageToken,files(id,name,mimeType,size,createdTime,webViewLink)";
+  const res = await driveCall(env, url, { method: "GET" });
+  const data = await driveJson(res);
+  if (!res.ok) throw new Error(driveErrorMessage(data, res.status));
+  return (data.files || []).map((f) => ({ id: f.id, name: f.name, size: f.size, createdTime: f.createdTime }));
+}
+
+async function driveRestoreBackup(env, fileId) {
+  const url = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media";
+  const res = await driveCall(env, url, { method: "GET" });
+  if (res.status === 404) throw new Error("Backup file not found on Google Drive.");
+  if (!res.ok) {
+    const data = await driveJson(res);
+    throw new Error(driveErrorMessage(data, res.status));
+  }
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength > DRIVE_MAX_RESTORE_BYTES) throw new Error("This Drive file is too large to restore.");
+  const text = new TextDecoder().decode(buf);
+  const tables = parseSqlDump(text);
+  return restoreTables(env, tables);
+}
+
+// Map a Drive failure to the response: a revoked refresh token is a
+// setup problem (503 with the reconnect message), anything else is an
+// upstream failure (502 with the real message).
+function driveErrResponse(e) {
+  const message = e && e.message ? e.message : "Google Drive failed. Please try again.";
+  if (message === DRIVE_RECONNECT) return err(message, 503);
+  return err(message, 502);
 }
 
 export default {
@@ -2821,6 +3239,58 @@ async function handleFetch(request, env, ctx) {
     if (!snapshot) return err("Snapshot not found.", 404);
     const restored = await restoreSnapshot(env, snapshot);
     return json({ ok: true, restored });
+  }
+
+  // ---- Google Drive one-click backup (admin only) ----
+  // The list endpoint never errors for the not-connected state: it
+  // returns an empty list with connected false, so the Records tab
+  // shows a calm note instead of a raw error.
+  if (method === "GET" && path === "/api/admin/drive/status") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    return json({ connected: driveConfigured(env) });
+  }
+
+  if (method === "GET" && path === "/api/admin/drive/backups") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    if (!driveConfigured(env)) return json({ files: [], connected: false });
+    try {
+      const files = await driveListBackups(env);
+      return json({ files, connected: true });
+    } catch (e) {
+      return driveErrResponse(e);
+    }
+  }
+
+  if (method === "POST" && path === "/api/admin/drive/backup") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    if (!driveConfigured(env)) return err(DRIVE_NOT_CONNECTED, 503);
+    try {
+      const file = await driveUploadBackup(env);
+      return json({ file });
+    } catch (e) {
+      return driveErrResponse(e);
+    }
+  }
+
+  if (method === "POST" && path === "/api/admin/drive/restore") {
+    const roleErr = requireRole(user, ["admin"]);
+    if (roleErr) return roleErr;
+    if (!driveConfigured(env)) return err(DRIVE_NOT_CONNECTED, 503);
+    const body = await readBody(request);
+    if (body === null) return err("Invalid JSON.", 400);
+    const fileId = body.fileId;
+    if (!isNonEmptyString(fileId) || !/^[A-Za-z0-9_-]{1,200}$/.test(fileId.trim())) {
+      return err("Choose a Drive backup file to restore.", 400);
+    }
+    try {
+      const restored = await driveRestoreBackup(env, fileId.trim());
+      return json({ ok: true, restored });
+    } catch (e) {
+      return driveErrResponse(e);
+    }
   }
 
   // ---- Fees: admin settings, report, payments, export ----

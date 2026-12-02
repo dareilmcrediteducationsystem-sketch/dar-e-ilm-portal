@@ -492,6 +492,19 @@
       autoBackupRestore: "Restore",
       autoBackupRestoreConfirm: "Restore this snapshot? All current data will be replaced by the snapshot. This cannot be undone.",
       autoBackupRestored: "Snapshot restored.",
+      driveTitle: "Back up to Google Drive",
+      driveSub: "Save a full copy of the portal database to the school's Google Drive.",
+      driveHint: "One click uploads a full copy of the portal database to the school's Google Drive folder \"Dar-e-Ilm Portal Backups\".",
+      driveButton: "Back up to Google Drive",
+      driveWorking: "Uploading to Google Drive, please wait.",
+      driveDone: "Backup saved to Google Drive:",
+      driveView: "View in Google Drive",
+      driveList: "Drive backups",
+      driveNone: "No Drive backups yet.",
+      driveNotConnected: "Google Drive is not connected yet. Ask Muse to finish the one-time Drive setup, then one-click backup will work here.",
+      driveRestore: "Restore",
+      driveRestoreConfirm: "Restore will replace current portal data with this backup. Continue?",
+      driveRestored: "Backup restored from Google Drive.",
       /* Round 2 fixes: toasts, confirms, tabs, change password, errors. */
       retry: "Retry",
       sessionCheckTitle: "Could not check your session",
@@ -1168,6 +1181,19 @@
       autoBackupRestore: "بحال کریں",
       autoBackupRestoreConfirm: "کیا یہ کاپی بحال کر دی جائے؟ موجودہ تمام ڈیٹا اس کاپی سے بدل دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔",
       autoBackupRestored: "کاپی بحال کر دی گئی۔",
+      driveTitle: "گوگل ڈرائیو پر بیک اپ بنائیں",
+      driveSub: "پورٹل ڈیٹا بیس کی مکمل کاپی اسکول کی گوگل ڈرائیو پر محفوظ کریں۔",
+      driveHint: "ایک کلک سے پورٹل ڈیٹا بیس کی مکمل کاپی اسکول کی گوگل ڈرائیو کے فولڈر \"Dar-e-Ilm Portal Backups\" میں اپ لوڈ ہو جائے گی۔",
+      driveButton: "گوگل ڈرائیو پر بیک اپ بنائیں",
+      driveWorking: "گوگل ڈرائیو پر اپ لوڈ ہو رہا ہے، براہ کرم انتظار کریں۔",
+      driveDone: "بیک اپ گوگل ڈرائیو پر محفوظ ہو گیا:",
+      driveView: "گوگل ڈرائیو میں دیکھیں",
+      driveList: "ڈرائیو بیک اپ",
+      driveNone: "ابھی گوگل ڈرائیو پر کوئی بیک اپ نہیں ہے۔",
+      driveNotConnected: "گوگل ڈرائیو ابھی منسلک نہیں ہے۔ میوز سے ایک بار کی ڈرائیو سیٹ اپ مکمل کرنے کو کہیں، پھر ایک کلک بیک اپ یہاں کام کرے گا۔",
+      driveRestore: "بحال کریں",
+      driveRestoreConfirm: "بحال کرنے سے موجودہ پورٹل ڈیٹا اس بیک اپ سے بدل جائے گا۔ جاری رکھیں؟",
+      driveRestored: "بیک اپ گوگل ڈرائیو سے بحال کر دیا گیا۔",
       /* Round 2 fixes: toasts, confirms, tabs, change password, errors. */
       retry: "دوبارہ کوشش کریں",
       sessionCheckTitle: "آپ کا سیشن چیک نہیں ہو سکا",
@@ -1582,6 +1608,13 @@
     var v = Number(n);
     if (isNaN(v)) return "Rs 0";
     return "Rs " + v.toLocaleString("en-US");
+  }
+  /* File sizes in KB under 1 MB, otherwise MB with one decimal. */
+  function fmtFileSize(bytes) {
+    var n = Number(bytes);
+    if (!n || n <= 0) return "";
+    if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
   }
   function feeStatusBadge(status) {
     var s = String(status || "unpaid").toLowerCase();
@@ -3436,14 +3469,32 @@
     });
   }
 
-  /* Records backup: automatic daily snapshots first, then the existing
-     manual full download and per-register CSV downloads. The snapshot
-     list is fetched first so the manual section still renders even if
-     the automatic list fails to load. */
+  /* Records backup: automatic daily snapshots first, then the Google
+     Drive one-click backup, then the existing manual full download and
+     per-register CSV downloads. The snapshot and Drive lists are fetched
+     first so the manual section still renders even if either list fails
+     to load. The Drive list endpoint reports connected: false when Drive
+     is not set up yet; that shows a calm note, never a raw error. */
   async function adminBackup(body) {
     var auto = null;
     var autoError = null;
-    try { auto = await api("/api/admin/backups"); } catch (e) { autoError = e; }
+    var driveData = null;
+    var driveError = null;
+    var driveConnected = true;
+    var results = await Promise.all([
+      api("/api/admin/backups").catch(function (e) { autoError = e; return null; }),
+      api("/api/admin/drive/backups").catch(function (e) { driveError = e; return null; })
+    ]);
+    auto = results[0];
+    driveData = results[1];
+    var driveFiles = (driveData && driveData.files) || [];
+    if (driveData && driveData.connected === false) driveConnected = false;
+    if (driveError) {
+      /* The list call failed, so ask the status endpoint whether Drive is
+         simply not connected yet. A failed status check keeps the real
+         error visible instead of guessing. */
+      try { var st = await api("/api/admin/drive/status"); driveConnected = !!st.connected; } catch (e2) { driveConnected = true; }
+    }
     var backups = (auto && auto.backups) || [];
     var latest = backups.length ? backups[0] : null;
     /* Compact per-snapshot summary: total rows plus the 3 biggest tables. */
@@ -3472,11 +3523,62 @@
           '<div class="actions"><button class="btn btn-danger btn-small" type="button" data-restore="' + esc(b.id) + '">' + esc(t("autoBackupRestore")) + "</button></div></div>";
       }).join("");
     }
+    /* Drive backup list, newest first as the server returns it. Each file
+       has a Restore button that calls POST /api/admin/drive/restore. */
+    function driveRowsHtml(files, connected) {
+      if (!connected) return '<div class="empty-state"><p>' + esc(t("driveNotConnected")) + "</p></div>";
+      if (!files.length) return '<div class="empty-state"><strong>' + esc(t("driveNone")) + "</strong></div>";
+      return "<h3>" + esc(t("driveList")) + "</h3>" + files.map(function (f) {
+        var size = fmtFileSize(f.size);
+        return '<div class="list-row"><div><strong>' + esc(f.name || "") + "</strong><br>" +
+          '<span class="muted"><span class="nowrap">' + esc(fmtDateTime(f.createdTime)) + "</span>" + (size ? " " + esc(size) : "") + "</span></div>" +
+          '<div class="actions"><button class="btn btn-danger btn-small" type="button" data-drive-restore="' + esc(f.id) + '">' + esc(t("driveRestore")) + "</button></div></div>";
+      }).join("");
+    }
+    /* Restore one Drive backup: confirm first, then disable the button
+       while the restore runs, exactly like the snapshot restore below.
+       Success shows a toast and re-renders the Records tab; failure shows
+       the server's real error above the Drive card. */
+    function bindDriveRestoreButtons(scope) {
+      scope.querySelectorAll("[data-drive-restore]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (!confirmAction(t("driveRestoreConfirm"))) return;
+          var fileId = btn.getAttribute("data-drive-restore");
+          btn.disabled = true;
+          try {
+            await api("/api/admin/drive/restore", { method: "POST", body: { fileId: fileId } });
+            toast(t("driveRestored"));
+            renderAdmin("backup");
+          } catch (e) { fieldError($("#driveMsg"), e); }
+          finally { btn.disabled = false; }
+        });
+      });
+    }
+    /* Re-fetch just the Drive list after a successful upload, so the new
+       file appears without wiping the success message above it. */
+    async function refreshDriveList() {
+      var box = $("#driveList");
+      if (!box) return;
+      box.innerHTML = loadingHtml();
+      try {
+        var d = await api("/api/admin/drive/backups");
+        box.innerHTML = driveRowsHtml((d && d.files) || [], d ? d.connected !== false : true);
+        bindDriveRestoreButtons(box);
+      } catch (e) { box.innerHTML = ""; fieldError(box, e); }
+    }
+    var driveListHtml;
+    if (!driveConnected) driveListHtml = driveRowsHtml([], false);
+    else if (driveError) driveListHtml = "";
+    else driveListHtml = driveRowsHtml(driveFiles, true);
     body.innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("autoBackupTitle")) + '</h3><p class="card-sub">' + esc(t("adm_backupSub")) + '</p></div><div class="card-body">' +
       "<p>" + esc(t("autoBackupHint")) + '</p><div id="autoBackupMsg"></div>' +
       '<p><button class="btn btn-gold" type="button" id="backupNowBtn">' + esc(t("autoBackupNow")) + "</button></p>" +
       (latest ? "<p><strong>" + esc(t("autoBackupLatest")) + ":</strong> " + '<span class="nowrap">' + esc(fmtDateTime(latest.createdAt || latest.created_at)) + "</span></p>" : "") +
       rowsHtml + "</div></div>" +
+      '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("driveTitle")) + '</h3><p class="card-sub">' + esc(t("driveSub")) + '</p></div><div class="card-body">' +
+      "<p>" + esc(t("driveHint")) + '</p><div id="driveMsg"></div>' +
+      '<p><button class="btn btn-gold" type="button" id="driveBackupBtn">' + esc(t("driveButton")) + "</button></p>" +
+      '<div id="driveList">' + driveListHtml + "</div></div></div>" +
       '<div class="card"><div class="card-head"><h3 class="card-title">' + esc(t("adm_manualTitle")) + '</h3><p class="card-sub">' + esc(t("adm_manualSub")) + '</p></div><div class="card-body">' +
       '<div id="backupMsg"></div>' +
       '<p><button class="btn btn-gold" type="button" id="fullBackupBtn">' + esc(t("backupDownloadFull")) + '</button></p>' +
@@ -3484,6 +3586,7 @@
       BACKUP_REGISTERS.map(function (r) { return '<button class="btn btn-outline btn-small" data-csv="' + r + '">' + esc(r) + ".csv</button>"; }).join("") +
       "</div></div></div>";
     if (autoError) fieldError($("#autoBackupMsg"), autoError);
+    if (driveError && driveConnected) fieldError($("#driveList"), driveError);
     $("#backupNowBtn").addEventListener("click", async function () {
       try {
         var result = await api("/api/admin/backups/run", { method: "POST" });
@@ -3491,6 +3594,25 @@
         toast(t("autoBackupNowDone") + " " + fmtDateTime(snap.createdAt || snap.created_at));
         renderAdmin("backup");
       } catch (e) { fieldError($("#autoBackupMsg"), e); }
+    });
+    /* One-click Drive backup: the button stays disabled with a working
+       label until the upload finishes, so it can never look like it
+       worked when it did not. On success the file name, time and Drive
+       link stay visible above the list, which refreshes in place. */
+    $("#driveBackupBtn").addEventListener("click", async function () {
+      var btn = $("#driveBackupBtn");
+      var oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = t("driveWorking");
+      try {
+        var driveResult = await api("/api/admin/drive/backup", { method: "POST" });
+        var file = (driveResult && driveResult.file) || {};
+        var msg = t("driveDone") + (file.name ? " " + file.name : "") + (file.createdTime ? " " + fmtDateTime(file.createdTime) : "");
+        $("#driveMsg").innerHTML = '<div class="success">' + esc(msg) +
+          (file.webViewLink ? ' <a href="' + esc(file.webViewLink) + '" target="_blank" rel="noopener">' + esc(t("driveView")) + "</a>" : "") + "</div>";
+        await refreshDriveList();
+      } catch (e) { fieldError($("#driveMsg"), e); }
+      finally { btn.disabled = false; btn.textContent = oldLabel; }
     });
     body.querySelectorAll("[data-restore]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
@@ -3503,6 +3625,7 @@
         } catch (e) { fieldError($("#autoBackupMsg"), e); }
       });
     });
+    bindDriveRestoreButtons(body);
     $("#fullBackupBtn").addEventListener("click", async function () {
       try { var data = await api("/api/admin/backup"); downloadJson(data, "dar-e-ilm-full-backup-" + todayStr() + ".json"); toast(t("fullBackupDownloaded")); }
       catch (e) { fieldError($("#backupMsg"), e); }

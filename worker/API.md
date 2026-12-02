@@ -6,7 +6,7 @@ Dar-e-Ilm Credit Education System, Depalpur Campus, Pepli Pahar Road, Royal City
 
 ## Base, auth, and conventions
 
-- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`, `migrations/0004_fees.sql`, `migrations/0005_admissions.sql`, `migrations/0006_backups.sql`, `migrations/0007_password_resets.sql`.
+- Worker name: `dar-e-ilm-portal-api`. D1 database: `dar-e-ilm-portal-db` (`99079429-293c-4bf1-b361-06e19d74d93c`), binding `DB`. R2 bucket: `dar-e-ilm-portal-files`, binding `FILES` (teacher notes files only). See `wrangler.toml` and `migrations/0001_init.sql`, `migrations/0002_admin_email.sql`, `migrations/0003_v4.sql`, `migrations/0004_fees.sql`, `migrations/0005_admissions.sql`, `migrations/0006_backups.sql`, `migrations/0007_password_resets.sql`, `migrations/0008_drive_settings.sql`.
 - Base URL (after deploy): the Worker URL, for example `https://dar-e-ilm-portal-api.<subdomain>.workers.dev`. The frontend is on a different Cloudflare Pages origin, so CORS allows all origins, allows `Authorization` and `Content-Type` headers, and answers `OPTIONS` preflight with status 204.
 - Auth: `Authorization: Bearer <token>`. A session token is created on login, stored server side, and expires after 30 days.
 - Roles: `admin`, `teacher`, `parent`. Every endpoint checks the caller role server side. Never trust a role sent by the client.
@@ -616,6 +616,32 @@ Response 201: `{ "backup": { "id": 2, "createdAt": "2026-11-29T19:30:00.000Z", "
 Auth: admin only. Replaces the current contents of every table in the snapshot with the snapshot rows, keeping their original ids, and returns the restored row count per table. Two tables are never restored: `sessions`, so nobody is logged out by a restore, and `backups` itself, so the snapshot store is never wiped. Users and access_requests rows in a snapshot carry no password hash or salt, so a restore keeps each row's live hash and salt; a restored row that no longer exists live gets an unusable placeholder and cannot log in until an admin resets its password.
 Response 200: `{ "ok": true, "restored": { "users": 3, "classes": 9, "students": 1 } }`. Error 404 if the snapshot id does not exist.
 
+### Google Drive one-click backup (admin only)
+
+One-click backup to the school's Google Drive, from the Records tab. OAuth 2.0 with a Web application client and the `drive.file` scope only (`https://www.googleapis.com/auth/drive.file`). That scope is non-sensitive and lets the app see only files it created itself, so the Worker creates the folder "Dar-e-Ilm Portal Backups" in Drive itself; the user never pre-creates it. The folder id is stored in the `drive_settings` table (migration `0008_drive_settings.sql`) and reused; if the folder is deleted from Drive the Worker notices the stored id is gone and finds or re-creates the folder.
+
+Setup (one time, by Muse, never in code): store three Worker secrets with `wrangler secret put`: `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN`. No secret value is stored in any file, and tokens are never logged. On each Drive operation the Worker exchanges the refresh token at `POST https://oauth2.googleapis.com/token` for a fresh access token, so no expiry is ever assumed. On a 401 from Drive the token is refreshed once and the call is retried once. If the token endpoint answers `invalid_grant`, the Worker stops and returns 503 "Google Drive needs reconnecting. Please repeat the one-time Drive setup."
+
+Grace behavior when unconfigured (no secrets set yet): `GET /api/admin/drive/backups` still answers 200 with `{ "files": [], "connected": false }`, never an error, so the Records tab shows a calm note. `GET /api/admin/drive/status` answers 200 with `{ "connected": false }`. `POST /api/admin/drive/backup` and `POST /api/admin/drive/restore` answer 503 "Google Drive is not connected yet. Ask Muse to finish the one-time Drive setup." Other Drive failures answer 502 with the real Drive error message.
+
+File format: each backup is a SQLite dump (`.sql`), the same complete export as the offsite D1 backup: schema plus rows for all 24 application tables (the same set as the daily snapshot, except `sessions`), one `INSERT` per row, file name `dar-e-ilm-portal-backup-YYYY-MM-DD-HHmm.sql` in PKT time, mimeType `application/sql` (retried once as `text/plain` if Drive rejects it), uploaded multipart into the "Dar-e-Ilm Portal Backups" folder. Password hashes and salts are NOT included for `users` and `access_requests`, by the same rule as the daily snapshots and the JSON backup: no credential material ever leaves the portal in a backup file. The schema still declares the columns, so the file applies cleanly to an empty database with `sqlite3`. Sessions are not included (live login tokens, never restored), nor are Cloudflare internal tables (`_cf_KV`, `d1_migrations`) or short lived password reset codes. A restore keeps each row's live password hash and salt; a user that only exists in the file gets an unusable placeholder and cannot log in until an admin resets the password. Live sessions always survive a restore.
+
+#### GET /api/admin/drive/status
+Auth: admin only. Reports whether Drive is configured (all three secrets present).
+Response 200: `{ "connected": true }`
+
+#### GET /api/admin/drive/backups
+Auth: admin only. Lists the Drive backup files newest first. When Drive is not configured, answers 200 with `{ "files": [], "connected": false }`.
+Response 200: `{ "files": [ { "id": "1AbC...", "name": "dar-e-ilm-portal-backup-2026-12-02-2240.sql", "size": "18234", "createdTime": "2026-12-02T17:40:00.000Z" } ], "connected": true }`
+
+#### POST /api/admin/drive/backup
+Auth: admin only. Builds the SQLite dump and uploads it to the "Dar-e-Ilm Portal Backups" folder in Drive, creating the folder first if needed.
+Response 200: `{ "file": { "id": "1AbC...", "name": "dar-e-ilm-portal-backup-2026-12-02-2240.sql", "size": "18234", "createdTime": "2026-12-02T17:40:00.000Z", "webViewLink": "https://drive.google.com/file/d/1AbC.../view" } }`. Error 503 if Drive is not connected yet, 502 with the real Drive message on upload failure.
+
+#### POST /api/admin/drive/restore
+Auth: admin only. Body: `{ "fileId": "1AbC..." }`. Downloads the file from Drive, checks it is a Dar-e-Ilm portal backup with at least one user, parses its INSERT rows, and restores them through the same path as a snapshot restore (delete then insert in parent-first order, live passwords and live sessions kept). Files over 10 MB are refused. The frontend has no restore button for Drive files; it is added only once this endpoint is confirmed live.
+Response 200: `{ "ok": true, "restored": { "users": 3, "classes": 9, "students": 1 } }`. Error 400 for a missing or malformed `fileId`, 404 if the file is not on Drive, 502 with the real message on download or parse failure.
+
 ### Fees
 
 All money is PKR, integer rupees. No fee amount is invented anywhere: the admin sets the fee once per class, and until it is set the class has no fee setting and every student in it shows `feeSet: false` with `due: 0`. A fee record is one student for one month (`period` is `YYYY-MM`). Status is `unpaid` (paid 0), `partial` (paid something but less than due), or `paid` (paid at least the due amount). Status is always recomputed from the current class fee setting against the total paid, so changing the fee re-states every row; report counts only count students whose class has a fee set. Method is one of `cash`, `bank`, `online`, `other`.
@@ -727,6 +753,8 @@ Tables in `migrations/0005_admissions.sql`: admissions (id, student_name, father
 Tables in `migrations/0006_backups.sql`: backups (id, created_at, tables_json).
 
 Tables in `migrations/0007_password_resets.sql`: password_resets (id, user_id, code_hash, salt, expires_at, attempts default 0, used default 0, created_at). Only the PBKDF2 hash of the 6-digit code is stored, never the code. access_requests gains `email` (saved at signup, copied onto the user at approval).
+
+Tables in `migrations/0008_drive_settings.sql`: drive_settings (key, value). Holds the Google Drive folder id under key `folder_id`.
 
 ## Deploy notes
 
